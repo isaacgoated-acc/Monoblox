@@ -13,6 +13,7 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/images', express.static(path.join(__dirname, 'images')));
 
 function auth(req, res, next) {
   const token = req.cookies.monoblox_session;
@@ -34,14 +35,12 @@ function setSessionCookie(res, token) {
   });
 }
 
-// Diagnostic Health Check (Visit /api/health to verify Supabase connection)
 app.get('/api/health', async (req, res) => {
   const { error } = await supabase.from('users').select('id').limit(1);
   if (error) return res.status(500).json({ ok: false, supabaseError: error.message });
   res.json({ ok: true, message: 'Monoblox & Supabase connected!' });
 });
 
-// --- AUTH ---
 app.post('/api/register', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -85,7 +84,6 @@ app.post('/api/logout', (req, res) => {
   res.json({ success: true });
 });
 
-// --- PROFILE & DAILY MONOS ---
 app.get('/api/me', auth, async (req, res) => {
   const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
   if (!user) return res.status(404).json({ error: 'User not found' });
@@ -112,7 +110,6 @@ app.post('/api/daily-monos', auth, async (req, res) => {
   res.json({ success: true, reward, monos: newMonos });
 });
 
-// --- MEMBERS & FOLLOW ---
 app.get('/api/users', async (req, res) => {
   const { data } = await supabase.from('users').select('id, username, is_verified, is_premium, premium_tier, bio, created_at').order('id', { ascending: true }).limit(50);
   res.json({ users: data || [] });
@@ -131,7 +128,6 @@ app.delete('/api/follow/:targetId', auth, async (req, res) => {
   res.json({ success: true });
 });
 
-// --- AVATAR ---
 app.post('/api/avatar/settings', auth, async (req, res) => {
   const { avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color } = req.body;
   const updates = {};
@@ -156,7 +152,61 @@ app.post('/api/avatar/equip/:assetId', auth, async (req, res) => {
   res.json({ success: true });
 });
 
-// --- GAMES & CATALOG ---
+app.get('/api/outfits', auth, async (req, res) => {
+  const { data } = await supabase.from('user_outfits').select('*').eq('user_id', req.user.id).order('id', { ascending: false });
+  res.json({ outfits: data || [] });
+});
+
+app.post('/api/outfits', auth, async (req, res) => {
+  const { name } = req.body;
+  if (!name || !name.trim()) return res.status(400).json({ error: 'Outfit name required.' });
+
+  const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+  const { data: eq } = await supabase.from('user_inventory').select('asset_id').eq('user_id', req.user.id).eq('is_equipped', true);
+
+  const { data, error } = await supabase.from('user_outfits').insert([{
+    user_id: req.user.id,
+    name: name.trim(),
+    avatar_type: u.avatar_type || 'R6',
+    head_color: u.head_color,
+    torso_color: u.torso_color,
+    left_arm_color: u.left_arm_color,
+    right_arm_color: u.right_arm_color,
+    left_leg_color: u.left_leg_color,
+    right_leg_color: u.right_leg_color,
+    equipped_asset_ids: (eq || []).map(function(x) { return x.asset_id; })
+  }]).select().single();
+
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ outfit: data });
+});
+
+app.post('/api/outfits/:id/wear', auth, async (req, res) => {
+  const { data: o } = await supabase.from('user_outfits').select('*').eq('id', req.params.id).eq('user_id', req.user.id).single();
+  if (!o) return res.status(404).json({ error: 'Outfit not found.' });
+
+  await supabase.from('users').update({
+    avatar_type: o.avatar_type,
+    head_color: o.head_color,
+    torso_color: o.torso_color,
+    left_arm_color: o.left_arm_color,
+    right_arm_color: o.right_arm_color,
+    left_leg_color: o.left_leg_color,
+    right_leg_color: o.right_leg_color
+  }).eq('id', req.user.id);
+
+  await supabase.from('user_inventory').update({ is_equipped: false }).eq('user_id', req.user.id);
+  if (o.equipped_asset_ids && o.equipped_asset_ids.length) {
+    await supabase.from('user_inventory').update({ is_equipped: true }).eq('user_id', req.user.id).in('asset_id', o.equipped_asset_ids);
+  }
+  res.json({ success: true });
+});
+
+app.delete('/api/outfits/:id', auth, async (req, res) => {
+  await supabase.from('user_outfits').delete().eq('id', req.params.id).eq('user_id', req.user.id);
+  res.json({ success: true });
+});
+
 app.get('/api/games', async (req, res) => {
   const { data } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
   res.json({ games: data || [] });
@@ -172,49 +222,40 @@ app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
   const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
   const { data: asset } = await supabase.from('assets').select('*').eq('id', assetId).single();
 
-  if (!asset || !asset.is_for_sale) return res.status(404).json({ error: 'Item not for sale.' });
-  if (asset.is_premium_only && !user.is_premium) return res.status(403).json({ error: 'Monoblox Premium required!' });
-  if (user.monos < asset.price_monos) return res.status(400).json({ error: 'Not enough Monos!' });
-
-  const { error: invErr } = await supabase.from('user_inventory').insert([{ user_id: user.id, asset_id: asset.id }]);
-  if (invErr) return res.status(400).json({ error: 'You already own this item.' });
-
-  const newBalance = Number(user.monos) - Number(asset.price_monos);
-  await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
-  await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver_id: asset.creator_id || null, amount: asset.price_monos, reason: 'Bought ' + asset.name }]);
-  res.json({ success: true, monos: newBalance });
+f (!asset || !asset.is_for_sale) return res.status(404).json({ error: 'Item not for sale.' });
+if (asset.is_premium_only && !user.is_premium) return res.status(403).json({ error: 'Monoblox Premium required!' });
+if (user.monos < asset.price_monos) return res.status(400).json({ error: 'Not enough Monos!' });
+const { error: invErr } = await supabase.from('user_inventory').insert([{ user_id: user.id, asset_id: asset.id }]);
+if (invErr) return res.status(400).json({ error: 'You already own this item.' });
+const newBalance = Number(user.monos) - Number(asset.price_monos);
+await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
+await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver_id: asset.creator_id || null, amount: asset.price_monos, reason: 'Bought ' + asset.name }]);
+res.json({ success: true, monos: newBalance });
 });
-
-// --- ADMIN ---
 app.post('/api/admin/asset', auth, async (req, res) => {
-  const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
-  if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
-
-  const { name, description, asset_type, price_monos, is_premium_only, file_url } = req.body;
-  const { data, error } = await supabase.from('assets').insert([{
-    creator_id: req.user.id,
-    name,
-    description: description || '',
-    asset_type: asset_type || 'Hat',
-    price_monos: parseInt(price_monos || '0', 10),
-    is_for_sale: asset_type !== 'Place',
-    is_premium_only: Boolean(is_premium_only),
-    file_url: file_url || null
-  }]).select().single();
-
-  if (error) return res.status(400).json({ error: error.message });
-  res.json({ asset: data });
+const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
+if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
+const { name, description, asset_type, price_monos, is_premium_only, file_url } = req.body;
+const { data, error } = await supabase.from('assets').insert([{
+creator_id: req.user.id,
+name,
+description: description || '',
+asset_type: asset_type || 'Hat',
+price_monos: parseInt(price_monos || '0', 10),
+is_for_sale: asset_type !== 'Place',
+is_premium_only: Boolean(is_premium_only),
+file_url: file_url || null
+}]).select().single();
+if (error) return res.status(400).json({ error: error.message });
+res.json({ asset: data });
 });
-
 app.post('/api/admin/user', auth, async (req, res) => {
-  const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
-  if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
-
-  const { target_id, add_monos, is_verified, is_premium, premium_tier } = req.body;
-  const { data: target } = await supabase.from('users').select('*').eq('id', target_id).single();
-  if (!target) return res.status(404).json({ error: 'Target user not found.' });
-
-  const updates = {
+const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
+if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
+const { target_id, add_monos, is_verified, is_premium, premium_tier } = req.body;
+const { data: target } = await supabase.from('users').select('*').eq('id', target_id).single();
+if (!target) return res.status(404).json({ error: 'Target user not found.' });
+const updates = {
 monos: Number(target.monos) + parseInt(add_monos || '0', 10),
 is_verified: Boolean(is_verified),
 is_premium: Boolean(is_premium),
@@ -223,7 +264,6 @@ premium_tier: premium_tier || 'None'
 await supabase.from('users').update(updates).eq('id', target_id);
 res.json({ success: true });
 });
-// --- 2018 CLIENT & RCCSERVICE ENDPOINTS ---
 app.get('/v1/users/:userId/currency', async (req, res) => {
 const { data: user } = await supabase.from('users').select('monos').eq('id', req.params.userId).single();
 res.json({ robux: user ? Number(user.monos) : 0 });
