@@ -238,7 +238,3 @@ const port = process.env.PORT || 3000;
 app.listen(port, function() {
 console.log('Monoblox live on port ' + port);
 });
-
-<FollowUp>
-Commit that clean `server.js` to GitHub and let me know once Render goes **Live** (or if any other file needs a clean replacement)!
-</FollowUp>
