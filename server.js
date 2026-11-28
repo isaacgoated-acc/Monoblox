@@ -213,7 +213,12 @@ app.get('/api/games', async (req, res) => {
 });
 
 app.get('/api/catalog', async (req, res) => {
-  const { data } = await supabase.from('assets').select('*').eq('is_for_sale', true).neq('asset_type', 'Place').order('id', { ascending: false });
+  const { data } = await supabase
+    .from('assets')
+    .select('*, users:creator_id(username)')
+    .eq('is_for_sale', true)
+    .neq('asset_type', 'Place')
+    .order('id', { ascending: false });
   res.json({ assets: data || [] });
 });
 
@@ -222,7 +227,7 @@ app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
   const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
   const { data: asset } = await supabase.from('assets').select('*').eq('id', assetId).single();
 
-f (!asset || !asset.is_for_sale) return res.status(404).json({ error: 'Item not for sale.' });
+if (!asset || !asset.is_for_sale) return res.status(404).json({ error: 'Item not for sale.' });
 if (asset.is_premium_only && !user.is_premium) return res.status(403).json({ error: 'Monoblox Premium required!' });
 if (user.monos < asset.price_monos) return res.status(400).json({ error: 'Not enough Monos!' });
 const { error: invErr } = await supabase.from('user_inventory').insert([{ user_id: user.id, asset_id: asset.id }]);
@@ -235,7 +240,7 @@ res.json({ success: true, monos: newBalance });
 app.post('/api/admin/asset', auth, async (req, res) => {
 const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
 if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
-const { name, description, asset_type, price_monos, is_premium_only, file_url } = req.body;
+const { name, description, asset_type, price_monos, is_premium_only, is_limited, is_new, file_url, thumbnail_url } = req.body;
 const { data, error } = await supabase.from('assets').insert([{
 creator_id: req.user.id,
 name,
@@ -244,7 +249,10 @@ asset_type: asset_type || 'Hat',
 price_monos: parseInt(price_monos || '0', 10),
 is_for_sale: asset_type !== 'Place',
 is_premium_only: Boolean(is_premium_only),
-file_url: file_url || null
+is_limited: Boolean(is_limited),
+is_new: is_new !== undefined ? Boolean(is_new) : true,
+file_url: file_url || null,
+thumbnail_url: thumbnail_url || null
 }]).select().single();
 if (error) return res.status(400).json({ error: error.message });
 res.json({ asset: data });
