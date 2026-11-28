@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Games</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Monoblox 2018 Games</h2>
+      <div id="games-grid" class="grid">Loading games...</div>
+    </div>
+  </div>
+
+  <script src="/nav.js"></script>
+  <script>
+    function playGame() {
+      window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
+    }
+
+    initMonobloxPage(true).then(async function() {
+      const res = await fetch('/api/games');
+      const { games } = await res.json();
+      const grid = document.getElementById('games-grid');
+      if (!games.length) {
+        grid.innerHTML = '<p>No games available yet.</p>';
+        return;
+      }
+      grid.innerHTML = games.map(function(g) {
+        return '<div class="item">' +
+          '<h4>' + g.name + '</h4>' +
+          '<p style="font-size:12px; color:#666; margin:8px 0;">' + (g.description || 'Classic 2018 Place') + '</p>' +
+          '<button onclick="playGame()">▶ Play</button></div>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
