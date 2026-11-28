@@ -3,7 +3,7 @@ async function initMonobloxPage(requireLogin) {
   nav.innerHTML =
     '<div style="display:flex; align-items:center; gap:24px;">' +
       '<a href="/index.html" class="brand">' +
-        '<img src="/images/Monoblox.png" alt="Monoblox" onerror="this.style.display=\'none\'" />' +
+        '<img src="/image/Monoblox.png" alt="Monoblox" onerror="this.style.display=\'none\'" />' +
         '<h1>MONOBLOX</h1>' +
       '</a>' +
       '<div class="nav-links">' +
@@ -28,7 +28,7 @@ async function initMonobloxPage(requireLogin) {
   if (u.is_admin) document.getElementById('nav-admin').style.display = 'inline';
 
   document.getElementById('user-bar').innerHTML =
-    '<span>' + u.username + '</span> ' +
+    '<span><strong>' + u.username + '</strong></span> ' +
     '<span class="monos-badge">M$ ' + u.monos + ' Monos</span> ' +
     '<button class="danger" style="padding:5px 10px; font-size:12px;" onclick="logoutUser()">Logout</button>';
 
