@@ -2,94 +2,309 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - Admin</title>
+  <title>Monoblox - Staff & Admin Control Center</title>
   <link rel="stylesheet" href="/style.css" />
+  <style>
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .admin-tabs button { background: #555; }
+    .admin-tabs button.active { background: #0074bd; }
+    .server-box { background: #f8f9fa; border: 1px solid #dcdcdc; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
+    .player-pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #ccc; padding: 5px 10px; border-radius: 20px; margin: 4px; font-size: 12px; cursor: pointer; }
+    .player-pill:hover { border-color: #0074bd; background: #eef7ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e3e3e3; padding: 8px; text-align: left; }
+    th { background: #f2f4f5; font-weight: 800; }
+    .alert-row { background: #fff0f0; color: #b30000; font-weight: 700; }
+    .role-badge { background: #8e44ad; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; text-transform: uppercase; }
+  </style>
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
   <div class="layout">
     <div id="sidebar" class="sidebar"></div>
+
     <div class="main-content">
-      <div class="card">
-        <h3>Admin: Publish Catalog Item or Game</h3><br/>
-        <input id="adm-name" placeholder="Item or Game Name" />
-        <select id="adm-type">
-          <option value="Hat">Hat</option>
-          <option value="Hair">Hair</option>
-          <option value="Shirt">Shirt</option>
-          <option value="Pants">Pants</option>
-          <option value="Face">Face</option>
-          <option value="Gear">Gear</option>
-          <option value="Place">Place (Game)</option>
-        </select>
-        <input id="adm-price" type="number" placeholder="Price in Monos" /><br/>
-        <input id="adm-thumb" style="width:320px;" placeholder="Thumbnail Image URL (Supabase PNG/JPG)" />
-        <input id="adm-url" style="width:320px;" placeholder="Asset File URL (Supabase .rbxm/.rbxl)" /><br/>
-        <label style="margin-right:12px;"><input type="checkbox" id="adm-prem" /> Premium Only</label>
-        <label style="margin-right:12px;"><input type="checkbox" id="adm-lim" /> Limited</label>
-        <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label>
-        <button onclick="createAsset()">Publish</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2>Staff & Admin Control Center</h2>
+        <span id="my-role-badge" class="role-badge">STAFF</span>
       </div>
 
-      <div class="card">
-        <h3>Admin: Grant Monos, Verified & Premium</h3><br/>
-        <input id="adm-uid" type="number" placeholder="Player ID" />
-        <input id="adm-monos" type="number" placeholder="Add Monos (e.g. 500)" />
-        <select id="adm-tier">
-          <option value="None">No Premium</option>
-          <option value="MonoPlus">MonoPlus</option>
-          <option value="MonoPro">MonoPro</option>
-          <option value="MonoElite">MonoElite</option>
-        </select>
-        <label><input type="checkbox" id="adm-ver" /> Verified</label>
-        <button onclick="updateUser()">Update Player</button>
+      <div class="admin-tabs">
+        <button id="t-live" class="active" onclick="openTab('live')">Live Server & Moderation</button>
+        <button id="t-tools" onclick="openTab('tools')">Movement & Testing Tools</button>
+        <button id="t-catalog" onclick="openTab('catalog')">Catalog & Games</button>
+        <button id="t-data" onclick="openTab('data')">Player Data & Roles</button>
+        <button id="t-logs" onclick="openTab('logs')">Audit & Security Logs</button>
+      </div>
+
+      <!-- TAB 1: LIVE SERVER & MODERATION -->
+      <div id="p-live">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Live 2018 Server Telemetry & Player Targeting</h3>
+            <button class="secondary" style="padding:5px 10px; font-size:12px;" onclick="loadAdminData()">↻ Refresh</button>
+          </div>
+          <div id="server-list" style="margin-top:12px;">Loading live servers...</div>
+        </div>
+
+        <div class="card">
+          <h3>Moderation Controls (Kick, Warn, Mute, Persistent Ban)</h3>
+          <p style="font-size:12px; color:#666; margin:4px 0 10px;">Click an active player pill above to auto-fill their username.</p>
+          <input id="mod-target" placeholder="Target Username" />
+          <select id="mod-action">
+            <option value="warn">Warn Player (In-Game Banner)</option>
+            <option value="mute">Mute Player in Chat</option>
+            <option value="kick">Kick from Server</option>
+            <option value="ban">Persistent Cross-Server Ban (Admin+)</option>
+            <option value="unban">Unban Account (Admin+)</option>
+          </select>
+          <input id="mod-reason" style="width:280px;" placeholder="Reason (Logged in Audit Trail)" />
+          <button class="danger" onclick="runModAction()">Execute Action</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: MOVEMENT, TESTING & ANNOUNCEMENTS -->
+      <div id="p-tools" style="display:none;">
+        <div class="card">
+          <h3>In-Game Player & Movement Utilities</h3><br/>
+          <input id="cmd-target" placeholder="Target Username" />
+          <select id="cmd-name">
+            <option value="freeze">Freeze Player (/freeze)</option>
+            <option value="unfreeze">Unfreeze Player (/unfreeze)</option>
+            <option value="heal">Heal to Full HP (/heal)</option>
+            <option value="kill">Kill Character (/kill)</option>
+            <option value="god">Toggle God Mode (/god)</option>
+            <option value="speed">Set WalkSpeed (Enter value ->)</option>
+            <option value="jump">Set JumpPower (Enter value ->)</option>
+            <option value="bring">Bring Player to Staff (Enter Staff Name ->)</option>
+            <option value="goto">Teleport Staff to Target (Enter Staff Name ->)</option>
+          </select>
+          <input id="cmd-val" placeholder="Value (e.g. 50 or StaffUsername)" />
+          <button onclick="sendLiveCommand()">Send to Server</button>
+        </div>
+
+        <div class="card">
+          <h3>Global Cross-Server Announcement Banner</h3><br/>
+          <input id="ann-text" style="width:420px;" placeholder="Announcement message shown on all players' screens..." />
+          <button class="secondary" onclick="sendAnnouncement()">Broadcast Banner</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: CATALOG & GAMES -->
+      <div id="p-catalog" style="display:none;">
+        <div class="card">
+          <h3>Publish Catalog Item or 2018 Place</h3><br/>
+          <input id="adm-name" placeholder="Item or Game Name" />
+          <select id="adm-type">
+            <option value="Hat">Hat</option>
+            <option value="Hair">Hair</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Pants">Pants</option>
+            <option value="Face">Face</option>
+            <option value="Gear">Gear</option>
+            <option value="Place">Place (Game)</option>
+          </select>
+          <input id="adm-price" type="number" placeholder="Price in Monos" /><br/>
+          <input id="adm-thumb" style="width:320px;" placeholder="Thumbnail Image URL (Supabase PNG/JPG)" />
+          <input id="adm-url" style="width:320px;" placeholder="Asset File URL (Supabase .rbxm/.rbxl)" /><br/>
+          <label style="margin-right:12px;"><input type="checkbox" id="adm-prem" /> Premium Only</label>
+          <label style="margin-right:12px;"><input type="checkbox" id="adm-lim" /> Limited</label>
+          <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label>
+          <button onclick="createAsset()">Publish</button>
+        </div>
+      </div>
+
+      <!-- TAB 4: PLAYER DATA, INVENTORY & STAFF ROLES -->
+      <div id="p-data" style="display:none;">
+        <div class="card">
+          <h3>Scoped Player Data, Inventory & Staff Role Manager</h3><br/>
+          <input id="adm-uid" type="number" placeholder="Player ID" />
+          <input id="adm-monos" type="number" placeholder="Monos Adjustment (+/-)" />
+          <select id="adm-tier">
+            <option value="None">No Premium</option>
+            <option value="MonoPlus">MonoPlus</option>
+            <option value="MonoPro">MonoPro</option>
+            <option value="MonoElite">MonoElite</option>
+          </select>
+          <select id="adm-role">
+            <option value="user">Role: User</option>
+            <option value="moderator">Role: Moderator</option>
+            <option value="admin">Role: Admin</option>
+            <option value="owner">Role: Owner</option>
+          </select>
+          <label><input type="checkbox" id="adm-ver" /> Verified</label><br/><br/>
+          <input id="adm-grant-id" type="number" placeholder="Grant Item ID (Optional)" />
+          <input id="adm-revoke-id" type="number" placeholder="Revoke Item ID (Optional)" />
+          <button onclick="updateUser()">Save Player Data</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: AUDIT & SECURITY LOGS -->
+      <div id="p-logs" style="display:none;">
+        <div class="card">
+          <h3>Immutable Staff Audit & Security Alert Logs</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Staff / Actor</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script src="/nav.js"></script>
   <script>
-    async function createAsset() {
-      const res = await fetch('/api/admin/asset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: document.getElementById('adm-name').value,
-          asset_type: document.getElementById('adm-type').value,
-          price_monos: document.getElementById('adm-price').value,
-          thumbnail_url: document.getElementById('adm-thumb').value,
-          file_url: document.getElementById('adm-url').value,
-          is_premium_only: document.getElementById('adm-prem').checked,
-          is_limited: document.getElementById('adm-lim').checked,
-          is_new: document.getElementById('adm-new').checked
-        })
+    function openTab(name) {
+      ['live', 'tools', 'catalog', 'data', 'logs'].forEach(function(t) {
+        document.getElementById('p-' + t).style.display = (t === name) ? 'block' : 'none';
+        document.getElementById('t-' + t).className = (t === name) ? 'active' : '';
       });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error);
-      alert('Published!');
     }
 
-    async function updateUser() {
-      const tier = document.getElementById('adm-tier').value;
-      const res = await fetch('/api/admin/user', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          target_id: document.getElementById('adm-uid').value,
-          add_monos: document.getElementById('adm-monos').value,
-          is_verified: document.getElementById('adm-ver').checked,
-          is_premium: tier !== 'None',
-          premium_tier: tier
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error);
-      alert('Player updated!');
+    function selectTarget(username) {
+      document.getElementById('mod-target').value = username;
+      document.getElementById('cmd-target').value = username;
     }
 
-    initMonobloxPage(true).then(function(data) {
-      if (!data.user.is_admin) window.location.href = '/index.html';
-    });
-  </script>
-</body>
-</html>
+    async function loadAdminData() {
+      const res = await fetch('/api/admin/overview');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById('my-role-badge').innerText = 'ROLE: ' + data.staffRole;
+
+      const sList = document.getElementById('server-list');
+      if (!data.servers.length) {
+        sList.innerHTML = '<div class="server-box">No active 2018 RCCService instances reporting heartbeat yet.</div>';
+      } else {
+        sList.innerHTML = data.servers.map(function(s) {
+          const players = Array.isArray(s.active_players) ? s.active_players : [];
+          const pills = players.length
+            ? players.map(function(p) { return '<span class="player-pill" onclick="selectTarget(\'' + p + '\')">👤 ' + p + '</span>'; }).join('')
+            : '<span style="font-size:12px; color:#666;">0 players currently connected</span>';
+
+          return '<div class="server-box">' +
+            '<strong>Server ID:</strong> ' + s.job_id + ' | ' +
+            '<strong>Build:</strong> ' + s.build_version + ' | ' +
+            '<strong>Players:</strong> ' + s.player_count + '/' + s.max_players + ' | ' +
+'Uptime: ' + Math.floor((s.uptime_seconds || 0) / 60) + 'm' +
+'' + pills + '' +
+'';
+}).join('');
+}
+const tbody = document.getElementById('audit-tbody');
+tbody.innerHTML = data.auditLogs.map(function(l) {
+return '' +
+'' + new Date(l.created_at).toLocaleString() + '' +
+'' + l.actor_username + '' +
+'' + l.actor_role + '' +
+'' + l.action + '' +
+'' + l.target_label + '' +
+'' + l.details + '' +
+'';
+}).join('');
+}
+async function runModAction() {
+const res = await fetch('/api/admin/moderate', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+target_username: document.getElementById('mod-target').value,
+action_type: document.getElementById('mod-action').value,
+reason: document.getElementById('mod-reason').value
+})
+});
+const data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Moderation action executed & logged!');
+loadAdminData();
+}
+async function sendLiveCommand() {
+const res = await fetch('/api/admin/command', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+command: document.getElementById('cmd-name').value,
+target_username: document.getElementById('cmd-target').value,
+arg_value: document.getElementById('cmd-val').value
+})
+});
+const data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Command queued for live 2018 server!');
+loadAdminData();
+}
+async function sendAnnouncement() {
+const res = await fetch('/api/admin/command', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+command: 'announce',
+target_username: 'ALL',
+arg_value: document.getElementById('ann-text').value
+})
+});
+const data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Global announcement broadcasted!');
+loadAdminData();
+}
+async function createAsset() {
+const res = await fetch('/api/admin/asset', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+name: document.getElementById('adm-name').value,
+asset_type: document.getElementById('adm-type').value,
+price_monos: document.getElementById('adm-price').value,
+thumbnail_url: document.getElementById('adm-thumb').value,
+file_url: document.getElementById('adm-url').value,
+is_premium_only: document.getElementById('adm-prem').checked,
+is_limited: document.getElementById('adm-lim').checked,
+is_new: document.getElementById('adm-new').checked
+})
+});
+const data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Published!');
+loadAdminData();
+}
+async function updateUser() {
+const tier = document.getElementById('adm-tier').value;
+const res = await fetch('/api/admin/user', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+target_id: document.getElementById('adm-uid').value,
+add_monos: document.getElementById('adm-monos').value,
+is_verified: document.getElementById('adm-ver').checked,
+is_premium: tier !== 'None',
+premium_tier: tier,
+staff_role: document.getElementById('adm-role').value,
+grant_asset_id: document.getElementById('adm-grant-id').value,
+revoke_asset_id: document.getElementById('adm-revoke-id').value
+})
+});
+const data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Player updated & logged!');
+loadAdminData();
+}
+initMonobloxPage(true).then(function(data) {
+const role = data.user.staff_role || (data.user.is_admin ? 'admin' : 'user');
+if (role === 'user') {
+window.location.href = '/index.html';
+return;
+}
+loadAdminData();
+});
+
