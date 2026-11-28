@@ -1,34 +1,47 @@
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - 2018 Revival</title>
+  <title>Monoblox - Classic 2018 Revival</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .badge-verified { background: #00a2ff; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; margin-left: 6px; }
-    .badge-premium { background: #f5a623; color: #000; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-left: 6px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 34px; width: auto; border-radius: 4px; }
+    .badge-verified { background: #00a2ff; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 6px; }
+    .badge-premium { background: #f5a623; color: #000; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: bold; margin-left: 6px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tabs button { background: #555; }
     .tabs button.active { background: #0074bd; }
     .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
     select { padding: 7px; border-radius: 3px; border: 1px solid #ccc; }
+    .logout-btn { background: #d9534f; padding: 6px 10px; font-size: 12px; margin-left: 8px; }
   </style>
 </head>
 <body>
   <div class="navbar">
-    <h1>MONOBLOX</h1>
-    <div id="user-bar">Not logged in</div>
+    <div class="brand">
+      <img src="/images/Monoblox.png" alt="Monoblox Logo" onerror="this.style.display='none'" />
+      <h1>MONOBLOX</h1>
+    </div>
+    <div id="user-bar">Welcome, Monobloxian</div>
   </div>
 
   <div class="container">
     <!-- Login / Register -->
     <div id="auth-box" class="card">
-      <h3>Join Monoblox (Start with 100 Free Monos!)</h3><br/>
-      <input id="username" placeholder="Username (3-20 chars)" />
-      <input id="password" type="password" placeholder="Password" />
-      <button onclick="authAction('login')">Login</button>
-      <button class="secondary" onclick="authAction('register')">Sign Up</button>
-      <p id="auth-msg" style="color:red; margin-top:8px;"></p>
+      <div style="text-align:center; margin-bottom:14px;">
+        <img src="/images/Monoblox.png" alt="Monoblox" style="height:64px;" onerror="this.style.display='none'" />
+        <h2>Join Monoblox</h2>
+        <p style="color:#666;">Create a free account and receive <strong>100 Monos</strong> instantly!</p>
+      </div>
+      <div style="text-align:center;">
+        <input id="username" placeholder="Username (3-20 chars)" />
+        <input id="password" type="password" placeholder="Password" />
+        <button onclick="authAction('login')">Login</button>
+        <button class="secondary" onclick="authAction('register')">Sign Up</button>
+        <p id="auth-msg" style="color:red; margin-top:10px;"></p>
+      </div>
     </div>
 
     <!-- Main Dashboard -->
@@ -37,16 +50,25 @@
         <h2 id="welcome-text">Welcome!</h2>
         <p id="social-stats" style="color:#555; margin: 6px 0 12px;">0 Followers • 0 Following</p>
         <button onclick="launchGame()">▶ Play Monoblox 2018</button>
+        <button class="secondary" onclick="claimDaily()">★ Claim Daily Monos</button>
       </div>
 
       <div class="tabs">
-        <button id="tab-catalog" class="active" onclick="showTab('catalog')">Catalog</button>
-        <button id="tab-avatar" onclick="showTab('avatar')">Avatar & Inventory</button>
-        <button id="tab-social" onclick="showTab('social')">Follow Players</button>
+        <button id="tab-games" class="active" onclick="showTab('games')">Games</button>
+        <button id="tab-catalog" onclick="showTab('catalog')">Catalog</button>
+        <button id="tab-avatar" onclick="showTab('avatar')">Avatar & R6/R15</button>
+        <button id="tab-members" onclick="showTab('members')">Members</button>
+        <button id="tab-admin" style="display:none; background:#8e44ad;" onclick="showTab('admin')">Admin Panel</button>
+      </div>
+
+      <!-- Games Tab -->
+      <div id="panel-games" class="card">
+        <h3>Monoblox Games</h3>
+        <div id="games-grid" class="grid">Loading games...</div>
       </div>
 
       <!-- Catalog Tab -->
-      <div id="panel-catalog" class="card">
+      <div id="panel-catalog" class="card" style="display:none;">
         <h3>Monoblox Catalog</h3>
         <div id="catalog-grid" class="grid">Loading items...</div>
       </div>
@@ -96,35 +118,76 @@
         <div id="inventory-grid" class="grid">No items yet.</div>
       </div>
 
-      <!-- Follow Players Tab -->
-      <div id="panel-social" class="card" style="display:none;">
-        <h3>Follow a Player</h3><br/>
-        <input id="follow-id" type="number" placeholder="Enter Player ID (e.g. 2)" />
-        <button onclick="followAction('POST')">Follow</button>
-        <button style="background:#d9534f;" onclick="followAction('DELETE')">Unfollow</button>
+      <!-- Members Directory & Follow Tab -->
+      <div id="panel-members" class="card" style="display:none;">
+        <h3>Monobloxians Directory</h3>
+        <div id="members-grid" class="grid">Loading players...</div>
+      </div>
+
+      <!-- Admin Panel Tab -->
+      <div id="panel-admin" class="card" style="display:none;">
+        <h3>Admin: Create Catalog Item or Game</h3>
+        <div class="row">
+          <input id="adm-name" placeholder="Item / Game Name" />
+          <select id="adm-type">
+            <option value="Hat">Hat</option>
+            <option value="Hair">Hair</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Pants">Pants</option>
+            <option value="Face">Face</option>
+            <option value="Place">Place (Game)</option>
+          </select>
+          <input id="adm-price" type="number" placeholder="Price in Monos" />
+          <input id="adm-url" placeholder="Supabase File URL (.rbxm/.rbxl)" />
+          <label><input type="checkbox" id="adm-prem" /> Premium Only</label>
+          <button onclick="createAsset()">Publish</button>
+        </div>
+
+        <hr style="margin:16px 0; border:0; border-top:1px solid #eee;" />
+        <h3>Admin: Grant Monos, Verified & Premium</h3>
+        <div class="row">
+          <input id="adm-uid" type="number" placeholder="User ID" />
+          <input id="adm-monos" type="number" placeholder="Add Monos (e.g. 500)" />
+          <select id="adm-tier">
+            <option value="None">No Premium</option>
+            <option value="MonoPlus">MonoPlus</option>
+            <option value="MonoPro">MonoPro</option>
+            <option value="MonoElite">MonoElite</option>
+          </select>
+          <label><input type="checkbox" id="adm-ver" /> Verified</label>
+          <button onclick="updateUser()">Update Player</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     function showTab(name) {
-      ['catalog', 'avatar', 'social'].forEach(t => {
-        document.getElementById('panel-' + t).style.display = t === name ? 'block' : 'none';
-        document.getElementById('tab-' + t).className = t === name ? 'active' : '';
+      ['games', 'catalog', 'avatar', 'members', 'admin'].forEach(function(t) {
+        document.getElementById('panel-' + t).style.display = (t === name) ? 'block' : 'none';
+        document.getElementById('tab-' + t).className = (t === name) ? 'active' : '';
       });
     }
 
     async function authAction(type) {
       const username = document.getElementById('username').value;
       const password = document.getElementById('password').value;
-      const res = await fetch(`/api/${type}`, {
+      const res = await fetch('/api/' + type, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
       });
       const data = await res.json();
-      if (data.error) return document.getElementById('auth-msg').innerText = data.error;
+      if (data.error) {
+        document.getElementById('auth-msg').innerText = data.error;
+        return;
+      }
       loadUser();
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
     }
 
     async function loadUser() {
@@ -134,14 +197,16 @@
 
       document.getElementById('auth-box').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
+      if (user.is_admin) document.getElementById('tab-admin').style.display = 'inline-block';
 
-      const verifiedHtml = user.is_verified ? `<span class="badge-verified">✔ Verified</span>` : '';
-      const premiumHtml = user.is_premium ? `<span class="badge-premium">★ ${user.premium_tier}</span>` : '';
+      const verifiedHtml = user.is_verified ? '<span class="badge-verified">✔ Verified</span>' : '';
+      const premiumHtml = user.is_premium ? '<span class="badge-premium">★ ' + user.premium_tier + '</span>' : '';
 
-      document.getElementById('welcome-text').innerHTML = `Hello, ${user.username} (#${user.id}) ${verifiedHtml}${premiumHtml}`;
-      document.getElementById('social-stats').innerText = `${followers} Followers • ${following} Following`;
+      document.getElementById('welcome-text').innerHTML = 'Hello, ' + user.username + ' (#' + user.id + ') ' + verifiedHtml + premiumHtml;
+      document.getElementById('social-stats').innerText = followers + ' Followers • ' + following + ' Following';
       document.getElementById('user-bar').innerHTML =
-        `<span>${user.username}</span> <span class="monos-badge">M$ ${user.monos} Monos</span>`;
+        '<span>' + user.username + '</span> <span class="monos-badge">M$ ' + user.monos + ' Monos</span>' +
+        '<button class="logout-btn" onclick="logout()">Logout</button>';
 
       document.getElementById('avatar-type').value = user.avatar_type || 'R6';
       document.getElementById('skin-color').value = user.head_color || 24;
@@ -152,87 +217,153 @@
       if (!inventory.length) {
         invGrid.innerHTML = '<p>You do not own any items yet.</p>';
       } else {
-        invGrid.innerHTML = inventory.map(i => `
-          <div class="item">
-            <h4>${i.assets.name}</h4>
-            <p style="font-size:12px; color:#666;">${i.assets.asset_type}</p><br/>
-            <button class="${i.is_equipped ? '' : 'secondary'}" onclick="toggleEquip(${i.asset_id}, ${!i.is_equipped})">
-              ${i.is_equipped ? 'Wearing (Unequip)' : 'Wear'}
-            </button>
-          </div>
-        `).join('');
-      }
-    }
+        invGrid.innerHTML = inventory.map(function(i) {
+          return '<div class="item">' +
+'' + i.assets.name + '' +
+'' + i.assets.asset_type + '' +
+'' +
+(i.is_equipped ? 'Wearing (Unequip)' : 'Wear') +
+'';
+}).join('');
+}
+}
+async function loadGames() {
+const res = await fetch('/api/games');
+const { games } = await res.json();
+const grid = document.getElementById('games-grid');
+if (!games.length) {
+grid.innerHTML = 'No games published yet.';
+return;
+}
+grid.innerHTML = games.map(function(g) {
+return '' +
+'' + g.name + '' +
+'' + (g.description || 'Classic 2018 Place') + '' +
+'▶ Play';
+}).join('');
+}
+async function loadCatalog() {
+const res = await fetch('/api/catalog');
+const { assets } = await res.json();
+const grid = document.getElementById('catalog-grid');
+if (!assets.length) {
+grid.innerHTML = 'No items in catalog yet.';
+return;
+}
+grid.innerHTML = assets.map(function(a) {
+const prem = a.is_premium_only ? '★' : '';
+return '' +
+'' + a.name + ' ' + prem + '' +
+'' + a.asset_type + '' +
+'M$ ' + a.price_monos + ' Monos' +
+'Buy';
+}).join('');
+}
+async function loadMembers() {
+const res = await fetch('/api/users');
+const { users } = await res.json();
+const grid = document.getElementById('members-grid');
+grid.innerHTML = users.map(function(u) {
+const ver = u.is_verified ? '✔' : '';
+const prem = u.is_premium ? '★' : '';
+return '' +
+'' + u.username + ' ' + ver + prem + '' +
+'ID #' + u.id + '' +
+'Follow ' +
+'Unfollow';
+}).join('');
+}
+async function claimDaily() {
+const res = await fetch('/api/daily-monos', { method: 'POST' });
+const data = await res.json();
+if (data.error) return alert(data.error);
+alert('You claimed ' + data.reward + ' Monos!');
+loadUser();
+}
+async function buyItem(id) {
+const res = await fetch('/api/catalog/buy/' + id, { method: 'POST' });
+const data = await res.json();
+if (data.error) return alert(data.error);
+alert('Purchased!');
+loadUser();
+}
+async function toggleEquip(assetId, equip) {
+const res = await fetch('/api/avatar/equip/' + assetId, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ equip })
+});
+const data = await res.json();
+if (data.error) return alert(data.error);
+loadUser();
+}
+async function saveAvatar() {
+const skin = parseInt(document.getElementById('skin-color').value, 10);
+const torso = parseInt(document.getElementById('torso-color').value, 10);
+const legs = parseInt(document.getElementById('legs-color').value, 10);
+const avatar_type = document.getElementById('avatar-type').value;
+const res = await fetch('/api/avatar/settings', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+avatar_type,
+head_color: skin, left_arm_color: skin, right_arm_color: skin,
+torso_color: torso,
+left_leg_color: legs, right_leg_color: legs
+})
+});
+if (res.ok) alert('Avatar updated!');
+}
+async function followAction(targetId, method) {
+const res = await fetch('/api/follow/' + targetId, { method });
+const data = await res.json();
+if (data.error) return alert(data.error);
+alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
+loadUser();
+}
+async function createAsset() {
+const res = await fetch('/api/admin/asset', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+name: document.getElementById('adm-name').value,
+asset_type: document.getElementById('adm-type').value,
+price_monos: document.getElementById('adm-price').value,
+file_url: document.getElementById('adm-url').value,
+is_premium_only: document.getElementById('adm-prem').checked
+})
+});
+const data = await res.json();
+if (data.error) return alert(data.error);
+alert('Published!');
+loadCatalog();
+loadGames();
+}
+async function updateUser() {
+const tier = document.getElementById('adm-tier').value;
+const res = await fetch('/api/admin/user', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+target_id: document.getElementById('adm-uid').value,
+add_monos: document.getElementById('adm-monos').value,
+is_verified: document.getElementById('adm-ver').checked,
+is_premium: tier !== 'None',
+premium_tier: tier
+})
+});
+const data = await res.json();
+if (data.error) return alert(data.error);
+alert('Player updated!');
+loadUser();
+loadMembers();
+}
+function launchGame() {
+window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
+}
+loadUser();
+loadGames();
+loadCatalog();
+loadMembers();
 
-    async function loadCatalog() {
-      const res = await fetch('/api/catalog');
-      const { assets } = await res.json();
-      const grid = document.getElementById('catalog-grid');
-      if (!assets.length) return grid.innerHTML = '<p>No items in catalog yet.</p>';
-      grid.innerHTML = assets.map(a => `
-        <div class="item">
-          <h4>${a.name} ${a.is_premium_only ? '<span class="badge-premium">★</span>' : ''}</h4>
-          <p style="font-size:12px; color:#666;">${a.asset_type}</p>
-          <p class="price">M$ ${a.price_monos} Monos</p>
-          <button onclick="buyItem(${a.id})">Buy</button>
-        </div>
-      `).join('');
-    }
 
-    async function buyItem(id) {
-      const res = await fetch(`/api/catalog/buy/${id}`, { method: 'POST' });
-      const data = await res.json();
-      if (data.error) return alert(data.error);
-      alert('Purchased!');
-      loadUser();
-    }
-
-    async function toggleEquip(assetId, equip) {
-      const res = await fetch(`/api/avatar/equip/${assetId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ equip })
-      });
-      const data = await res.json();
-      if (data.error) return alert(data.error);
-      loadUser();
-    }
-
-    async function saveAvatar() {
-      const skin = parseInt(document.getElementById('skin-color').value, 10);
-      const torso = parseInt(document.getElementById('torso-color').value, 10);
-      const legs = parseInt(document.getElementById('legs-color').value, 10);
-      const avatar_type = document.getElementById('avatar-type').value;
-
-      const res = await fetch('/api/avatar/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          avatar_type,
-          head_color: skin, left_arm_color: skin, right_arm_color: skin,
-          torso_color: torso,
-          left_leg_color: legs, right_leg_color: legs
-        })
-      });
-      if (res.ok) alert('Avatar updated!');
-    }
-
-    async function followAction(method) {
-      const targetId = document.getElementById('follow-id').value;
-      if (!targetId) return alert('Enter a Player ID');
-      const res = await fetch(`/api/follow/${targetId}`, { method });
-      const data = await res.json();
-      if (data.error) return alert(data.error);
-      alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
-      loadUser();
-    }
-
-    function launchGame() {
-      window.location.href = `monoblox-player://1+launchmode:play+placelauncherurl:${window.location.origin}/game/PlaceLauncher.ashx`;
-    }
-
-    loadUser();
-    loadCatalog();
-  </script>
-</body>
-</html>
