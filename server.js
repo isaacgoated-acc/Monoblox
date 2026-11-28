@@ -294,3 +294,290 @@ await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
 await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver_id: asset.creator_id || null, amount: asset.price_monos, reason: 'Bought ' + asset.name }]);
 res.json({ success: true, monos: newBalance });
 });
+// =========================================================================
+// STAFF & ADMIN API (Role-Based, Rate-Limited & Audited)
+// =========================================================================
+// 1. Live Server Telemetry & Audit Logs (Moderator+)
+app.get('/api/admin/overview', auth, requireStaff('moderator'), async (req, res) => {
+const { data: servers } = await supabase.from('game_servers').select('').order('id', { ascending: true });
+const { data: logs } = await supabase.from('audit_logs').select('').order('id', { ascending: false }).limit(60);
+const { data: modLogs } = await supabase.from('moderation_records').select('*').order('id', { ascending: false }).limit(40);
+res.json({
+staffRole: req.staffUser.staff_role,
+servers: servers || [],
+auditLogs: logs || [],
+modLogs: modLogs || []
+});
+});
+// 2. Moderation Actions: warn, mute, kick, ban, unban (Moderator+; permanent ban requires Admin+)
+app.post('/api/admin/moderate', auth, rateLimit(20, 60000), requireStaff('moderator'), async (req, res) => {
+const { target_username, action_type, reason } = req.body;
+if (!target_username || !action_type || !reason) {
+return res.status(400).json({ error: 'Target username, action, and reason are required.' });
+}
+const { data: target } = await supabase.from('users').select('*').eq('username', target_username.trim()).single();
+if (!target) return res.status(404).json({ error: 'Player not found.' });
+// Prevent moderating higher or equal rank staff
+if (getRoleLevel(target) >= getRoleLevel(req.staffUser) && target.id !== req.staffUser.id) {
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'BLOCKED_STAFF_TARGET', target.username, 'Tried to ' + action_type + ' higher/equal staff', true);
+return res.status(403).json({ error: 'Cannot moderate staff of equal or higher rank.' });
+}
+if ((action_type === 'ban' || action_type === 'unban') && getRoleLevel(req.staffUser) < ROLE_LEVEL.admin) {
+return res.status(403).json({ error: 'Only Admins or Owners can ban or unban accounts.' });
+}
+await supabase.from('moderation_records').insert([{
+target_user_id: target.id,
+staff_user_id: req.staffUser.id,
+action_type: action_type,
+reason: reason
+}]);
+if (action_type === 'ban') {
+await supabase.from('users').update({ is_banned: true, ban_reason: reason }).eq('id', target.id);
+// Also queue an immediate in-game kick
+await supabase.from('server_commands').insert([{
+issued_by: req.staffUser.username,
+command: 'kick',
+target_username: target.username,
+arg_value: 'Banned: ' + reason
+}]);
+} else if (action_type === 'unban') {
+await supabase.from('users').update({ is_banned: false, ban_reason: '' }).eq('id', target.id);
+} else if (action_type === 'kick' || action_type === 'warn' || action_type === 'mute') {
+await supabase.from('server_commands').insert([{
+issued_by: req.staffUser.username,
+command: action_type,
+target_username: target.username,
+arg_value: reason
+}]);
+}
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'MOD_' + action_type.toUpperCase(), target.username, reason, action_type === 'ban');
+res.json({ success: true });
+});
+// 3. Live In-Game Utility & Movement Commands (Moderator+ for spectate/freeze, Admin+ for server/gameplay tools)
+app.post('/api/admin/command', auth, rateLimit(30, 60000), requireStaff('moderator'), async (req, res) => {
+const { command, target_username, arg_value } = req.body;
+const modAllowed = ['freeze', 'unfreeze', 'warn', 'kick'];
+if (!modAllowed.includes(command) && getRoleLevel(req.staffUser) < ROLE_LEVEL.admin) {
+return res.status(403).json({ error: 'Command "' + command + '" requires Admin or Owner rank.' });
+}
+await supabase.from('server_commands').insert([{
+issued_by: req.staffUser.username,
+command: command,
+target_username: (target_username || '').trim(),
+arg_value: String(arg_value || '')
+}]);
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'CMD_' + command.toUpperCase(), target_username || 'ALL', String(arg_value || ''), false);
+res.json({ success: true });
+});
+// 4. Publish Catalog Item or Place (Admin+)
+app.post('/api/admin/asset', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
+const { name, description, asset_type, price_monos, is_premium_only, is_limited, is_new, file_url, thumbnail_url } = req.body;
+const { data, error } = await supabase.from('assets').insert([{
+creator_id: req.staffUser.id,
+name,
+description: description || '',
+asset_type: asset_type || 'Hat',
+price_monos: parseInt(price_monos || '0', 10),
+is_for_sale: asset_type !== 'Place',
+is_premium_only: Boolean(is_premium_only),
+is_limited: Boolean(is_limited),
+is_new: is_new !== undefined ? Boolean(is_new) : true,
+file_url: file_url || null,
+thumbnail_url: thumbnail_url || null
+}]).select().single();
+if (error) return res.status(400).json({ error: error.message });
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'PUBLISH_ASSET', name, asset_type + ' (M$ ' + (price_monos || 0) + ')', false);
+res.json({ asset: data });
+});
+// 5. Scoped Player Data & Inventory Controls (Admin+; changing staff_role requires Owner)
+app.post('/api/admin/user', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
+const { target_id, add_monos, is_verified, is_premium, premium_tier, staff_role, grant_asset_id, revoke_asset_id } = req.body;
+const { data: target } = await supabase.from('users').select('*').eq('id', target_id).single();
+if (!target) return res.status(404).json({ error: 'Target user not found.' });
+const updates = {
+monos: Math.max(0, Number(target.monos) + parseInt(add_monos || '0', 10)),
+is_verified: Boolean(is_verified),
+is_premium: Boolean(is_premium),
+premium_tier: premium_tier || 'None'
+};
+if (staff_role && staff_role !== target.staff_role) {
+if (getRoleLevel(req.staffUser) < ROLE_LEVEL.owner) {
+return res.status(403).json({ error: 'Only the Owner can promote or demote staff roles.' });
+}
+updates.staff_role = staff_role;
+updates.is_admin = (staff_role === 'admin' || staff_role === 'owner');
+}
+await supabase.from('users').update(updates).eq('id', target_id);
+if (grant_asset_id) {
+await supabase.from('user_inventory').upsert([{ user_id: target.id, asset_id: parseInt(grant_asset_id, 10) }], { onConflict: 'user_id,asset_id' });
+}
+if (revoke_asset_id) {
+await supabase.from('user_inventory').delete().eq('user_id', target.id).eq('asset_id', parseInt(revoke_asset_id, 10));
+}
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'UPDATE_PLAYER_DATA', target.username, 'Monos delta: ' + (add_monos || 0) + ', Role: ' + (updates.staff_role || target.staff_role), true);
+res.json({ success: true });
+});
+// =========================================================================
+// 2018 RCCSERVICE BRIDGE ENDPOINTS (Heartbeat, Command Poll & Ban Check)
+// =========================================================================
+app.post('/api/server/heartbeat', async (req, res) => {
+const secret = req.headers['x-server-secret'];
+if (secret !== process.env.JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
+const { job_id, place_id, server_ip, server_port, build_version, uptime_seconds, players } = req.body;
+const activeList = Array.isArray(players) ? players : [];
+await supabase.from('game_servers').upsert([{
+job_id: job_id || 'monoblox-2018-main',
+place_id: place_id || 1,
+server_ip: server_ip || process.env.GAME_SERVER_IP || '127.0.0.1',
+server_port: server_port || parseInt(process.env.GAME_SERVER_PORT || '53640', 10),
+player_count: activeList.length,
+build_version: build_version || '2018-v347',
+uptime_seconds: uptime_seconds || 0,
+active_players: activeList,
+updated_at: new Date().toISOString()
+}], { onConflict: 'job_id' });
+// Fetch unexecuted commands for this server and mark them executed
+const { data: cmds } = await supabase
+.from('server_commands')
+.select('*')
+.eq('job_id', job_id || 'monoblox-2018-main')
+.eq('executed', false)
+.order('id', { ascending: true });
+if (cmds && cmds.length) {
+const ids = cmds.map(function(c) { return c.id; });
+await supabase.from('server_commands').update({ executed: true }).in('id', ids);
+}
+res.json({ commands: cmds || [] });
+});
+// Direct In-Game Staff Command Logger & Ban Sync from RCCService Lua
+app.post('/api/server/staff-action', async (req, res) => {
+const secret = req.headers['x-server-secret'];
+if (secret !== process.env.JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
+const { actor_username, command, target_username, reason } = req.body;
+const { data: actor } = await supabase.from('users').select('*').eq('username', actor_username).single();
+if (!actor || getRoleLevel(actor) < ROLE_LEVEL.moderator) {
+await logAudit(null, actor_username, 'user', 'INGAME_EXPLOIT_ATTEMPT', target_username, 'Tried /' + command, true);
+return res.status(403).json({ allowed: false, error: 'Not authorized' });
+}
+if (command === 'ban' && getRoleLevel(actor) >= ROLE_LEVEL.admin && target_username) {
+const { data: target } = await supabase.from('users').select('id').eq('username', target_username).single();
+if (target) {
+await supabase.from('users').update({ is_banned: true, ban_reason: reason || 'Banned in-game' }).eq('id', target.id);
+await supabase.from('moderation_records').insert([{ target_user_id: target.id, staff_user_id: actor.id, action_type: 'ban', reason: reason || 'Banned in-game' }]);
+}
+}
+await logAudit(actor.id, actor.username, actor.staff_role, 'INGAME_' + command.toUpperCase(), target_username || 'SERVER', reason || '', command === 'ban');
+res.json({ allowed: true });
+});
+// --- 2018 CLIENT & RCCSERVICE ASSET/JOIN ENDPOINTS ---
+app.get('/v1/users/:userId/currency', async (req, res) => {
+const { data: user } = await supabase.from('users').select('monos').eq('id', req.params.userId).single();
+res.json({ robux: user ? Number(user.monos) : 0 });
+});
+app.get('/Asset/', async (req, res) => {
+const { data: asset } = await supabase.from('assets').select('file_url').eq('id', req.query.id).single();
+if (!asset || !asset.file_url) return res.status(404).send('Asset not found');
+res.redirect(asset.file_url);
+});
+app.get('/Asset/BodyColors.ashx', async (req, res) => {
+const { data: u } = await supabase.from('users').select('*').eq('id', req.query.userId || 1).single();
+const c = u || { head_color: 24, torso_color: 23, left_arm_color: 24, right_arm_color: 24, left_leg_color: 119, right_leg_color: 119 };
+res.set('Content-Type', 'application/xml');
+res.send(
+'' +
+'' +
+'' + c.head_color + '' +
+'' + c.left_arm_color + '' +
+'' + c.left_leg_color + '' +
+'' + c.right_arm_color + '' +
+'' + c.right_leg_color + '' +
+'' + c.torso_color + '' +
+''
+);
+});
+app.get('/v1/avatar-fetch/', async (req, res) => {
+const userId = req.query.userId || 1;
+const baseUrl = req.protocol + '://' + req.get('host');
+const { data: u } = await supabase.from('users').select('*').eq('id', userId).single();
+const { data: equipped } = await supabase.from('user_inventory').select('asset_id').eq('user_id', userId).eq('is_equipped', true);
+res.json({
+resolvedAvatarType: (u && u.avatar_type) ? u.avatar_type : 'R6',
+accessoryVersionIds: (equipped || []).map(function(i) { return i.asset_id; }),
+equippedGearVersionIds: [],
+backpackGearVersionIds: [],
+bodyColorsUrl: baseUrl + '/Asset/BodyColors.ashx?userId=' + userId,
+scales: {
+height: Number((u && u.height_scale) || 1.0),
+width: Number((u && u.width_scale) || 1.0),
+head: Number((u && u.head_scale) || 1.0),
+depth: Number((u && u.width_scale) || 1.0),
+proportion: Number((u && u.proportion_scale) || 0.0),
+bodyType: Number((u && u.body_type_scale) || 0.0)
+}
+});
+});
+app.get('/game/PlaceLauncher.ashx', auth, async (req, res) => {
+const { data: u } = await supabase.from('users').select('is_banned, ban_reason').eq('id', req.user.id).single();
+if (u && u.is_banned) {
+return res.status(403).json({ status: 4, error: 'Banned: ' + (u.ban_reason || 'Account banned') });
+}
+const baseUrl = req.protocol + '://' + req.get('host');
+res.json({
+jobId: 'monoblox-2018-main',
+status: 2,
+joinScriptUrl: baseUrl + '/game/Join.ashx?userId=' + req.user.id,
+authenticationUrl: baseUrl + '/Login/Negotiate.ashx',
+authenticationTicket: 'monoblox-ticket'
+});
+});
+app.get('/game/Join.ashx', async (req, res) => {
+const { data: user } = await supabase.from('users').select('*').eq('id', req.query.userId || 1).single();
+if (user && user.is_banned) {
+return res.status(403).send('Banned: ' + (user.ban_reason || 'Account suspended'));
+}
+const baseUrl = req.protocol + '://' + req.get('host');
+const membershipMap = { MonoPlus: 'BuildersClub', MonoPro: 'TurboBuildersClub', MonoElite: 'OutrageousBuildersClub', Premium: 'OutrageousBuildersClub', OBC: 'OutrageousBuildersClub' };
+const membership = (user && user.is_premium) ? (membershipMap[user.premium_tier] || 'BuildersClub') : 'None';
+const joinData = {
+ClientPort: 0,
+MachineAddress: process.env.GAME_SERVER_IP,
+ServerPort: parseInt(process.env.GAME_SERVER_PORT || '53640', 10),
+PingUrl: '',
+PingInterval: 30,
+UserName: user ? user.username : 'Monobloxian',
+SeleniumTestMode: false,
+UserId: user ? user.id : 1,
+SuperSafeChat: false,
+CharacterAppearance: baseUrl + '/v1/avatar-fetch/?userId=' + (user ? user.id : 1),
+ClientTicket: '',
+GameId: 'monoblox-place-1',
+PlaceId: 1,
+MeasurementUrl: '',
+WaitingForCharacterGuid: '26eb3e21-aa80-475b-a777-b43c3ea5f7d2',
+BaseUrl: baseUrl + '/',
+ChatStyle: 'ClassicAndBubble',
+VendorId: 0,
+ScreenShotInfo: '',
+VideoInfo: '',
+CreatorId: 1,
+CreatorTypeEnum: 'User',
+MembershipType: membership,
+AccountAge: 365,
+CookieStoreFirstTimePlayKey: 'rbx_evt_ftp',
+CookieStoreEnabled: true,
+IsRobloxPlace: false,
+GenerateTeleportJoin: false,
+IsUnknownOrUnder13: false,
+SessionId: 'monoblox-session',
+DataCenterId: 0,
+UniverseId: 1,
+BrowserTrackerId: 0,
+UsePortraitMode: false,
+FollowUserId: 0
+};
+res.send('\r\n' + JSON.stringify(joinData));
+});
+const port = process.env.PORT || 3000;
+app.listen(port, function() {
+console.log('Monoblox live on port ' + port);
+});
