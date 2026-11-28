@@ -235,6 +235,10 @@ FollowUserId: 0
 res.send('\r\n' + JSON.stringify(joinData));
 });
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log('Monoblox live on port ' + port));<FollowUp>
-Also check `public/index.html`—if any backticks got stripped there too when pasting into GitHub, let me know and I'll give you a zero-backtick version of `public/index.html` as well!
+app.listen(port, function() {
+console.log('Monoblox live on port ' + port);
+});
+
+<FollowUp>
+Commit that clean `server.js` to GitHub and let me know once Render goes **Live** (or if any other file needs a clean replacement)!
 </FollowUp>
