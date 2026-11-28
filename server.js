@@ -20,7 +20,7 @@ function auth(req, res, next) {
   try {
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
-  } catch {
+  } catch (err) {
     res.status(401).json({ error: 'Invalid session' });
   }
 }
@@ -123,7 +123,7 @@ app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
 
   const newBalance = user.monos - asset.price_monos;
   await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
-  await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver_id: asset.creator_id || null, amount: asset.price_monos, reason: `Bought ${asset.name}` }]);
+  await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver_id: asset.creator_id || null, amount: asset.price_monos, reason: 'Bought ' + asset.name }]);
   res.json({ success: true, monos: newBalance });
 });
 
@@ -142,46 +142,58 @@ app.get('/Asset/BodyColors.ashx', async (req, res) => {
   const { data: u } = await supabase.from('users').select('*').eq('id', req.query.userId || 1).single();
   const c = u || { head_color: 24, torso_color: 23, left_arm_color: 24, right_arm_color: 24, left_leg_color: 119, right_leg_color: 119 };
   res.set('Content-Type', 'application/xml');
-  res.send(`<?xml version="1.0" encoding="utf-8"?><roblox version="4"><Item class="BodyColors"><Properties><int name="HeadColor">${c.head_color}</int><int name="LeftArmColor">${c.left_arm_color}</int><int name="LeftLegColor">${c.left_leg_color}</int><int name="RightArmColor">${c.right_arm_color}</int><int name="RightLegColor">${c.right_leg_color}</int><int name="TorsoColor">${c.torso_color}</int></Properties></Item></roblox>`);
+  res.send(
+    '<?xml version="1.0" encoding="utf-8"?>' +
+    '<roblox version="4"><Item class="BodyColors"><Properties>' +
+    '<int name="HeadColor">' + c.head_color + '</int>' +
+    '<int name="LeftArmColor">' + c.left_arm_color + '</int>' +
+    '<int name="LeftLegColor">' + c.left_leg_color + '</int>' +
+    '<int name="RightArmColor">' + c.right_arm_color + '</int>' +
+    '<int name="RightLegColor">' + c.right_leg_color + '</int>' +
+    '<int name="TorsoColor">' + c.torso_color + '</int>' +
+    '</Properties></Item></roblox>'
+  );
 });
 
 app.get('/v1/avatar-fetch/', async (req, res) => {
   const userId = req.query.userId || 1;
-  const baseUrl = `${req.protocol}://${req.get('host')}`;
+  const baseUrl = req.protocol + '://' + req.get('host');
   const { data: u } = await supabase.from('users').select('*').eq('id', userId).single();
   const { data: equipped } = await supabase.from('user_inventory').select('asset_id').eq('user_id', userId).eq('is_equipped', true);
 
   res.json({
-    resolvedAvatarType: u?.avatar_type || 'R6',
-    accessoryVersionIds: (equipped || []).map(i => i.asset_id),
+    resolvedAvatarType: (u && u.avatar_type) ? u.avatar_type : 'R6',
+    accessoryVersionIds: (equipped || []).map(function(i) { return i.asset_id; }),
     equippedGearVersionIds: [],
     backpackGearVersionIds: [],
-    bodyColorsUrl: `${baseUrl}/Asset/BodyColors.ashx?userId=${userId}`,
+    bodyColorsUrl: baseUrl + '/Asset/BodyColors.ashx?userId=' + userId,
     scales: {
-      height: Number(u?.height_scale || 1.0),
-      width: Number(u?.width_scale || 1.0),
-      head: Number(u?.head_scale || 1.0),
-      depth: Number(u?.width_scale || 1.0),
-      proportion: Number(u?.proportion_scale || 0.0),
-      bodyType: Number(u?.body_type_scale || 0.0)
+      height: Number((u && u.height_scale) || 1.0),
+      width: Number((u && u.width_scale) || 1.0),
+      head: Number((u && u.head_scale) || 1.0),
+      depth: Number((u && u.width_scale) || 1.0),
+      proportion: Number((u && u.proportion_scale) || 0.0),
+      bodyType: Number((u && u.body_type_scale) || 0.0)
     }
   });
 });
 
 app.get('/game/PlaceLauncher.ashx', auth, (req, res) => {
+  const baseUrl = req.protocol + '://' + req.get('host');
   res.json({
     jobId: 'monoblox-2018-main',
     status: 2,
-    joinScriptUrl: `${req.protocol}://${req.get('host')}/game/Join.ashx?userId=${req.user.id}`,
-    authenticationUrl: `${req.protocol}://${req.get('host')}/Login/Negotiate.ashx`,
+    joinScriptUrl: baseUrl + '/game/Join.ashx?userId=' + req.user.id,
+    authenticationUrl: baseUrl + '/Login/Negotiate.ashx',
     authenticationTicket: 'monoblox-ticket'
   });
 });
 
 app.get('/game/Join.ashx', async (req, res) => {
   const { data: user } = await supabase.from('users').select('*').eq('id', req.query.userId || 1).single();
+  const baseUrl = req.protocol + '://' + req.get('host');
   const membershipMap = { BC: 'BuildersClub', TBC: 'TurboBuildersClub', OBC: 'OutrageousBuildersClub', Premium: 'OutrageousBuildersClub' };
-  const membership = user?.is_premium ? (membershipMap[user.premium_tier] || 'BuildersClub') : 'None';
+  const membership = (user && user.is_premium) ? (membershipMap[user.premium_tier] || 'BuildersClub') : 'None';
 
   const joinData = {
     ClientPort: 0,
@@ -193,17 +205,17 @@ app.get('/game/Join.ashx', async (req, res) => {
     SeleniumTestMode: false,
     UserId: user ? user.id : 1,
     SuperSafeChat: false,
-    CharacterAppearance: `${req.protocol}://${req.get('host')}/v1/avatar-fetch/?userId=${user ? user.id : 1}`,
+    CharacterAppearance: baseUrl + '/v1/avatar-fetch/?userId=' + (user ? user.id : 1),
     ClientTicket: '',
     GameId: 'monoblox-place-1',
     PlaceId: 1,
-    MeasurementUrl: '',
-    WaitingForCharacterGuid: '26eb3e21-aa80-475b-a777-b43c3ea5f7d2',
-    BaseUrl: `${req.protocol}://${req.get('host')}/`,
-    ChatStyle: 'ClassicAndBubble',
-    VendorId: 0,
-    ScreenShotInfo: '',
-    VideoInfo: '',
+MeasurementUrl: '',
+WaitingForCharacterGuid: '26eb3e21-aa80-475b-a777-b43c3ea5f7d2',
+BaseUrl: baseUrl + '/',
+ChatStyle: 'ClassicAndBubble',
+VendorId: 0,
+ScreenShotInfo: '',
+VideoInfo: '',
 CreatorId: 1,
 CreatorTypeEnum: 'User',
 MembershipType: membership,
@@ -220,27 +232,9 @@ BrowserTrackerId: 0,
 UsePortraitMode: false,
 FollowUserId: 0
 };
-res.send(\r\n${JSON.stringify(joinData)});
+res.send('\r\n' + JSON.stringify(joinData));
 });
-app.listen(process.env.PORT || 3000, () => console.log(Monoblox live on port ${process.env.PORT || 3000}));---
-
-#### File 4: `public/style.css`
-*(Tip: When you type `public/style.css` into GitHub's file name box, GitHub automatically creates the `public` folder for you!)*
-* **File name:** `public/style.css`
-* **Contents:**
-```css
-* { box-sizing: border-box; font-family: 'Source Sans Pro', Arial, sans-serif; margin: 0; padding: 0; }
-body { background: #e3e3e3; color: #191919; }
-.navbar { background: #0074bd; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
-.navbar h1 { font-size: 22px; letter-spacing: 1px; }
-.monos-badge { background: #00558c; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
-.container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
-.card { background: #fff; padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); margin-bottom: 20px; }
-input { padding: 8px 12px; border: 1px solid #ccc; border-radius: 3px; margin-right: 8px; }
-button { background: #02b757; color: #fff; border: none; padding: 9px 16px; border-radius: 3px; font-weight: bold; cursor: pointer; }
-button:hover { background: #029e4b; }
-button.secondary { background: #0074bd; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
-.item { border: 1px solid #ddd; padding: 12px; border-radius: 4px; text-align: center; }
-.item h4 { margin-bottom: 6px; }
-.price { color: #02b757; font-weight: bold; margin-bottom: 10px; }
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log('Monoblox live on port ' + port));<FollowUp>
+Also check `public/index.html`—if any backticks got stripped there too when pasting into GitHub, let me know and I'll give you a zero-backtick version of `public/index.html` as well!
+</FollowUp>
