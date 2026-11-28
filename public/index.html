@@ -7,23 +7,67 @@
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
-  <div class="container">
-    <div id="auth-card" class="card" style="text-align:center;">
-      <img src="/image/Monoblox.png" alt="Monoblox" style="height:76px; margin-bottom:10px;" onerror="this.style.display='none'" />
-      <h2>Welcome to Monoblox (2018 Revival)</h2>
-      <p style="color:#666; margin:8px 0 16px;">Join free and get <strong>100 Monos</strong> to customize your Monobloxian!</p>
-      <input id="username" placeholder="Username (3-20 chars)" />
-      <input id="password" type="password" placeholder="Password" />
-      <button onclick="doAuth('login')">Login</button>
-      <button class="secondary" onclick="doAuth('register')">Sign Up</button>
-      <p id="msg" style="color:red; margin-top:12px; font-weight:bold;"></p>
+
+  <!-- Logged-Out Landing Page (Inspired by Image 2) -->
+  <div id="logged-out-view" class="main-content">
+    <div class="hero-banner">
+      <div style="max-width:520px;">
+        <img src="/image/Monoblox.png" alt="Monoblox" style="height:64px; margin-bottom:12px;" onerror="this.style.display='none'" />
+        <h1 style="font-size:32px; margin-bottom:10px;">Powering Imagination on Monoblox</h1>
+        <p style="font-size:15px; line-height:1.5;">
+          Jump into classic 2018 worlds, customize your R6 or R15 Monobloxian, and earn free <strong>Monos</strong> every day!
+        </p>
+      </div>
+
+      <div class="signup-box">
+        <h3 style="text-align:center; margin-bottom:10px;">Sign Up & Start Building</h3>
+        <input id="username" placeholder="Username (3-20 chars)" />
+        <input id="password" type="password" placeholder="Password" />
+        <button style="width:100%; margin-top:8px; padding:10px;" onclick="doAuth('register')">Sign Up (Get 100 Monos)</button>
+        <button class="secondary" style="width:100%; margin-top:6px; padding:10px;" onclick="doAuth('login')">Login</button>
+        <p id="msg" style="color:red; font-size:12px; margin-top:8px; text-align:center; font-weight:bold;"></p>
+      </div>
     </div>
 
-    <div id="home-card" class="card" style="display:none;">
-      <h2 id="welcome-title">Hello!</h2>
-      <p id="follow-stats" style="color:#555; margin:8px 0 16px;">0 Followers • 0 Following</p>
-      <button onclick="window.location.href='/games.html'">▶ Browse Games</button>
-      <button class="secondary" onclick="claimDaily()">★ Claim Daily Monos</button>
+    <div class="card" style="text-align:center;">
+      <h3>WHAT IS MONOBLOX?</h3>
+      <p style="color:#555; max-width:650px; margin:10px auto; font-size:14px; line-height:1.5;">
+        Monoblox is the classic 2018 revival platform where Monobloxians create adventures, play games, customize avatars, and follow creators.
+      </p>
+    </div>
+  </div>
+
+  <!-- Logged-In Dashboard (Inspired by Images 3, 4 & 5) -->
+  <div id="logged-in-view" class="layout" style="display:none;">
+    <div id="sidebar" class="sidebar"></div>
+
+    <div class="main-content">
+      <div class="hello-banner">
+        <div id="avatar-initial" class="avatar-circle">M</div>
+        <div>
+          <h2 id="welcome-title" style="font-size:26px;">Hello!</h2>
+          <p id="follow-stats" style="color:#555; font-size:13px; margin:4px 0 8px;">0 Followers • 0 Following</p>
+          <button class="secondary" style="padding:5px 12px; font-size:12px;" onclick="claimDaily()">★ Claim Daily Monos</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3 id="members-header">Monobloxians</h3>
+        <a href="/members.html" class="see-all">See All</a>
+      </div>
+      <div id="people-strip" class="people-strip">Loading Monobloxians...</div>
+
+      <div class="section-header">
+        <h3>Continue Playing</h3>
+        <a href="/games.html" class="see-all">See All</a>
+      </div>
+      <div id="home-games" class="card-grid">Loading games...</div>
+
+      <div class="section-header">
+        <h3>Featured Catalog</h3>
+        <a href="/catalog.html" class="see-all">See All</a>
+      </div>
+      <div id="home-catalog" class="card-grid">Loading catalog...</div>
     </div>
   </div>
 
@@ -56,15 +100,58 @@
       location.reload();
     }
 
-    initMonobloxPage(false).then(function(data) {
+    function playGame() {
+      window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
+    }
+
+    initMonobloxPage(false).then(async function(data) {
       if (!data) return;
-      document.getElementById('auth-card').style.display = 'none';
-      document.getElementById('home-card').style.display = 'block';
+      document.getElementById('logged-out-view').style.display = 'none';
+      document.getElementById('logged-in-view').style.display = 'flex';
+
       const u = data.user;
       const ver = u.is_verified ? '<span class="badge-verified">✔ Verified</span>' : '';
       const prem = u.is_premium ? '<span class="badge-premium">★ ' + u.premium_tier + '</span>' : '';
-      document.getElementById('welcome-title').innerHTML = 'Hello, ' + u.username + ' (#' + u.id + ') ' + ver + prem;
+      document.getElementById('avatar-initial').innerText = u.username.charAt(0).toUpperCase();
+      document.getElementById('welcome-title').innerHTML = 'Hello, ' + u.username + '!' + ver + prem;
       document.getElementById('follow-stats').innerText = data.followers + ' Followers • ' + data.following + ' Following';
+
+      // Load People Strip
+      const usersRes = await fetch('/api/users');
+      const { users } = await usersRes.json();
+      document.getElementById('members-header').innerText = 'Monobloxians (' + users.length + ')';
+      document.getElementById('people-strip').innerHTML = users.map(function(p) {
+        return '<div class="person-chip" onclick="window.location.href=\'/members.html\'" style="cursor:pointer;">' +
+          '<div class="mini-avatar">' + p.username.charAt(0).toUpperCase() + '</div>' +
+          '<span>' + p.username + '</span></div>';
+      }).join('');
+
+      // Load Games Row
+      const gamesRes = await fetch('/api/games');
+      const { games } = await gamesRes.json();
+      document.getElementById('home-games').innerHTML = games.map(function(g) {
+        return '<div class="tile-card">' +
+          '<div class="tile-thumb">' + g.name + '</div>' +
+          '<div class="tile-body">' +
+            '<div class="tile-title">' + g.name + '</div>' +
+            '<div class="tile-sub">2018 Classic Place</div>' +
+            '<div class="rating-bar"><div class="rating-fill"></div></div>' +
+            '<button style="width:100%;" onclick="playGame()">▶ Play</button>' +
+          '</div></div>';
+      }).join('');
+
+      // Load Catalog Row
+      const catRes = await fetch('/api/catalog');
+      const { assets } = await catRes.json();
+      document.getElementById('home-catalog').innerHTML = assets.slice(0, 6).map(function(a) {
+        return '<div class="tile-card">' +
+          '<div class="tile-thumb" style="background:linear-gradient(135deg,#393b3d,#656668);">' + a.asset_type + '</div>' +
+          '<div class="tile-body">' +
+            '<div class="tile-title">' + a.name + '</div>' +
+            '<div class="price">M$ ' + a.price_monos + '</div>' +
+            '<button class="secondary" style="width:100%;" onclick="window.location.href=\'/catalog.html\'">View</button>' +
+          '</div></div>';
+      }).join('');
     });
   </script>
 </body>
