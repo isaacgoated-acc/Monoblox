@@ -25,28 +25,47 @@ function auth(req, res, next) {
   }
 }
 
-// --- REGISTER & LOGIN ---
+function setSessionCookie(res, token) {
+  res.cookie('monoblox_session', token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+}
+
+// Diagnostic Health Check (Visit /api/health to verify Supabase connection)
+app.get('/api/health', async (req, res) => {
+  const { error } = await supabase.from('users').select('id').limit(1);
+  if (error) return res.status(500).json({ ok: false, supabaseError: error.message });
+  res.json({ ok: true, message: 'Monoblox & Supabase connected!' });
+});
+
+// --- AUTH ---
 app.post('/api/register', async (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password || username.length < 3 || username.length > 20) {
-    return res.status(400).json({ error: 'Username must be 3-20 characters.' });
-  }
-  const password_hash = await bcrypt.hash(password, 10);
-  const { data, error } = await supabase
-    .from('users')
-    .insert([{ username: username.trim(), password_hash, monos: 100 }])
-    .select('id, username, monos, is_verified, is_premium, premium_tier, avatar_type, is_admin')
-    .single();
+  try {
+    const { username, password } = req.body;
+    if (!username || !password || username.trim().length < 3 || username.trim().length > 20) {
+      return res.status(400).json({ error: 'Username must be 3-20 characters.' });
+    }
+    const password_hash = await bcrypt.hash(password, 10);
+    const { data, error } = await supabase
+      .from('users')
+      .insert([{ username: username.trim(), password_hash, monos: 100 }])
+      .select('id, username, monos, is_verified, is_premium, premium_tier, avatar_type, is_admin')
+      .single();
 
-  if (error) {
-    console.error('Register error:', error);
-    if (error.code === '23505') return res.status(400).json({ error: 'Username already taken.' });
-    return res.status(400).json({ error: 'Database error: ' + error.message });
-  }
+    if (error) {
+      if (error.code === '23505') return res.status(400).json({ error: 'Username already taken.' });
+      return res.status(400).json({ error: 'Supabase error: ' + error.message });
+    }
 
-  const token = jwt.sign({ id: data.id, username: data.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
-  res.cookie('monoblox_session', token, { httpOnly: true, sameSite: 'lax' });
-  res.json({ user: data });
+    const token = jwt.sign({ id: data.id, username: data.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    setSessionCookie(res, token);
+    res.json({ user: data });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error: ' + err.message });
+  }
 });
 
 app.post('/api/login', async (req, res) => {
@@ -56,7 +75,7 @@ app.post('/api/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid username or password.' });
   }
   const token = jwt.sign({ id: user.id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
-  res.cookie('monoblox_session', token, { httpOnly: true, sameSite: 'lax' });
+  setSessionCookie(res, token);
   delete user.password_hash;
   res.json({ user });
 });
@@ -93,13 +112,9 @@ app.post('/api/daily-monos', auth, async (req, res) => {
   res.json({ success: true, reward, monos: newMonos });
 });
 
-// --- MEMBERS DIRECTORY & FOLLOW SYSTEM ---
+// --- MEMBERS & FOLLOW ---
 app.get('/api/users', async (req, res) => {
-  const { data } = await supabase
-    .from('users')
-    .select('id, username, is_verified, is_premium, premium_tier, bio, created_at')
-    .order('id', { ascending: true })
-    .limit(50);
+  const { data } = await supabase.from('users').select('id, username, is_verified, is_premium, premium_tier, bio, created_at').order('id', { ascending: true }).limit(50);
   res.json({ users: data || [] });
 });
 
@@ -116,7 +131,7 @@ app.delete('/api/follow/:targetId', auth, async (req, res) => {
   res.json({ success: true });
 });
 
-// --- AVATAR CUSTOMIZER (R6/R15, BODY COLORS & EQUIP) ---
+// --- AVATAR ---
 app.post('/api/avatar/settings', auth, async (req, res) => {
   const { avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color } = req.body;
   const updates = {};
@@ -170,7 +185,7 @@ app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
   res.json({ success: true, monos: newBalance });
 });
 
-// --- ADMIN PANEL ENDPOINTS ---
+// --- ADMIN ---
 app.post('/api/admin/asset', auth, async (req, res) => {
   const { data: me } = await supabase.from('users').select('is_admin').eq('id', req.user.id).single();
   if (!me || !me.is_admin) return res.status(403).json({ error: 'Admin only.' });
@@ -200,15 +215,14 @@ app.post('/api/admin/user', auth, async (req, res) => {
   if (!target) return res.status(404).json({ error: 'Target user not found.' });
 
   const updates = {
-    monos: Number(target.monos) + parseInt(add_monos || '0', 10),
-    is_verified: Boolean(is_verified),
-    is_premium: Boolean(is_premium),
-    premium_tier: premium_tier || 'None'
-  };
-  await supabase.from('users').update(updates).eq('id', target_id);
-  res.json({ success: true });
+monos: Number(target.monos) + parseInt(add_monos || '0', 10),
+is_verified: Boolean(is_verified),
+is_premium: Boolean(is_premium),
+premium_tier: premium_tier || 'None'
+};
+await supabase.from('users').update(updates).eq('id', target_id);
+res.json({ success: true });
 });
-
 // --- 2018 CLIENT & RCCSERVICE ENDPOINTS ---
 app.get('/v1/users/:userId/currency', async (req, res) => {
 const { data: user } = await supabase.from('users').select('monos').eq('id', req.params.userId).single();
