@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Members</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Monobloxians Directory</h2>
+      <div id="members-grid" class="grid">Loading members...</div>
+    </div>
+  </div>
+
+  <script src="/nav.js"></script>
+  <script>
+    async function followUser(id, method) {
+      const res = await fetch('/api/follow/' + id, { method });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
+    }
+
+    initMonobloxPage(true).then(async function() {
+      const res = await fetch('/api/users');
+      const { users } = await res.json();
+      const grid = document.getElementById('members-grid');
+      grid.innerHTML = users.map(function(u) {
+        const ver = u.is_verified ? '<span class="badge-verified">✔</span>' : '';
+        const prem = u.is_premium ? '<span class="badge-premium">★</span>' : '';
+        return '<div class="item">' +
+          '<h4>' + u.username + ' ' + ver + prem + '</h4>' +
+          '<p style="font-size:12px; color:#666;">ID #' + u.id + '</p><br/>' +
+          '<button class="secondary" onclick="followUser(' + u.id + ', \'POST\')">Follow</button> ' +
+          '<button class="danger" onclick="followUser(' + u.id + ', \'DELETE\')">Unfollow</button></div>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
