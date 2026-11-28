@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Admin: Publish Catalog Item or Game</h2><br/>
+      <input id="adm-name" placeholder="Item or Game Name" />
+      <select id="adm-type">
+        <option value="Hat">Hat</option>
+        <option value="Hair">Hair</option>
+        <option value="Shirt">Shirt</option>
+        <option value="Pants">Pants</option>
+        <option value="Face">Face</option>
+        <option value="Place">Place (Game)</option>
+      </select>
+      <input id="adm-price" type="number" placeholder="Price in Monos" />
+      <input id="adm-url" placeholder="Supabase Storage URL (.rbxm/.rbxl)" />
+      <label><input type="checkbox" id="adm-prem" /> Premium Only</label>
+      <button onclick="createAsset()">Publish</button>
+    </div>
+
+    <div class="card">
+      <h2>Admin: Grant Monos, Verified & Premium</h2><br/>
+      <input id="adm-uid" type="number" placeholder="Player ID" />
+      <input id="adm-monos" type="number" placeholder="Add Monos (e.g. 500)" />
+      <select id="adm-tier">
+        <option value="None">No Premium</option>
+        <option value="MonoPlus">MonoPlus</option>
+        <option value="MonoPro">MonoPro</option>
+        <option value="MonoElite">MonoElite</option>
+      </select>
+      <label><input type="checkbox" id="adm-ver" /> Verified</label>
+      <button onclick="updateUser()">Update Player</button>
+    </div>
+  </div>
+
+  <script src="/nav.js"></script>
+  <script>
+    async function createAsset() {
+      const res = await fetch('/api/admin/asset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('adm-name').value,
+          asset_type: document.getElementById('adm-type').value,
+          price_monos: document.getElementById('adm-price').value,
+          file_url: document.getElementById('adm-url').value,
+          is_premium_only: document.getElementById('adm-prem').checked
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      alert('Published!');
+    }
+
+    async function updateUser() {
+      const tier = document.getElementById('adm-tier').value;
+      const res = await fetch('/api/admin/user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_id: document.getElementById('adm-uid').value,
+          add_monos: document.getElementById('adm-monos').value,
+          is_verified: document.getElementById('adm-ver').checked,
+          is_premium: tier !== 'None',
+          premium_tier: tier
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      alert('Player updated!');
+    }
+
+    initMonobloxPage(true).then(function(data) {
+      if (!data.user.is_admin) window.location.href = '/index.html';
+    });
+  </script>
+</body>
+</html>
