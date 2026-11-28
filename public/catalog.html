@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Catalog</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
+  <div class="container">
+    <div class="card">
+      <h2>Monoblox Catalog</h2>
+      <div id="catalog-grid" class="grid">Loading items...</div>
+    </div>
+  </div>
+
+  <script src="/nav.js"></script>
+  <script>
+    async function buyItem(id) {
+      const res = await fetch('/api/catalog/buy/' + id, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      alert('Purchased! New balance: M$ ' + data.monos + ' Monos');
+      location.reload();
+    }
+
+    initMonobloxPage(true).then(async function() {
+      const res = await fetch('/api/catalog');
+      const { assets } = await res.json();
+      const grid = document.getElementById('catalog-grid');
+      if (!assets.length) {
+        grid.innerHTML = '<p>No items in catalog yet.</p>';
+        return;
+      }
+      grid.innerHTML = assets.map(function(a) {
+        const prem = a.is_premium_only ? '<span class="badge-premium">★</span>' : '';
+        return '<div class="item">' +
+          '<h4>' + a.name + ' ' + prem + '</h4>' +
+          '<p style="font-size:12px; color:#666;">' + a.asset_type + '</p>' +
+          '<p class="price">M$ ' + a.price_monos + ' Monos</p>' +
+          '<button onclick="buyItem(' + a.id + ')">Buy</button></div>';
+      }).join('');
+    });
+  </script>
+</body>
+</html>
