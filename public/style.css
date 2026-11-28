@@ -1,0 +1,22 @@
+`css
+* { box-sizing: border-box; font-family: 'Source Sans Pro', Arial, sans-serif; margin: 0; padding: 0; }
+body { background: #e3e3e3; color: #191919; }
+.navbar { background: #0074bd; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+.brand img { height: 34px; width: auto; border-radius: 4px; }
+.nav-links { display: flex; gap: 16px; align-items: center; }
+.nav-links a { color: #fff; text-decoration: none; font-weight: bold; font-size: 15px; }
+.nav-links a:hover { text-decoration: underline; }
+.monos-badge { background: #00558c; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
+.container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; padding: 20px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); margin-bottom: 20px; }
+input, select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 3px; margin: 4px; }
+button { background: #02b757; color: #fff; border: none; padding: 9px 16px; border-radius: 3px; font-weight: bold; cursor: pointer; }
+button:hover { background: #029e4b; }
+button.secondary { background: #0074bd; }
+button.danger { background: #d9534f; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
+.item { border: 1px solid #ddd; padding: 14px; border-radius: 4px; text-align: center; background: #fafafa; }
+.price { color: #02b757; font-weight: bold; margin: 8px 0; }
+.badge-verified { background: #00a2ff; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 10px; margin-left: 6px; }
+.badge-premium { background: #f5a623; color: #000; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: bold; margin-left: 6px; }
