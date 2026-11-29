@@ -13,7 +13,7 @@
     th { background: #f2f4f5; font-weight: 800; }
     .alert-row { background: #fff0f0; color: #b30000; font-weight: 700; }
     .role-badge { background: #8e44ad; color: #fff; padding: 3px 10px; border-radius: 10px; font-size: 11px; text-transform: uppercase; font-weight: 800; }
-    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
   </style>
 </head>
 <body>
@@ -25,12 +25,11 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <h2>Staff & Admin Control Center</h2>
         <div>
-          <span id="my-role-badge" class="role-badge">STAFF</span>
+          <span id="my-role-badge" class="role-badge">OWNER</span>
           <button type="button" id="btn-refresh" class="secondary" style="padding:5px 10px; font-size:12px; margin-left:8px;">Refresh Data</button>
         </div>
       </div>
 
-      <!-- 1. LIVE 2018 SERVER TELEMETRY -->
       <div class="card">
         <h3>1. Live 2018 Server Telemetry & Player Targeting</h3>
         <p style="font-size:12px; color:#666; margin:4px 0 10px;">Click an active player pill below to auto-fill their username into Moderation & Utility commands.</p>
@@ -38,7 +37,6 @@
       </div>
 
       <div class="admin-grid">
-        <!-- 2. MODERATION CONTROLS -->
         <div class="card">
           <h3>2. Moderation Controls</h3><br/>
           <input id="mod-target" placeholder="Target Username" />
@@ -53,7 +51,6 @@
           <button type="button" id="btn-mod" class="danger" style="margin-top:6px;">Execute Moderation</button>
         </div>
 
-        <!-- 3. MOVEMENT, TESTING & ANNOUNCEMENTS -->
         <div class="card">
           <h3>3. Movement, Testing & Announcements</h3><br/>
           <input id="cmd-target" placeholder="Target Username" />
@@ -75,7 +72,6 @@
           <button type="button" id="btn-ann" class="secondary">Broadcast</button>
         </div>
 
-        <!-- 4. PUBLISH CATALOG ITEM OR 2018 PLACE -->
         <div class="card">
           <h3>4. Publish Catalog Item or 2018 Place</h3><br/>
           <input id="adm-name" placeholder="Item or Game Name" />
@@ -97,7 +93,6 @@
           <button type="button" id="btn-publish" style="margin-top:8px;">Publish to Monoblox</button>
         </div>
 
-        <!-- 5. PLAYER DATA, INVENTORY & STAFF ROLES -->
         <div class="card">
           <h3>5. Player Data, Inventory & Staff Roles</h3><br/>
           <input id="adm-uid" type="number" style="width:110px;" placeholder="Player ID" />
@@ -121,7 +116,6 @@
         </div>
       </div>
 
-      <!-- 6. IMMUTABLE STAFF AUDIT & SECURITY LOGS -->
       <div class="card">
         <h3>6. Immutable Staff Audit & Security Alert Logs</h3>
         <div style="overflow-x:auto;">
@@ -152,7 +146,7 @@
       }
 
       async function loadAdminData() {
-        var res = await fetch('/api/admin/overview');
+        var res = await fetch('/api/admin/overview', { credentials: 'same-origin' });
         if (!res.ok) return;
         var data = await res.json();
 
@@ -194,14 +188,17 @@
             '<td>' + l.action + '</td>' +
             '<td>' + l.target_label + '</td>' +
             '<td>' + l.details + '</td>' +
-'';
-}).join('');
-}
-document.getElementById('btn-refresh').addEventListener('click', loadAdminData);
-document.getElementById('btn-mod').addEventListener('click', async function() {
-var res = await fetch('/api/admin/moderate', {
+          '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('btn-refresh').addEventListener('click', loadAdminData);
+
+      document.getElementById('btn-mod').addEventListener('click', async function() {
+        var res = await fetch('/api/admin/moderate', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
+credentials: 'same-origin',
 body: JSON.stringify({
 target_username: document.getElementById('mod-target').value,
 action_type: document.getElementById('mod-action').value,
@@ -217,6 +214,7 @@ document.getElementById('btn-cmd').addEventListener('click', async function() {
 var res = await fetch('/api/admin/command', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
+credentials: 'same-origin',
 body: JSON.stringify({
 command: document.getElementById('cmd-name').value,
 target_username: document.getElementById('cmd-target').value,
@@ -232,6 +230,7 @@ document.getElementById('btn-ann').addEventListener('click', async function() {
 var res = await fetch('/api/admin/command', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
+credentials: 'same-origin',
 body: JSON.stringify({
 command: 'announce',
 target_username: 'ALL',
@@ -247,6 +246,7 @@ document.getElementById('btn-publish').addEventListener('click', async function(
 var res = await fetch('/api/admin/asset', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
+credentials: 'same-origin',
 body: JSON.stringify({
 name: document.getElementById('adm-name').value,
 asset_type: document.getElementById('adm-type').value,
@@ -268,6 +268,7 @@ var tier = document.getElementById('adm-tier').value;
 var res = await fetch('/api/admin/user', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
+credentials: 'same-origin',
 body: JSON.stringify({
 target_id: document.getElementById('adm-uid').value,
 add_monos: document.getElementById('adm-monos').value,
@@ -287,8 +288,9 @@ loadAdminData();
 if (window.initMonobloxPage) {
 window.initMonobloxPage(true).then(function(data) {
 if (!data) return;
-var role = data.user.staff_role || (data.user.is_admin ? 'owner' : 'user');
-if (role === 'user') {
+var u = data.user;
+var isStaff = (u.id === 1 || u.is_admin || (u.effective_role && u.effective_role !== 'user'));
+if (!isStaff) {
 window.location.href = '/index.html';
 return;
 }
