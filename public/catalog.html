@@ -158,7 +158,7 @@
       margin-bottom: 6px;
     }
 
-    .c-thumb-wrap img {
+    .c-thumb-wrap img.item-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -195,15 +195,12 @@
       letter-spacing: 0.4px;
     }
 
-    .tag-prem {
+    .tag-prem-icon {
       position: absolute;
-      bottom: 0;
-      right: 0;
-      background: #f5a623;
-      color: #000;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 6px;
+      bottom: 4px;
+      right: 4px;
+      height: 20px;
+      width: auto;
     }
 
     .c-title {
@@ -277,8 +274,7 @@
             <div class="legend-box">
               <h4>▾ Legend</h4>
               <div class="legend-item">
-                <span class="badge-premium" style="margin:0 0 4px 0; display:inline-block;">★ MonoPlus</span><br/>
-                <strong>Premium Only</strong><br/>
+                <img src="/images/Premium.png" alt="Premium" style="height:20px; vertical-align:middle;" /> <strong>Premium Only</strong><br/>
                 Only purchasable by Monoblox Premium members.
               </div>
               <div class="legend-item">
@@ -345,20 +341,21 @@
 
       grid.innerHTML = filtered.map(function(a) {
         const thumbHtml = a.thumbnail_url
-          ? '<img src="' + a.thumbnail_url + '" alt="' + a.name + '" onerror="this.outerHTML=\'<div class=c-thumb-fallback>' + a.asset_type + '</div>\'" />'
+          ? '<img class="item-img" src="' + a.thumbnail_url + '" alt="' + a.name + '" onerror="this.outerHTML=\'<div class=c-thumb-fallback>' + a.asset_type + '</div>\'" />'
           : '<div class="c-thumb-fallback">' + a.asset_type + '</div>';
 
         const newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
         const limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
-        const premTag = a.is_premium_only ? '<div class="tag-prem">★ PLUS</div>' : '';
+        const premTag = a.is_premium_only ? '<img src="/images/Premium.png" alt="Premium" title="Premium Only" class="tag-prem-icon" />' : '';
         const priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
-return '' +
-'' +
-thumbHtml +
-newRibbon +
-limitedTag +
-premTag +
-'' +
+
+        return '<div class="c-card">' +
+          '<div class="c-thumb-wrap">' +
+            thumbHtml +
+            newRibbon +
+            limitedTag +
+            premTag +
+          '</div>' +
 '' + a.name + '' +
 '' + a.asset_type + '' +
 '' + priceLabel + '' +
