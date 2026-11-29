@@ -8,49 +8,66 @@
     body.dark-2022 { background: #232527; color: #fff; margin: 0; font-family: "HCo Gotham SSm", "Helvetica Neue", Helvetica, Arial, sans-serif; }
     body.dark-2022 .navbar { background: #191b1d; border-bottom: 1px solid #393b3d; box-shadow: none; }
     .item-shell-2022 { max-width: 970px; margin: 0 auto; padding: 28px 20px 64px; box-sizing: border-box; }
-    .item-card-2022 { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 24px; display: grid; grid-template-columns: 320px 1fr; gap: 28px; }
-    @media (max-width: 760px) { .item-card-2022 { grid-template-columns: 1fr; } }
-    .item-preview-2022 { width: 100%; aspect-ratio: 1 / 1; background: #2b2d30; border: 1px solid #393b3d; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 22px; font-weight: 900; color: #bdbebe; position: relative; }
-    .item-preview-2022 img { width: 100%; height: 100%; object-fit: cover; }
-    .item-tag-pill { position: absolute; top: 10px; left: 10px; background: #00a2ff; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
-    .item-tag-pill.limited { background: #02b757; }
-    .item-title-2022 { font-size: 28px; font-weight: 800; margin: 0 0 6px; color: #fff; }
-    .item-creator-row { font-size: 13px; color: #bdbebe; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
-    .item-creator-row a { color: #00a2ff; text-decoration: none; font-weight: 700; }
-    .item-creator-row a:hover { text-decoration: underline; }
-    .inline-badge-icon { width: 15px; height: 15px; vertical-align: middle; }
-    .item-divider { border: none; border-top: 1px solid #393b3d; margin: 16px 0; }
-    .price-box-2022 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 14px 18px; }
-    .price-label { font-size: 12px; font-weight: 700; color: #bdbebe; text-transform: uppercase; }
-    .price-val { font-size: 24px; font-weight: 900; color: #02b757; margin-top: 2px; }
-    .btn-buy-2022 { background: #02b757; color: #fff; border: none; border-radius: 8px; padding: 12px 34px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .btn-buy-2022:hover { background: #029e4b; }
-    .btn-buy-2022.owned { background: #393b3d; color: #bdbebe; cursor: default; }
-    .item-meta-grid { display: grid; grid-template-columns: 120px 1fr; row-gap: 10px; font-size: 13px; margin-top: 16px; }
-    .meta-key { color: #8c8e91; font-weight: 700; }
-    .meta-val { color: #fff; white-space: pre-wrap; line-height: 1.45; }
-    .sec-head-2022 { font-size: 19px; font-weight: 800; margin: 32px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .item-top-grid { display: grid; grid-template-columns: 340px 1fr; gap: 32px; align-items: start; }
+    @media (max-width: 760px) { .item-top-grid { grid-template-columns: 1fr; } }
+
+    /* Left Preview Box (Ref) */
+    .preview-col { display: flex; flex-direction: column; }
+    .item-preview-box { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #191b1d; border: 1px solid #393b3d; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 22px; font-weight: 900; color: #bdbebe; }
+    .item-preview-box img { width: 100%; height: 100%; object-fit: contain; }
+    .preview-controls { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
+    .preview-ctrl-btn { background: rgba(25, 27, 29, 0.92); border: 1px solid #6c6e71; color: #fff; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 3px; cursor: pointer; }
+    .preview-ctrl-btn:hover, .preview-ctrl-btn.active { border-color: #fff; background: #2b2d30; }
+    .preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 0; color: #bdbebe; font-size: 14px; font-weight: 700; }
+    .fav-btn-2022 { background: transparent; border: none; color: #bdbebe; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 0; }
+    .fav-btn-2022:hover, .fav-btn-2022.faved { color: #fff; }
+    .share-btn-2022 { background: transparent; border: none; color: #bdbebe; font-size: 16px; cursor: pointer; padding: 2px 6px; }
+    .share-btn-2022:hover { color: #fff; }
+
+    /* Right Details Column (Ref) */
+    .item-title-2022 { font-size: 32px; font-weight: 800; margin: 0 0 6px; color: #fff; line-height: 1.15; }
+    .item-creator-row { font-size: 14px; color: #bdbebe; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
+    .item-creator-row a { color: #bdbebe; text-decoration: underline; font-weight: 600; }
+    .item-creator-row a:hover { color: #fff; }
+    .inline-badge-icon { width: 16px; height: 16px; vertical-align: middle; }
+    .item-hr { border: none; border-top: 1px solid #393b3d; margin: 14px 0 18px; }
+
+    /* Price + Buy Row (Ref) */
+    .price-action-row { display: grid; grid-template-columns: 110px 1fr 200px; align-items: center; gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 560px) { .price-action-row { grid-template-columns: 80px 1fr; } .price-action-row .buy-wrap { grid-column: 1 / -1; } }
+    .meta-label { font-size: 14px; color: #bdbebe; font-weight: 600; }
+    .price-amount { font-size: 18px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .btn-buy-ref { width: 100%; background: #00b06f; color: #fff; border: none; border-radius: 4px; padding: 12px 20px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .btn-buy-ref:hover { background: #009960; }
+    .btn-buy-ref.owned { background: #393b3d; color: #bdbebe; cursor: default; }
+
+    /* Metadata Table (Ref) */
+    .item-fields-grid { display: grid; grid-template-columns: 110px 1fr; row-gap: 14px; column-gap: 12px; font-size: 14px; margin-top: 8px; }
+    .field-val { color: #fff; line-height: 1.5; white-space: pre-wrap; }
+
+    /* Recommended Section */
+    .sec-head-2022 { font-size: 19px; font-weight: 800; margin: 38px 0 12px; display: flex; justify-content: space-between; align-items: center; }
     .sec-head-2022 a { color: #fff; font-size: 13px; text-decoration: none; }
     .rel-grid-2022 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 960px) { .rel-grid-2022 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .rel-grid-2022 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .g-tile-2022 { text-decoration: none; color: inherit; display: block; }
-    .g-thumb-2022 { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: #2b2d30; border: 1px solid #393b3d; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+    .g-thumb-2022 { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; background: #191b1d; border: 1px solid #393b3d; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
     .g-thumb-2022 img { width: 100%; height: 100%; object-fit: cover; }
     .g-name-2022 { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .g-price-2022 { font-size: 12px; color: #02b757; font-weight: 700; margin-top: 2px; }
+    .g-price-2022 { font-size: 12px; color: #bdbebe; font-weight: 700; margin-top: 2px; }
   </style>
 </head>
 <body class="dark-2022">
   <div id="navbar" class="navbar"></div>
 
   <div class="item-shell-2022">
-    <div id="item-container" class="item-card-2022">
-      <div style="grid-column:1/-1; text-align:center; padding:40px; color:#bdbebe;">Loading item details...</div>
+    <div id="item-container">
+      <div style="text-align:center; padding:48px; color:#bdbebe;">Loading item...</div>
     </div>
 
     <div class="sec-head-2022">
-      <span>Recommended Items</span>
+      <span>Recommended</span>
       <a href="/catalog.html">See All →</a>
     </div>
     <div id="related-grid" class="rel-grid-2022">Loading...</div>
@@ -77,7 +94,7 @@
 
       var box = document.getElementById('item-container');
       if (!item) {
-        box.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px;">' +
+        box.innerHTML = '<div style="text-align:center; padding:48px; background:#191b1d; border:1px solid #393b3d; border-radius:6px;">' +
           '<h3>Item not found</h3>' +
           '<p style="color:#bdbebe;">This Avatar Shop item does not exist or is off-sale.</p>' +
           '<a href="/catalog.html" style="color:#00a2ff; font-weight:700;">← Back to Avatar Shop</a>' +
@@ -100,36 +117,92 @@
 
       var isOwned = myInventory.some(function(inv) { return Number(inv.asset_id) === Number(item.id); });
       var thumbHtml = item.thumbnail_url
-        ? '<img src="' + escapeHtml(item.thumbnail_url) + '" alt="' + escapeHtml(item.name) + '" />'
-        : escapeHtml(item.asset_type || 'Item');
-
-      var tagHtml = '';
-      if (item.is_limited) tagHtml = '<span class="item-tag-pill limited">Limited</span>';
-      else if (item.is_new) tagHtml = '<span class="item-tag-pill">New</span>';
+        ? '<img id="item-thumb-img" src="' + escapeHtml(item.thumbnail_url) + '" alt="' + escapeHtml(item.name) + '" />'
+        : '<span id="item-thumb-img">' + escapeHtml(item.asset_type || 'Item') + '</span>';
 
       var priceText = Number(item.price_monos) === 0 ? 'Free' : ('M$ ' + Number(item.price_monos).toLocaleString());
       var btnHtml = isOwned
-        ? '<button type="button" class="btn-buy-2022 owned" disabled>✓ Owned</button>'
-        : '<button type="button" id="buy-btn" class="btn-buy-2022">Buy</button>';
+        ? '<button type="button" class="btn-buy-ref owned" disabled>Owned</button>'
+        : '<button type="button" id="buy-btn" class="btn-buy-ref">Buy</button>';
 
       box.innerHTML =
-        '<div class="item-preview-2022">' + tagHtml + thumbHtml + '</div>' +
-        '<div>' +
-          '<h1 class="item-title-2022">' + escapeHtml(item.name) + '</h1>' +
-          '<div class="item-creator-row">By <a href="/profile.html?id=' + encodeURIComponent(item.creator_id || 1) + '">' + escapeHtml(creatorName) + '</a>' + creatorBadges + '</div>' +
-          '<hr class="item-divider" />' +
-          '<div class="price-box-2022">' +
-            '<div><div class="price-label">Price</div><div class="price-val">' + priceText + '</div></div>' +
-            '<div>' + btnHtml + '</div>' +
+        '<div class="item-top-grid">' +
+          '<div class="preview-col">' +
+            '<div class="item-preview-box">' +
+              thumbHtml +
+              '<div class="preview-controls">' +
+                '<button type="button" id="try-on-btn" class="preview-ctrl-btn">Try On</button>' +
+                '<button type="button" id="view-3d-btn" class="preview-ctrl-btn">3D</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="preview-footer-bar">' +
+              '<button type="button" id="fav-btn" class="fav-btn-2022"><span id="fav-star">☆</span> <span id="fav-count">0</span></button>' +
+              '<button type="button" id="share-btn" class="share-btn-2022" title="Copy Link">🔗</button>' +
+            '</div>' +
           '</div>' +
-          '<p id="buy-msg" style="font-size:13px; font-weight:700; margin:10px 0 0; color:#ff6b6b;"></p>' +
-          '<div class="item-meta-grid">' +
-            '<div class="meta-key">Type</div><div class="meta-val">' + escapeHtml(item.asset_type || 'Accessory') + '</div>' +
-            '<div class="meta-key">Premium Only</div><div class="meta-val">' + (item.is_premium_only ? 'Yes <img src="/images/Premium.png" class="inline-badge-icon" />' : 'No') + '</div>' +
-            '<div class="meta-key">Description</div><div class="meta-val">' + escapeHtml(item.description || 'No description provided.') + '</div>' +
+          '<div>' +
+            '<h1 class="item-title-2022">' + escapeHtml(item.name) + '</h1>' +
+            '<div class="item-creator-row">By <a href="/profile.html?id=' + encodeURIComponent(item.creator_id || 1) + '">' + escapeHtml(creatorName) + '</a>' + creatorBadges + '</div>' +
+            '<hr class="item-hr" />' +
+            '<div class="price-action-row">' +
+              '<div class="meta-label">Price</div>' +
+              '<div class="price-amount">' + priceText + '</div>' +
+              '<div class="buy-wrap">' + btnHtml + '</div>' +
+            '</div>' +
+            '<p id="buy-msg" style="font-size:13px; font-weight:700; margin:0 0 12px; color:#ff6b6b;"></p>' +
+            '<div class="item-fields-grid">' +
+              '<div class="meta-label">Type</div><div class="field-val">' + escapeHtml(item.asset_type || 'Accessory') + '</div>' +
+              '<div class="meta-label">Genres</div><div class="field-val">All</div>' +
+              '<div class="meta-label">Description</div><div class="field-val">' + escapeHtml(item.description || 'No description available.') + '</div>' +
+            '</div>' +
           '</div>' +
         '</div>';
 
+      // Try On toggle
+      var tryBtn = document.getElementById('try-on-btn');
+      var tryingOn = false;
+      tryBtn.addEventListener('click', function() {
+        tryingOn = !tryingOn;
+        tryBtn.classList.toggle('active', tryingOn);
+        tryBtn.innerText = tryingOn ? 'Take Off' : 'Try On';
+        var msg = document.getElementById('buy-msg');
+        msg.style.color = '#00a2ff';
+        msg.innerText = tryingOn ? ('Previewing "' + item.name + '" on your avatar.') : '';
+      });
+
+      // 3D toggle
+      var btn3d = document.getElementById('view-3d-btn');
+      var is3d = false;
+      btn3d.addEventListener('click', function() {
+        is3d = !is3d;
+        btn3d.classList.toggle('active', is3d);
+        btn3d.innerText = is3d ? '2D' : '3D';
+        var img = document.getElementById('item-thumb-img');
+        if (img) {
+          img.style.transition = 'transform 0.4s ease';
+          img.style.transform = is3d ? 'perspective(500px) rotateY(18deg) scale(1.06)' : 'none';
+        }
+      });
+
+      // Favorite toggle
+      var favBtn = document.getElementById('fav-btn');
+      var faved = false;
+      favBtn.addEventListener('click', function() {
+        faved = !faved;
+        favBtn.classList.toggle('faved', faved);
+        document.getElementById('fav-star').innerText = faved ? '★' : '☆';
+        document.getElementById('fav-count').innerText = faved ? '1' : '0';
+      });
+
+      // Share link copy
+      document.getElementById('share-btn').addEventListener('click', function() {
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
+        var msg = document.getElementById('buy-msg');
+        msg.style.color = '#bdbebe';
+        msg.innerText = 'Item link copied to clipboard!';
+      });
+
+      // Buy action
       var buyBtn = document.getElementById('buy-btn');
       if (buyBtn) {
         buyBtn.addEventListener('click', async function() {
@@ -139,7 +212,7 @@
             return;
           }
           buyBtn.disabled = true;
-          buyBtn.innerText = 'Purchasing...';
+          buyBtn.innerText = 'Buying...';
           try {
             var res = await fetch('/api/catalog/buy/' + item.id, { method: 'POST' });
             var data = await res.json();
@@ -150,10 +223,10 @@
               buyBtn.innerText = 'Buy';
               return;
             }
-            msg.style.color = '#02b757';
-            msg.innerText = 'Purchase complete! Equip it on your Avatar page.';
-            buyBtn.className = 'btn-buy-2022 owned';
-            buyBtn.innerText = '✓ Owned';
+            msg.style.color = '#00b06f';
+            msg.innerText = 'Purchased! You can equip this item on your Avatar page.';
+            buyBtn.className = 'btn-buy-ref owned';
+            buyBtn.innerText = 'Owned';
             if (window.initMonobloxPage) window.initMonobloxPage(false);
           } catch (err) {
             msg.innerText = err.message || 'Network error';
