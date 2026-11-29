@@ -1,6 +1,25 @@
 (function() {
+  var ICONS = {
+    menu: '<svg class="nav-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+    home: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+    profile: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    messages: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>',
+    friends: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 1.8 5 5"/></svg>',
+    avatar: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M8 10h8l1 5h-2v5H9v-5H7l1-5z"/><ellipse cx="12" cy="20.5" rx="7" ry="1.8"/></svg>',
+    inventory: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><rect x="9" y="11" width="6" height="4" rx="1"/></svg>',
+    trade: '<svg class="nav-svg" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>',
+    groups: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/></svg>',
+    blog: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',
+    store: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
+    admin: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+  };
+
+  window.toggleSidebar = function() {
+    var sb = document.getElementById('sidebar');
+    if (sb) sb.classList.toggle('collapsed');
+  };
+
   function ensureChrome() {
-    // 1. Always render the 2018 blue top navbar immediately
     var nav = document.getElementById('navbar');
     if (!nav) {
       nav = document.createElement('div');
@@ -11,6 +30,7 @@
     if (!nav.innerHTML.trim()) {
       nav.innerHTML =
         '<div class="nav-left">' +
+          '<button type="button" class="hamburger-btn" title="Toggle Menu" onclick="toggleSidebar()">' + ICONS.menu + '</button>' +
           '<a href="/index.html" class="brand">' +
             '<img src="/images/Monoblox.png" alt="Monoblox" />' +
           '</a>' +
@@ -25,7 +45,6 @@
         '<div id="user-bar" class="nav-right">Loading...</div>';
     }
 
-    // 2. Always render the left sidebar immediately on all sub-pages (and when #sidebar exists)
     var isHome = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html');
     var sidebar = document.getElementById('sidebar');
     if (!sidebar && !isHome) {
@@ -48,31 +67,44 @@
     }
 
     if (sidebar && !sidebar.innerHTML.trim()) {
-      renderSidebarLinks(sidebar, null, 0);
+      renderSidebarLinks(sidebar, null, 0, 0);
     }
   }
 
-  function renderSidebarLinks(sidebar, user, followers) {
+  function renderSidebarLinks(sidebar, user, followers, invCount) {
     var path = window.location.pathname;
-    function link(href, label) {
-      var active = path.endsWith(href) ? ' style="background:#f2f4f5; color:#0074bd; font-weight:800;"' : '';
-      return '<a href="' + href + '"' + active + '>' + label + '</a>';
+    function item(href, iconSvg, label, badgeHtml) {
+      var activeClass = path.endsWith(href) ? ' active' : '';
+      return '<a href="' + href + '" class="nav-item' + activeClass + '">' +
+        '<span class="nav-item-left">' + iconSvg + '<span>' + label + '</span></span>' +
+        (badgeHtml || '') +
+      '</a>';
     }
 
     var uname = user ? user.username : 'Monobloxian';
-    var rig = (user && user.avatar_type) ? user.avatar_type : 'R6';
+    var initial = uname.charAt(0).toUpperCase();
     var isStaff = user && (user.is_admin || (user.staff_role && user.staff_role !== 'user'));
-    var adminLink = isStaff ? link('/admin.html', '⚙ Admin Panel') : '';
+    var adminRow = isStaff ? item('/admin.html', ICONS.admin, 'Admin Panel', '') : '';
+
+    var followersPill = (followers && followers > 0) ? '<span class="nav-pill-blue">' + followers + '</span>' : '';
+    var invPill = (invCount && invCount > 0) ? '<span class="nav-pill-dark">' + invCount + '</span>' : '';
 
     sidebar.style.display = 'block';
     sidebar.innerHTML =
-      '<div class="sidebar-user">' + uname + '</div>' +
-      link('/index.html', '🏠 Home') +
-      link('/members.html', '👤 Followers (' + (followers || 0) + ')') +
-      link('/avatar.html', '👕 Avatar (' + rig + ')') +
-      link('/catalog.html', '🛍 Catalog') +
-      link('/games.html', '🎮 Games') +
-      adminLink +
+      '<a href="/profile.html" class="sidebar-profile-row">' +
+        '<div class="sidebar-mini-pic">' + initial + '</div>' +
+        '<div class="sidebar-username">' + uname + '</div>' +
+      '</a>' +
+      item('/index.html', ICONS.home, 'Home', '') +
+      item('/profile.html', ICONS.profile, 'Profile', '') +
+      item('/members.html', ICONS.friends, 'Followers', followersPill) +
+      item('/avatar.html', ICONS.avatar, 'Avatar', '') +
+      item('/profile.html#inventory', ICONS.inventory, 'Inventory', invPill) +
+      item('/catalog.html', ICONS.trade, 'Trade', '') +
+      item('/members.html', ICONS.groups, 'Communities', '') +
+      item('/index.html', ICONS.blog, 'Blog', '') +
+      item('/catalog.html', ICONS.store, 'Official Store', '') +
+      adminRow +
       '<a href="/catalog.html" class="sidebar-btn">Upgrade Now</a>';
   }
 
@@ -101,7 +133,7 @@
 
       var sidebar = document.getElementById('sidebar');
       if (sidebar) {
-        renderSidebarLinks(sidebar, u, data.followers);
+        renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
       }
 
       return data;
