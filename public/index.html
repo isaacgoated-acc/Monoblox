@@ -10,11 +10,9 @@
     body.dark-2022 .sidebar { background: #191b1d; border-right: 1px solid #393b3d; }
     body.dark-2022 .sidebar a.nav-item { color: #bdbebe; }
     body.dark-2022 .sidebar a.nav-item:hover, body.dark-2022 .sidebar a.nav-item.active { background: #2b2d30; color: #fff; }
-
-    /* 2022 Landing Page (Ref 2) */
     .landing-2022 { position: relative; min-height: 100vh; background: #121315; overflow-x: hidden; display: flex; flex-direction: column; justify-content: space-between; }
     .mosaic-bg { position: absolute; inset: -140px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; transform: rotate(-12deg) scale(1.18); opacity: 0.34; pointer-events: none; }
-    .mosaic-tile { aspect-ratio: 1 / 1; border-radius: 12px; background: linear-gradient(135deg, #0074bd, #02b757); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .mosaic-tile { aspect-ratio: 1 / 1; border-radius: 12px; background: linear-gradient(135deg, #0074bd, #02b757); }
     .mosaic-tile:nth-child(2n) { background: linear-gradient(135deg, #8e44ad, #00a2ff); }
     .mosaic-tile:nth-child(3n) { background: linear-gradient(135deg, #e67e22, #d9534f); }
     .mosaic-tile:nth-child(4n) { background: linear-gradient(135deg, #16a085, #2980b9); }
@@ -22,15 +20,13 @@
     .btn-login-pill { background: #fff; color: #191b1d; border-radius: 8px; padding: 8px 24px; font-size: 14px; font-weight: 800; cursor: pointer; border: none; }
     .landing-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 4px 16px 28px; }
     .auth-card-2022 { background: rgba(25, 27, 29, 0.96); border: 1px solid #393b3d; border-radius: 8px; padding: 24px 26px; width: 100%; max-width: 390px; box-shadow: 0 14px 36px rgba(0,0,0,0.7); box-sizing: border-box; }
-    .auth-card-2022 h2 { text-align: center; font-size: 18px; font-weight: 800; letter-spacing: 0.3px; margin: 0 0 16px; color: #fff; }
+    .auth-card-2022 h2 { text-align: center; font-size: 18px; font-weight: 800; margin: 0 0 16px; color: #fff; }
     .field-label { display: block; font-size: 12px; font-weight: 700; color: #bdbebe; margin: 12px 0 5px; }
     .dark-input { width: 100%; background: #111214; border: 1px solid #494d50; color: #fff; border-radius: 6px; padding: 10px 12px; margin: 0; font-size: 14px; box-sizing: border-box; outline: none; }
     .dark-input:focus { border-color: #fff; }
-    .dark-input option { background: #191b1d; color: #fff; }
     .bday-group { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #111214; border: 1px solid #494d50; border-radius: 6px; overflow: hidden; }
-    .bday-group select { background: transparent; border: none; border-right: 1px solid #494d50; color: #fff; padding: 10px 8px; font-size: 13px; outline: none; cursor: pointer; }
+    .bday-group select { background: #111214; border: none; border-right: 1px solid #494d50; color: #fff; padding: 10px 8px; font-size: 13px; outline: none; cursor: pointer; }
     .bday-group select:last-child { border-right: none; }
-    .bday-group select option { background: #191b1d; color: #fff; }
     .gender-group { display: grid; grid-template-columns: 1fr 1fr; background: #111214; border: 1px solid #494d50; border-radius: 6px; overflow: hidden; }
     .gender-btn { background: transparent; border: none; border-right: 1px solid #494d50; color: #bdbebe; padding: 9px; font-size: 16px; cursor: pointer; }
     .gender-btn:last-child { border-right: none; }
@@ -38,7 +34,6 @@
     .tos-note { font-size: 11px; color: #bdbebe; line-height: 1.4; margin-top: 12px; }
     .tos-note a { color: #00a2ff; text-decoration: none; }
     .btn-signup-white { width: 100%; background: #fff; color: #191b1d; border-radius: 8px; padding: 11px; font-size: 15px; font-weight: 800; margin-top: 14px; cursor: pointer; border: none; }
-    .btn-signup-white:hover { background: #e8e9ea; }
     .device-strip { margin-top: 22px; text-align: center; }
     .device-strip-title { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: #fff; margin-bottom: 10px; }
     .device-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -46,11 +41,8 @@
     .landing-footer { position: relative; z-index: 2; background: #191b1d; border-top: 1px solid #393b3d; padding: 20px 24px; text-align: center; font-size: 12px; color: #8c8e91; }
     .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 22px; margin-bottom: 12px; }
     .footer-links a { color: #bdbebe; text-decoration: none; font-weight: 700; font-size: 13px; }
-    .footer-links a:hover { color: #fff; }
-
-    /* 2022 Logged-In Home Layout (Ref 1) */
     .home-shell-2022 { flex: 1; display: flex; justify-content: center; gap: 18px; padding: 20px 20px 64px; box-sizing: border-box; }
-    .ad-sky-2022 { width: 160px; height: 600px; flex-shrink: 0; background: #2b2d30; border: 1px solid #393b3d; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6c6e71; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; user-select: none; margin-top: 8px; }
+    .ad-sky-2022 { width: 160px; height: 600px; flex-shrink: 0; background: #2b2d30; border: 1px solid #393b3d; display: flex; align-items: center; justify-content: center; color: #6c6e71; font-size: 11px; font-weight: 700; margin-top: 8px; }
     @media (max-width: 1280px) { .ad-sky-2022 { display: none; } }
     .dash-2022 { flex: 1; max-width: 970px; min-width: 0; }
     .home-h1 { font-size: 30px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -58,9 +50,6 @@
     .sec-row-head { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; }
     .sec-row-head h3 { font-size: 19px; font-weight: 800; margin: 0; }
     .see-all-2022 { color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
-    .see-all-2022:hover { text-decoration: underline; }
-
-    /* Friends Row (Ref 1) */
     .friends-strip-2022 { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
     .friend-card-2022 { width: 96px; text-align: center; cursor: pointer; flex-shrink: 0; text-decoration: none; color: inherit; }
     .friend-avatar-wrap { position: relative; width: 88px; height: 88px; margin: 0 auto 6px; }
@@ -69,9 +58,7 @@
     .friend-status-dot { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; border-radius: 50%; background: #00a2ff; border: 3px solid #232527; }
     .friend-status-dot.ingame { background: #02b757; }
     .friend-name-2022 { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .friend-sub-2022 { font-size: 11px; color: #8c8e91; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-
-    /* Game & Catalog Tiles (Ref 1) */
+    .friend-sub-2022 { font-size: 11px; color: #8c8e91; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .games-grid-2022 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 1024px) { .games-grid-2022 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .games-grid-2022 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -80,8 +67,6 @@
     .g-thumb-2022 img { width: 100%; height: 100%; object-fit: cover; }
     .g-name-2022 { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
     .g-stats-2022 { font-size: 12px; color: #bdbebe; display: flex; align-items: center; gap: 8px; }
-
-    /* Chat Dock */
     .chat-dock-2022 { position: fixed; bottom: 0; right: 18px; width: 260px; background: #191b1d; border: 1px solid #393b3d; border-bottom: none; border-radius: 6px 6px 0 0; z-index: 90; }
     .chat-dock-head { padding: 8px 12px; font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; border-bottom: 1px solid #393b3d; }
     .chat-dock-body { max-height: 220px; overflow-y: auto; padding: 8px; display: none; }
@@ -90,7 +75,6 @@
 </head>
 <body class="dark-2022">
   <div id="navbar" class="navbar" style="display:none;"></div>
-
   <div id="logged-out-view" class="landing-2022">
     <div class="mosaic-bg" id="mosaic-bg"></div>
     <div class="landing-top-bar">
@@ -105,26 +89,31 @@
           <div class="bday-group">
             <select id="bday-month">
               <option value="">Month</option>
-              <option value="1">Jan</option>
-              <option value="2">Feb</option>
-              <option value="3">Mar</option>
-              <option value="4">Apr</option>
-              <option value="5">May</option>
-              <option value="6">Jun</option>
-              <option value="7">Jul</option>
-              <option value="8">Aug</option>
-              <option value="9">Sep</option>
-              <option value="10">Oct</option>
-              <option value="11">Nov</option>
-              <option value="12">Dec</option>
+              <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+              <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+              <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
             </select>
-            <select id="bday-day">
-              <option value="">Day</option>
-            </select>
-            <select id="bday-year">
-              <option value="">Year</option>
-            </select>
+            <select id="bday-day"><option value="">Day</option></select>
+            <select id="bday-year"><option value="">Year</option></select>
           </div>
+          <script>
+            (function() {
+              var dSel = document.getElementById('bday-day');
+              for (var d = 1; d <= 31; d++) {
+                dSel.add(new Option(String(d), String(d)));
+              }
+              var ySel = document.getElementById('bday-year');
+              var maxY = new Date().getFullYear() - 5;
+              for (var y = maxY; y >= 1925; y--) {
+                ySel.add(new Option(String(y), String(y)));
+              }
+              var bg = document.getElementById('mosaic-bg');
+              var tiles = '';
+              for (var i = 0; i < 28; i++) tiles += '<div class="mosaic-tile"></div>';
+              bg.innerHTML = tiles;
+            })();
+          </script>
         </div>
         <label class="field-label">Username</label>
         <input id="username" class="dark-input" autocomplete="username" placeholder="Don't use your real name" />
@@ -211,3 +200,199 @@
       </div>
     </div>
   </div>
+  <script src="/nav.js"></script>
+  <script>
+    var authMode = 'register';
+    var selectedGender = '';
+
+    function getCookie(name) {
+      var parts = document.cookie.split('; ');
+      for (var i = 0; i < parts.length; i++) {
+        var idx = parts[i].indexOf('=');
+        if (idx > -1 && parts[i].slice(0, idx) === name) {
+          return decodeURIComponent(parts[i].slice(idx + 1));
+        }
+      }
+      return null;
+    }
+
+    function setCookie(name, value, days) {
+      var expires = '';
+      if (days) {
+        var date = new Date();
+        date.setTime(date.getTime() + (days * 86400000));
+        expires = '; expires=' + date.toUTCString();
+      }
+      document.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/; SameSite=Lax';
+    }
+
+    function getToken() {
+      return getCookie('monoblox_token') || localStorage.getItem('monoblox_token') || '';
+    }
+
+    function apiFetch(url, options) {
+      options = options || {};
+      options.credentials = 'include';
+      options.headers = options.headers || {};
+      var tok = getToken();
+      if (tok) options.headers['Authorization'] = 'Bearer ' + tok;
+      return fetch(url, options);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showHome(u) {
+      document.getElementById('navbar').style.display = 'flex';
+      document.getElementById('logged-out-view').style.display = 'none';
+      document.getElementById('logged-in-view').style.display = 'flex';
+      var ver = u.is_verified ? ' <img src="/images/verified.png" alt="Verified" class="inline-badge-icon" />' : '';
+      var prem = u.is_premium ? ' <img src="/images/premium.png" alt="Premium" class="inline-badge-icon" />' : '';
+      document.getElementById('welcome-title').innerHTML = 'Home — ' + escapeHtml(u.username) + ver + prem;
+    }
+
+    function showLoggedOut() {
+      document.getElementById('navbar').style.display = 'none';
+      document.getElementById('logged-out-view').style.display = 'flex';
+      document.getElementById('logged-in-view').style.display = 'none';
+    }
+
+    function selectGender(btn) {
+      var all = document.querySelectorAll('.gender-btn');
+      var was = btn.classList.contains('selected');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+      if (!was) {
+        btn.classList.add('selected');
+        selectedGender = btn.getAttribute('data-gender') || '';
+      } else {
+        selectedGender = '';
+      }
+    }
+
+    function toggleAuthMode() {
+      authMode = (authMode === 'register') ? 'login' : 'register';
+      var isReg = (authMode === 'register');
+      document.getElementById('auth-heading').innerText = isReg ? 'SIGN UP AND START HAVING FUN!' : 'LOGIN TO MONOBLOX';
+      document.getElementById('auth-submit-btn').innerText = isReg ? 'Sign Up' : 'Log In';
+      document.getElementById('toggle-auth-mode').innerText = isReg ? 'Log In' : 'Sign Up';
+      document.getElementById('signup-extra-top').style.display = isReg ? 'block' : 'none';
+      document.getElementById('signup-extra-bottom').style.display = isReg ? 'block' : 'none';
+      document.getElementById('msg').innerText = '';
+    }
+
+    function toggleChatDock() {
+      var body = document.getElementById('chat-dock-body');
+      var open = body.style.display === 'block';
+      body.style.display = open ? 'none' : 'block';
+      document.getElementById('chat-arrow').innerText = open ? '▲' : '▼';
+    }
+
+    async function submitAuth() {
+      var msg = document.getElementById('msg');
+      var username = document.getElementById('username').value.trim();
+      var password = document.getElementById('password').value;
+      if (!username || !password) {
+        msg.innerText = 'Please enter both a username and password.';
+        return;
+      }
+      var payload = { username: username, password: password };
+      if (authMode === 'register') {
+        var m = document.getElementById('bday-month').value;
+        var d = document.getElementById('bday-day').value;
+        var y = document.getElementById('bday-year').value;
+        if (m && d && y) payload.birthday = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        if (selectedGender) payload.gender = selectedGender;
+      }
+      msg.innerText = 'Connecting...';
+      try {
+        var res = await apiFetch('/api/' + authMode, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          msg.innerText = data.error || data.message || 'Failed';
+          return;
+        }
+        if (data.token) {
+          localStorage.setItem('monoblox_token', data.token);
+          setCookie('monoblox_token', data.token, 30);
+        }
+        var userObj = data.user || { username: username };
+        localStorage.setItem('monoblox_cached_user', JSON.stringify(userObj));
+        setCookie('monoblox_user', JSON.stringify(userObj), 30);
+        location.reload();
+      } catch (err) {
+        msg.innerText = err.message || 'Network error';
+      }
+    }
+
+    async function claimDaily() {
+      var res = await apiFetch('/api/daily-monos', { method: 'POST' });
+      var data = await res.json();
+      if (!res.ok) return alert(data.error || 'Error');
+      alert('Claimed ' + data.reward + ' Monos!');
+      location.reload();
+    }
+
+    (async function() {
+      var u = null;
+      try {
+        var cookieUser = getCookie('monoblox_user');
+        u = cookieUser ? JSON.parse(cookieUser) : JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
+      } catch (e) {}
+      if (u && u.username) showHome(u);
+
+      try {
+        var res = await apiFetch('/api/me');
+        if (res.ok) {
+          var d = await res.json();
+          u = d.user || d;
+          if (u && u.username) {
+            localStorage.setItem('monoblox_cached_user', JSON.stringify(u));
+            setCookie('monoblox_user', JSON.stringify(u), 30);
+            showHome(u);
+          }
+        } else if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('monoblox_cached_user');
+          localStorage.removeItem('monoblox_token');
+          setCookie('monoblox_user', '', -1);
+          setCookie('monoblox_token', '', -1);
+          showLoggedOut();
+          return;
+        }
+      } catch (e) {}
+
+      if (!u || !u.username) { showLoggedOut(); return; }
+
+      var uRes = await apiFetch('/api/users').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      var users = uRes.users || [];
+      document.getElementById('members-header').innerText = 'Friends (' + users.length + ')';
+      document.getElementById('people-strip').innerHTML = users.length ? users.map(function(p) {
+        var av = p.avatar_url ? '<img src="' + escapeHtml(p.avatar_url) + '" />' : escapeHtml(p.username.charAt(0).toUpperCase());
+        return '<a class="friend-card-2022" href="/profile.html?id=' + encodeURIComponent(p.id || p.username) + '"><div class="friend-avatar-wrap"><div class="friend-avatar-2022">' + av + '</div><span class="friend-status-dot"></span></div><div class="friend-name-2022">' + escapeHtml(p.username) + '</div></a>';
+      }).join('') : 'No friends yet.';
+
+      document.getElementById('chat-friends-list').innerHTML = users.map(function(p) {
+        return '<div class="chat-friend-row"><span style="color:#02b757;">●</span> ' + escapeHtml(p.username) + '</div>';
+      }).join('') || 'No friends online.';
+
+      var gRes = await apiFetch('/api/games').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      var games = gRes.games || [];
+      document.getElementById('home-games').innerHTML = games.length ? games.slice(0, 6).map(function(g) {
+        var th = g.thumbnail_url ? '<img src="' + escapeHtml(g.thumbnail_url) + '" />' : escapeHtml(g.name);
+        return '<a class="g-tile-2022" href="/game.html?id=' + encodeURIComponent(g.id) + '"><div class="g-thumb-2022">' + th + '</div><div class="g-name-2022">' + escapeHtml(g.name) + '</div><div class="g-stats-2022"><span>👍 92%</span><span>👤 ' + (g.playing || 0) + '</span></div></a>';
+      }).join('') : 'No experiences published yet.';
+
+      var cRes = await apiFetch('/api/catalog').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      var assets = cRes.assets || [];
+      document.getElementById('home-catalog').innerHTML = assets.length ? assets.slice(0, 6).map(function(a) {
+        var th = a.thumbnail_url ? '<img src="' + escapeHtml(a.thumbnail_url) + '" />' : escapeHtml(a.asset_type || 'Item');
+        return '<a class="g-tile-2022" href="/item.html?id=' + encodeURIComponent(a.id) + '"><div class="g-thumb-2022">' + th + '</div><div class="g-name-2022">' + escapeHtml(a.name) + '</div><div class="g-stats-2022"><span>M$ ' + escapeHtml(a.price_monos) + '</span></div></a>';
+      }).join('') : 'No Avatar Shop items yet.';
+    })();
+  </script>
+</body>
+</html>
