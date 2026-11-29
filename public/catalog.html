@@ -238,8 +238,8 @@
         <div class="catalog-topbar">
           <h1>Catalog</h1>
           <div class="catalog-search-box">
-            <input id="cat-search" placeholder="Search catalog..." oninput="renderCatalog()" />
-            <select id="cat-select" onchange="filterByCategory(this.value)">
+            <input id="cat-search" placeholder="Search catalog..." />
+            <select id="cat-select">
               <option value="all">All Categories</option>
               <option value="Hat">Hats & Accessories</option>
               <option value="Hair">Hair</option>
@@ -248,7 +248,7 @@
               <option value="Face">Faces</option>
               <option value="Gear">Gear</option>
             </select>
-            <button type="button" class="secondary" style="height:32px;" onclick="renderCatalog()">Search</button>
+            <button type="button" id="btn-cat-search" class="secondary" style="height:32px;">Search</button>
           </div>
         </div>
 
@@ -260,14 +260,14 @@
                 <strong>Category</strong>
               </div>
               <ul class="cat-list">
-                <li class="active" onclick="filterByCategory('all', this)">All Categories <span>▸</span></li>
-                <li onclick="filterByCategory('limited', this)">Collectibles <span>▸</span></li>
-                <li onclick="filterByCategory('Hat', this)">Accessories <span>▸</span></li>
-                <li onclick="filterByCategory('Hair', this)">Hair <span>▸</span></li>
-                <li onclick="filterByCategory('Shirt', this)">Shirts <span>▸</span></li>
-                <li onclick="filterByCategory('Pants', this)">Pants <span>▸</span></li>
-                <li onclick="filterByCategory('Face', this)">Faces <span>▸</span></li>
-                <li onclick="filterByCategory('Gear', this)">Gear <span>▸</span></li>
+                <li class="active" data-cat="all">All Categories <span>▸</span></li>
+                <li data-cat="limited">Collectibles <span>▸</span></li>
+                <li data-cat="Hat">Accessories <span>▸</span></li>
+                <li data-cat="Hair">Hair <span>▸</span></li>
+                <li data-cat="Shirt">Shirts <span>▸</span></li>
+                <li data-cat="Pants">Pants <span>▸</span></li>
+                <li data-cat="Face">Faces <span>▸</span></li>
+                <li data-cat="Gear">Gear <span>▸</span></li>
               </ul>
             </div>
 
@@ -288,7 +288,7 @@
           <div class="cat-right-col">
             <div class="featured-header">
               <h2 id="cat-heading">Featured Items on Monoblox</h2>
-              <button type="button" onclick="claimDaily()">Get Monos</button>
+              <button type="button" id="btn-get-monos">Get Monos</button>
             </div>
             <div id="catalog-grid" class="cat-items-grid">Loading catalog...</div>
           </div>
@@ -299,91 +299,127 @@
 
   <script src="/nav.js"></script>
   <script>
-    let allAssets = [];
-    let activeCategory = 'all';
+    (function() {
+      var allAssets = [];
+      var activeCategory = 'all';
 
-    function filterByCategory(cat, el) {
-      activeCategory = cat;
-      document.getElementById('cat-select').value = (cat === 'limited') ? 'all' : cat;
-      if (el) {
-        document.querySelectorAll('.cat-list li').forEach(function(li) { li.classList.remove('active'); });
-        el.classList.add('active');
-      }
-      const titles = {
-        all: 'Featured Items on Monoblox',
-        limited: 'Collectible & Limited Items',
-        Hat: 'Accessories & Hats',
-        Hair: 'Hair Styles',
-        Shirt: 'Classic Shirts',
-        Pants: 'Classic Pants',
-        Face: 'Faces',
-        Gear: 'Gear'
-      };
-      document.getElementById('cat-heading').innerText = titles[cat] || 'Catalog Items';
-      renderCatalog();
-    }
+      function setCategory(cat, el) {
+        activeCategory = cat;
+        document.getElementById('cat-select').value = (cat === 'limited') ? 'all' : cat;
+        var listItems = document.querySelectorAll('.cat-list li');
+        for (var i = 0; i < listItems.length; i++) {
+          listItems[i].classList.remove('active');
+          if (listItems[i].getAttribute('data-cat') === cat) {
+            listItems[i].classList.add('active');
+          }
+        }
+        if (el) el.classList.add('active');
 
-    function renderCatalog() {
-      const q = document.getElementById('cat-search').value.toLowerCase().trim();
-      const grid = document.getElementById('catalog-grid');
-
-      const filtered = allAssets.filter(function(a) {
-        if (q && !a.name.toLowerCase().includes(q)) return false;
-        if (activeCategory === 'limited') return Boolean(a.is_limited);
-        if (activeCategory !== 'all') return a.asset_type === activeCategory;
-        return true;
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = '<p style="color:#666; font-size:13px;">No catalog items match that filter yet.</p>';
-        return;
+        var titles = {
+          all: 'Featured Items on Monoblox',
+          limited: 'Collectible & Limited Items',
+          Hat: 'Accessories & Hats',
+          Hair: 'Hair Styles',
+          Shirt: 'Classic Shirts',
+          Pants: 'Classic Pants',
+          Face: 'Faces',
+          Gear: 'Gear'
+        };
+        document.getElementById('cat-heading').innerText = titles[cat] || 'Catalog Items';
+        renderCatalog();
       }
 
-      grid.innerHTML = filtered.map(function(a) {
-        const thumbHtml = a.thumbnail_url
-          ? '<img class="item-img" src="' + a.thumbnail_url + '" alt="' + a.name + '" onerror="this.outerHTML=\'<div class=c-thumb-fallback>' + a.asset_type + '</div>\'" />'
-          : '<div class="c-thumb-fallback">' + a.asset_type + '</div>';
+      function renderCatalog() {
+        var q = document.getElementById('cat-search').value.toLowerCase().trim();
+        var grid = document.getElementById('catalog-grid');
 
-        const newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
-        const limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
-        const premTag = a.is_premium_only ? '<img src="/images/Premium.png" alt="Premium" title="Premium Only" class="tag-prem-icon" />' : '';
-        const priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
+        var filtered = allAssets.filter(function(a) {
+          if (q && (!a.name || !a.name.toLowerCase().includes(q))) return false;
+          if (activeCategory === 'limited') return Boolean(a.is_limited);
+          if (activeCategory !== 'all') return a.asset_type === activeCategory;
+          return true;
+        });
 
-        return '<div class="c-card">' +
-          '<div class="c-thumb-wrap">' +
-            thumbHtml +
-            newRibbon +
-            limitedTag +
-            premTag +
-          '</div>' +
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="color:#666; font-size:13px;">No catalog items found yet. Publish items in the Admin Panel!</p>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function(a) {
+          var thumbHtml = a.thumbnail_url
+            ? '<img class="item-img" src="' + a.thumbnail_url + '" alt="' + a.name + '" />'
+            : '<div class="c-thumb-fallback">' + (a.asset_type || 'Item') + '</div>';
+
+          var newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
+          var limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
+          var premTag = a.is_premium_only ? '<img src="/images/Premium.png" alt="Premium" title="Premium Only" class="tag-prem-icon" />' : '';
+          var priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
+
+          return '<div class="c-card">' +
+            '<div class="c-thumb-wrap">' +
+              thumbHtml +
+newRibbon +
+limitedTag +
+premTag +
+'' +
 '' + a.name + '' +
-'' + a.asset_type + '' +
+'' + (a.asset_type || 'Accessory') + '' +
 '' + priceLabel + '' +
 'Buy' +
 '';
 }).join('');
+var buyBtns = grid.querySelectorAll('.buy-btn, .buy-link');
+for (var j = 0; j < buyBtns.length; j++) {
+buyBtns[j].addEventListener('click', function(e) {
+e.preventDefault();
+buyItem(this.getAttribute('data-id'));
+});
+}
 }
 async function buyItem(id) {
-const res = await fetch('/api/catalog/buy/' + id, { method: 'POST' });
-const data = await res.json();
+var res = await fetch('/api/catalog/buy/' + id, { method: 'POST', credentials: 'same-origin' });
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Purchased! New balance: M$ ' + data.monos + ' Monos');
 location.reload();
 }
-async function claimDaily() {
-const res = await fetch('/api/daily-monos', { method: 'POST' });
-const data = await res.json();
-if (!res.ok) return alert(data.error);
-alert('Claimed ' + data.reward + ' Monos!');
-location.reload();
-}
-initMonobloxPage(true).then(async function() {
-const res = await fetch('/api/catalog');
-const data = await res.json();
+async function loadCatalogItems() {
+var grid = document.getElementById('catalog-grid');
+try {
+var res = await fetch('/api/catalog');
+var data = await res.json();
 if (!res.ok) {
-document.getElementById('catalog-grid').innerHTML = 'Error loading catalog: ' + (data.error || 'Unknown') + '';
+grid.innerHTML = 'Catalog error: ' + (data.error || 'Failed to load') + '';
 return;
 }
 allAssets = data.assets || [];
 renderCatalog();
+} catch (err) {
+grid.innerHTML = 'Network error loading catalog: ' + err.message + '';
+}
+}
+// Attach UI listeners immediately
+document.getElementById('cat-search').addEventListener('input', renderCatalog);
+document.getElementById('btn-cat-search').addEventListener('click', renderCatalog);
+document.getElementById('cat-select').addEventListener('change', function() {
+setCategory(this.value, null);
 });
+var catLis = document.querySelectorAll('.cat-list li');
+for (var k = 0; k < catLis.length; k++) {
+catLis[k].addEventListener('click', function() {
+setCategory(this.getAttribute('data-cat'), this);
+});
+}
+document.getElementById('btn-get-monos').addEventListener('click', async function() {
+var res = await fetch('/api/daily-monos', { method: 'POST', credentials: 'same-origin' });
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Claimed ' + data.reward + ' Monos!');
+location.reload();
+});
+// Load catalog immediately in parallel with navbar auth check
+loadCatalogItems();
+if (window.initMonobloxPage) {
+window.initMonobloxPage(true);
+}
+})();
