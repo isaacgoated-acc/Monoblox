@@ -25,8 +25,7 @@
     trade: '<svg class="nav-svg" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>',
     groups: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="5" cy="10" r="2"/><circle cx="19" cy="10" r="2"/></svg>',
     blog: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',
-    store: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
-    admin: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+    store: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>'
   };
 
   window.toggleSidebar = function() {
@@ -148,8 +147,6 @@
 
     var uname = user ? user.username : 'Monobloxian';
     var initial = uname.charAt(0).toUpperCase();
-    var isStaff = user && (user.id === 1 || user.is_admin || (user.effective_role && user.effective_role !== 'user') || (user.staff_role && user.staff_role !== 'user'));
-    var adminRow = isStaff ? item('/admin.html', '/admin.html', ICONS.admin, 'Admin Panel', '') : '';
 
     var followersPill = (followers && followers > 0) ? '<span class="nav-pill-blue">' + followers + '</span>' : '';
     var invPill = (invCount && invCount > 0) ? '<span class="nav-pill-dark">' + invCount + '</span>' : '';
@@ -169,7 +166,6 @@
       item('/groups.html', '/groups.html', ICONS.groups, 'Groups', '') +
       item('/develop.html', '/develop.html', ICONS.blog, 'Develop', '') +
       item('/catalog.html', '/catalog.html', ICONS.store, 'Official Store', '') +
-      adminRow +
       '<a href="/catalog.html" class="sidebar-btn">Upgrade Now</a>';
   }
 
@@ -177,34 +173,40 @@
     ensureChrome();
 
     try {
-var res = await fetch('/api/me');
-if (!res.ok) {
-localStorage.removeItem('monoblox_cached_user');
-localStorage.removeItem('monoblox_token');
-renderUserBar(null);
-if (requireLogin) window.location.href = '/index.html';
-return null;
-}
-var data = await res.json();
-var u = data.user;
-try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
-renderUserBar(u);
-var sidebar = document.getElementById('sidebar');
-if (sidebar) {
-renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
-}
-return data;
-} catch (err) {
-console.error('Navbar auth check error:', err);
-return null;
-}
-};
-window.logoutUser = async function() {
-localStorage.removeItem('monoblox_cached_user');
-localStorage.removeItem('monoblox_token');
-await fetch('/api/logout', { method: 'POST' });
-window.location.href = '/index.html';
-};
+      var res = await fetch('/api/me');
+      if (!res.ok) {
+        localStorage.removeItem('monoblox_cached_user');
+        localStorage.removeItem('monoblox_token');
+        renderUserBar(null);
+        if (requireLogin) window.location.href = '/index.html';
+        return null;
+      }
+
+      var data = await res.json();
+      var u = data.user;
+      try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
+
+      renderUserBar(u);
+
+      var sidebar = document.getElementById('sidebar');
+      if (sidebar) {
+        renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
+      }
+
+      return data;
+    } catch (err) {
+      console.error('Navbar auth check error:', err);
+      return null;
+    }
+  };
+
+  window.logoutUser = async function() {
+    localStorage.removeItem('monoblox_cached_user');
+    localStorage.removeItem('monoblox_token');
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/index.html';
+  };
+
 if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', function() {
 ensureChrome();
