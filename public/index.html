@@ -110,8 +110,8 @@
       document.getElementById('logged-in-view').style.display = 'flex';
 
       const u = data.user;
-      const ver = u.is_verified ? '<span class="badge-verified">✔ Verified</span>' : '';
-      const prem = u.is_premium ? '<span class="badge-premium">★ ' + u.premium_tier + '</span>' : '';
+      const ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" title="Verified" class="icon-badge-lg" />' : '';
+      const prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" title="' + (u.premium_tier || 'Premium') + '" class="icon-badge-lg" />' : '';
       document.getElementById('avatar-initial').innerText = u.username.charAt(0).toUpperCase();
       document.getElementById('welcome-title').innerHTML = 'Hello, ' + u.username + '!' + ver + prem;
       document.getElementById('follow-stats').innerText = data.followers + ' Followers • ' + data.following + ' Following';
@@ -122,9 +122,10 @@
         const users = usersData.users || [];
         document.getElementById('members-header').innerText = 'Monobloxians (' + users.length + ')';
         document.getElementById('people-strip').innerHTML = users.map(function(p) {
+          const pVer = p.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-sm" style="height:12px;" />' : '';
           return '<div class="person-chip" onclick="window.location.href=\'/members.html\'">' +
             '<div class="mini-avatar">' + p.username.charAt(0).toUpperCase() + '</div>' +
-            '<span>' + p.username + '</span></div>';
+            '<span>' + p.username + pVer + '</span></div>';
         }).join('');
       } catch (e) {
         document.getElementById('people-strip').innerHTML = '<p>Could not load players.</p>';
