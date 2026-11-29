@@ -2,522 +2,441 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - Avatar</title>
+  <title>Monoblox - Avatar Editor</title>
   <link rel="stylesheet" href="/style.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    .avatar-workspace {
-      display: flex;
-      gap: 0;
-      background: #fff;
-      border-radius: 4px;
-      overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.14);
-      min-height: 520px;
-    }
+    body.dark-2022 { background: #232527; color: #fff; margin: 0; font-family: "HCo Gotham SSm", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    body.dark-2022 .navbar { background: #191b1d; border-bottom: 1px solid #393b3d; box-shadow: none; }
 
-    .avatar-stage {
-      width: 360px;
-      flex-shrink: 0;
-      position: relative;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255,248,210,0.92) 0%, rgba(255,235,175,0.28) 42%, transparent 72%),
-        linear-gradient(180deg, #d7b98e 0%, #c8a472 68%, #6d472b 68%, #54351e 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px;
-      user-select: none;
-    }
+    .avatar-wrap-2022 { max-width: 1120px; margin: 0 auto; padding: 20px 20px 64px; box-sizing: border-box; }
+    .avatar-top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .avatar-h1 { font-size: 30px; font-weight: 800; margin: 0; }
+    .get-more-box { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #bdbebe; }
+    .btn-get-more { background: #fff; color: #191b1d; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .btn-get-more:hover { background: #e5e6e7; }
 
-    .pedestal-rug {
-      position: absolute;
-      bottom: 46px;
-      width: 210px;
-      height: 54px;
-      border-radius: 50%;
-      background: #e8dcc8;
-      border: 8px solid #c56a4b;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
-      z-index: 1;
-    }
+    /* Two-Column Avatar Editor Layout (Ref 1, 2, 3) */
+    .avatar-editor-grid { display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 780px) { .avatar-editor-grid { grid-template-columns: 1fr; } }
 
-    #avatar-canvas {
-      width: 320px;
-      height: 390px;
-      z-index: 2;
-      cursor: grab;
-    }
+    /* Left Viewport Card (Ref 1, 2, 3) */
+    .viewport-card { position: relative; width: 100%; height: 310px; border-radius: 6px; background: radial-gradient(circle at 50% 22%, #d8be9e 0%, #8c7760 55%, #4a4035 100%); border: 1px solid #393b3d; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .rig-stage { transition: transform 0.4s ease; display: flex; flex-direction: column; align-items: center; }
+    .rig-stage.mode-3d { transform: perspective(500px) rotateY(-20deg) scale(1.04); }
+    .rig-head { width: 46px; height: 46px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.35); position: relative; margin-bottom: 3px; }
+    .rig-face-eyes { position: absolute; top: 15px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+    .rig-eye { width: 5px; height: 7px; background: #191b1d; border-radius: 50%; }
+    .rig-smile { position: absolute; bottom: 10px; left: 14px; right: 14px; height: 7px; border-bottom: 2.5px solid #191b1d; border-radius: 0 0 10px 10px; }
+    .rig-mid { display: flex; gap: 3px; align-items: flex-start; }
+    .rig-arm { width: 26px; height: 78px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); }
+    .rig-torso { width: 66px; height: 78px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: rgba(0,0,0,0.45); overflow: hidden; }
+    .rig-torso img { width: 100%; height: 100%; object-fit: cover; }
+    .rig-legs { display: flex; gap: 3px; margin-top: 3px; }
+    .rig-leg { width: 31px; height: 80px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); }
+    .rig-hat-badge { position: absolute; top: 12px; right: 12px; background: rgba(25,27,29,0.8); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
 
-    #avatar-canvas:active {
-      cursor: grabbing;
-    }
+    .btn-3d-toggle { position: absolute; right: 10px; bottom: 10px; background: #fff; color: #191b1d; border: none; border-radius: 4px; width: 34px; height: 34px; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
 
-    .rig-pill {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(25,25,25,0.72);
-      border-radius: 20px;
-      padding: 3px;
-      display: flex;
-      gap: 2px;
-      z-index: 5;
-    }
+    /* Left Controls Below Viewport (Ref 1 & 2) */
+    .left-controls-box { margin-top: 12px; font-size: 13px; color: #bdbebe; }
+    .rig-pill-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .rig-toggle-group { display: inline-flex; background: #191b1d; border: 1px solid #494d50; border-radius: 999px; overflow: hidden; }
+    .rig-toggle-btn { background: transparent; border: none; color: #bdbebe; padding: 4px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .rig-toggle-btn.active { background: #00a2ff; color: #fff; }
+    .slider-row { margin: 10px 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .slider-row input[type="range"] { width: 100%; accent-color: #fff; cursor: pointer; }
+    .redraw-row { font-size: 12px; color: #bdbebe; margin: 8px 0 12px; }
+    .redraw-row button { background: transparent; border: none; color: #fff; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0 0 0 4px; }
+    .wearing-strip-title { font-size: 14px; font-weight: 800; color: #fff; margin: 12px 0 6px; }
+    .wearing-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .wearing-mini-slot { aspect-ratio: 1 / 1; background: #191b1d; border: 1px solid #393b3d; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 10px; font-weight: 700; color: #8c8e91; cursor: pointer; position: relative; }
+    .wearing-mini-slot img { width: 100%; height: 100%; object-fit: cover; }
 
-    .rig-pill button {
-      background: transparent;
-      color: #fff;
-      padding: 4px 11px;
-      border-radius: 16px;
-      font-size: 11px;
-    }
+    /* Right Editor Tabs & Grid (Ref 2 & 3) */
+    .editor-tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); background: #191b1d; border: 1px solid #393b3d; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+    .ed-tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: #bdbebe; padding: 11px 6px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .ed-tab-btn:hover { color: #fff; background: #2b2d30; }
+    .ed-tab-btn.active { color: #fff; border-bottom-color: #fff; background: #232527; }
 
-    .rig-pill button.active {
-      background: #00a2ff;
-    }
+    .ed-sub-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .ed-breadcrumb { font-size: 13px; font-weight: 700; color: #bdbebe; }
+    .ed-search { width: 100%; background: #191b1d; border: 1px solid #494d50; color: #fff; border-radius: 4px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; box-sizing: border-box; outline: none; }
+    .ed-search:focus { border-color: #fff; }
 
-    .stage-footer {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 5;
-      font-size: 11px;
-      color: #f3e8d8;
-    }
+    .av-items-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 980px) { .av-items-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .av-items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-    .cat-strip {
-      width: 68px;
-      background: #f2f4f5;
-      border-left: 1px solid #dcdcdc;
-      border-right: 1px solid #dcdcdc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 10px;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .av-item-card { cursor: pointer; min-width: 0; }
+    .av-item-thumb { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #2b2d30; border: 1px solid #393b3d; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; font-weight: 800; color: #bdbebe; margin-bottom: 5px; }
+    .av-item-card:hover .av-item-thumb { border-color: #8c8e91; }
+    .av-item-thumb.equipped { border-color: #fff; }
+    .av-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .av-check-box { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 3px; background: #fff; color: #191b1d; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+    .av-item-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    .cat-btn {
-      width: 58px;
-      padding: 10px 4px;
-      background: transparent;
-      color: #393b3d;
-      font-size: 11px;
-      text-align: center;
-      border-radius: 4px;
-    }
-
-    .cat-btn:hover {
-      background: #e3e6e8;
-    }
-
-    .cat-btn.active {
-      background: #f58220;
-      color: #fff;
-    }
-
-    .wardrobe-panel {
-      flex: 1;
-      padding: 16px 20px;
-    }
-
-    .wardrobe-tabs {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #dcdcdc;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-
-    .wardrobe-tabs-left {
-      display: flex;
-      gap: 8px;
-    }
-
-    .tab-pill {
-      background: #f2f4f5;
-      color: #393b3d;
-      border: 1px solid #ccc;
-      padding: 6px 14px;
-      font-size: 13px;
-    }
-
-    .tab-pill.active {
-      background: #fff;
-      border-bottom: 3px solid #0074bd;
-      color: #0074bd;
-    }
-
-    .wardrobe-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-      gap: 12px;
-    }
-
-    .w-card {
-      position: relative;
-      border: 1px solid #d4d4d4;
-      border-radius: 3px;
-      background: #f9f9f9;
-      padding: 8px;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .w-card.equipped {
-      border: 2px solid #02b757;
-      background: #f2fff7;
-    }
-
-    .equipped-corner {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 0;
-      height: 0;
-      border-style: solid;
-      border-width: 0 28px 28px 0;
-      border-color: transparent #02b757 transparent transparent;
-    }
-
-    .equipped-corner::after {
-      content: '✔';
-      position: absolute;
-      top: 1px;
-      right: -25px;
-      color: #fff;
-      font-size: 11px;
-    }
-
-    .w-thumb {
-      height: 82px;
-      background: #e9ecef;
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 12px;
-      color: #393b3d;
-      margin-bottom: 6px;
-    }
-
-    .w-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: #0074bd;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .swatch-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 16px;
-    }
-
-    .swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 4px;
-      border: 2px solid #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-      cursor: pointer;
-    }
-
-    .swatch:hover {
-      transform: scale(1.1);
-    }
+    /* Skin Tone & Outfits Panels */
+    .panel-box-2022 { background: #191b1d; border: 1px solid #393b3d; border-radius: 6px; padding: 16px; }
+    .part-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .part-pill { background: #2b2d30; border: 1px solid #494d50; color: #bdbebe; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .part-pill.active { background: #fff; color: #191b1d; border-color: #fff; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 8px; }
+    .swatch-btn { aspect-ratio: 1 / 1; border-radius: 6px; border: 2px solid rgba(255,255,255,0.18); cursor: pointer; }
+    .swatch-btn:hover { transform: scale(1.06); border-color: #fff; }
+    .outfit-create-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .outfit-create-row input { flex: 1; background: #111214; border: 1px solid #494d50; color: #fff; border-radius: 4px; padding: 8px 12px; font-size: 13px; }
+    .btn-white-sm { background: #fff; color: #191b1d; border: none; border-radius: 4px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
-<body>
+<body class="dark-2022">
   <div id="navbar" class="navbar"></div>
-  <div class="layout">
-    <div id="sidebar" class="sidebar"></div>
 
-    <div class="main-content">
-      <h2 style="margin-bottom:14px;">Character Customizer</h2>
+  <div class="avatar-wrap-2022">
+    <div class="avatar-top-row">
+      <h1 class="avatar-h1">Avatar Editor</h1>
+      <div class="get-more-box">
+        <span>Explore the avatar shop to find more clothes!</span>
+        <a href="/catalog.html" class="btn-get-more">Get More</a>
+      </div>
+    </div>
 
-      <div class="avatar-workspace">
-        <div class="avatar-stage">
-          <div class="rig-pill">
-            <button id="btn-r6" onclick="setRig('R6')">R6</button>
-            <button id="btn-r15" onclick="setRig('R15')">R15</button>
-          </div>
-
-          <div id="avatar-canvas"></div>
-          <div class="pedestal-rug"></div>
-
-          <div class="stage-footer">
-            <span>Drag to rotate 3D avatar</span>
-            <a href="#" onclick="location.reload(); return false;" style="color:#fff; text-decoration:underline;">Re-draw</a>
-          </div>
-        </div>
-
-        <div class="cat-strip">
-          <button class="cat-btn active" id="cat-wearing" onclick="filterWardrobe('wearing', this)">👕<br/>Wearing</button>
-          <button class="cat-btn" id="cat-all" onclick="filterWardrobe('all', this)">🎒<br/>All Items</button>
-          <button class="cat-btn" id="cat-hat" onclick="filterWardrobe('Hat', this)">🎩<br/>Hats</button>
-          <button class="cat-btn" id="cat-shirt" onclick="filterWardrobe('Shirt', this)">👔<br/>Shirts</button>
-          <button class="cat-btn" id="cat-pants" onclick="filterWardrobe('Pants', this)">👖<br/>Pants</button>
-          <button class="cat-btn" id="cat-body" onclick="switchPanel('body', this)">🎨<br/>Body</button>
-        </div>
-
-        <div class="wardrobe-panel">
-          <div class="wardrobe-tabs">
-            <div class="wardrobe-tabs-left">
-              <button class="tab-pill active" id="tab-wardrobe" onclick="switchPanel('wardrobe')">Wardrobe</button>
-              <button class="tab-pill" id="tab-outfits" onclick="switchPanel('outfits')">Outfits</button>
-              <button class="tab-pill" id="tab-body" onclick="switchPanel('body')">Body Colors</button>
+    <div class="avatar-editor-grid">
+      <div>
+        <div class="viewport-card">
+          <span id="rig-badge" class="rig-hat-badge">R6</span>
+          <div id="rig-stage" class="rig-stage">
+            <div id="rig-head" class="rig-head">
+              <div class="rig-face-eyes"><span class="rig-eye"></span><span class="rig-eye"></span></div>
+              <div class="rig-smile"></div>
             </div>
-            <button class="secondary" style="font-size:12px;" onclick="createNewOutfit()">+ Create Outfit</button>
+            <div class="rig-mid">
+              <div id="rig-larm" class="rig-arm"></div>
+              <div id="rig-torso" class="rig-torso"></div>
+              <div id="rig-rarm" class="rig-arm"></div>
+            </div>
+            <div class="rig-legs">
+              <div id="rig-lleg" class="rig-leg"></div>
+              <div id="rig-rleg" class="rig-leg"></div>
+            </div>
+          </div>
+          <button type="button" id="btn-3d" class="btn-3d-toggle">3D</button>
+        </div>
+
+        <div class="left-controls-box">
+          <div class="rig-pill-row">
+            <span style="font-weight:700; color:#fff;">Avatar Type</span>
+            <div class="rig-toggle-group">
+              <button type="button" id="btn-r6" class="rig-toggle-btn active" onclick="setAvatarType('R6')">R6</button>
+              <button type="button" id="btn-r15" class="rig-toggle-btn" onclick="setAvatarType('R15')">R15</button>
+            </div>
           </div>
 
-          <div id="view-wardrobe">
-            <div id="wardrobe-grid" class="wardrobe-grid">Loading wardrobe...</div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Body Type</span><span id="body-type-pct">0%</span></div>
+            <input id="body-type-slider" type="range" min="0" max="100" value="0" />
           </div>
 
-          <div id="view-outfits" style="display:none;">
-            <div id="outfits-grid" class="wardrobe-grid">Loading outfits...</div>
+          <div class="redraw-row">
+            Avatar isn't loading correctly?<button type="button" onclick="redrawAvatar()">Redraw</button>
           </div>
 
-          <div id="view-body" style="display:none;">
-            <p style="font-size:13px; color:#555; margin-bottom:10px;">Click a color below to paint your Monobloxian:</p>
-            <label><strong>Target Part:</strong></label>
-            <select id="color-part">
-              <option value="all_skin">Head & Arms (Skin)</option>
-              <option value="torso">Torso</option>
-              <option value="legs">Both Legs</option>
-              <option value="whole">Whole Body</option>
-            </select>
-            <div id="swatch-grid" class="swatch-grid"></div>
-          </div>
+          <div class="wearing-strip-title">Currently Wearing</div>
+          <div id="wearing-mini-grid" class="wearing-mini-grid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="editor-tabs-bar" id="editor-tabs">
+          <button type="button" class="ed-tab-btn active" data-tab="recent">Recent</button>
+          <button type="button" class="ed-tab-btn" data-tab="outfits">Characters</button>
+          <button type="button" class="ed-tab-btn" data-tab="clothing">Clothing</button>
+          <button type="button" class="ed-tab-btn" data-tab="accessories">Accessories</button>
+          <button type="button" class="ed-tab-btn" data-tab="body">Head &amp; Body</button>
+        </div>
+
+        <div class="ed-sub-bar">
+          <div id="ed-breadcrumb" class="ed-breadcrumb">Recent &gt; All</div>
+          <div id="ed-status-msg" style="font-size:12px; font-weight:700; color:#00b06f;"></div>
+        </div>
+
+        <input id="av-search" type="text" class="ed-search" placeholder="Search" />
+
+        <div id="editor-main-area">
+          <div style="text-align:center; padding:40px; color:#bdbebe;">Loading avatar inventory...</div>
         </div>
       </div>
     </div>
   </div>
-
   <script src="/nav.js"></script>
   <script>
-    const BRICK_COLORS = [
-      { id: 24, name: 'Bright Yellow', hex: '#F5CD30' },
-      { id: 1, name: 'White', hex: '#F2F3F3' },
-      { id: 12, name: 'Light Orange', hex: '#EAB892' },
-      { id: 18, name: 'Nougat', hex: '#CC8E69' },
-      { id: 217, name: 'Brown', hex: '#7C5C46' },
-      { id: 23, name: 'Bright Blue', hex: '#0D69AC' },
-      { id: 21, name: 'Bright Red', hex: '#C4281C' },
-      { id: 37, name: 'Bright Green', hex: '#4B974B' },
-      { id: 119, name: 'Br. Yellowish Green', hex: '#A4BD47' },
-      { id: 26, name: 'Black', hex: '#1B2A35' },
-      { id: 194, name: 'Medium Stone Grey', hex: '#A3A2A5' },
-      { id: 199, name: 'Dark Stone Grey', hex: '#635F62' },
-      { id: 104, name: 'Bright Violet', hex: '#6B327C' },
-      { id: 106, name: 'Bright Orange', hex: '#DA8541' }
-    ];
+    window._monobloxInitCalled = true;
 
-    function brickHex(id) {
-      const found = BRICK_COLORS.find(function(c) { return c.id === Number(id); });
-      return found ? found.hex : '#F5CD30';
+    var BRICK_COLORS = {
+      1: '#f2f3f3', 5: '#d7c59a', 9: '#e8bac8', 11: '#80bbdb', 18: '#cc8e69',
+      21: '#c4281c', 23: '#0d69ac', 24: '#f5cd30', 26: '#1b2a35', 28: '#287f47',
+      37: '#4b974b', 38: '#a05f35', 102: '#6e99ca', 104: '#6b327c', 105: '#e29b40',
+      106: '#da8541', 119: '#a4bd47', 125: '#eab892', 135: '#74869d', 141: '#27462d',
+      192: '#694028', 194: '#a3a2a5', 199: '#635f62', 208: '#e5e4df', 217: '#7c5c46',
+      226: '#fdea8d', 1001: '#f8f8f8', 1003: '#111111', 1004: '#ff0000', 1010: '#0000ff'
+    };
+
+    var currentUser = null;
+    var inventory = [];
+    var outfits = [];
+    var activeTab = 'recent';
+    var selectedPart = 'all';
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    let currentUser = null;
-    let fullInventory = [];
-    let currentFilter = 'wearing';
-    let scene, camera, renderer, avatarGroup, headMesh, torsoMesh, lArmMesh, rArmMesh, lLegMesh, rLegMesh, hatMesh;
+    function brickHex(code, fallback) {
+      return BRICK_COLORS[Number(code)] || fallback || '#f5cd30';
+    }
 
-    function init3DAvatar(u, inv) {
-      const container = document.getElementById('avatar-canvas');
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(0, 2.5, 7.2);
-      camera.lookAt(0, 2.2, 0);
+    function renderCharacterPreview() {
+      if (!currentUser) return;
+      document.getElementById('rig-head').style.background = brickHex(currentUser.head_color, '#f5cd30');
+      document.getElementById('rig-torso').style.background = brickHex(currentUser.torso_color, '#0d69ac');
+      document.getElementById('rig-larm').style.background = brickHex(currentUser.left_arm_color, '#f5cd30');
+      document.getElementById('rig-rarm').style.background = brickHex(currentUser.right_arm_color, '#f5cd30');
+      document.getElementById('rig-lleg').style.background = brickHex(currentUser.left_leg_color, '#a4bd47');
+      document.getElementById('rig-rleg').style.background = brickHex(currentUser.right_leg_color, '#a4bd47');
 
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      container.innerHTML = '';
-      container.appendChild(renderer.domElement);
+      var rigType = currentUser.avatar_type || 'R6';
+      document.getElementById('rig-badge').innerText = rigType;
+      document.getElementById('btn-r6').classList.toggle('active', rigType === 'R6');
+      document.getElementById('btn-r15').classList.toggle('active', rigType === 'R15');
 
-      const amb = new THREE.AmbientLight(0xffffff, 0.75);
-      scene.add(amb);
-const dir = new THREE.DirectionalLight(0xffffff, 0.65);
-dir.position.set(4, 8, 5);
-scene.add(dir);
-avatarGroup = new THREE.Group();
-const headMat = new THREE.MeshLambertMaterial({ color: brickHex(u.head_color) });
-const torsoMat = new THREE.MeshLambertMaterial({ color: brickHex(u.torso_color) });
-const lArmMat = new THREE.MeshLambertMaterial({ color: brickHex(u.left_arm_color) });
-const rArmMat = new THREE.MeshLambertMaterial({ color: brickHex(u.right_arm_color) });
-const lLegMat = new THREE.MeshLambertMaterial({ color: brickHex(u.left_leg_color) });
-const rLegMat = new THREE.MeshLambertMaterial({ color: brickHex(u.right_leg_color) });
-headMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), headMat);
-headMesh.position.set(0, 4.15, 0);
-torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 1.0), torsoMat);
-torsoMesh.position.set(0, 2.5, 0);
-lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.0, 0.95), lArmMat);
-lArmMesh.position.set(-1.52, 2.5, 0);
-rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.0, 0.95), rArmMat);
-rArmMesh.position.set(1.52, 2.5, 0);
-lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.0, 0.96), lLegMat);
-lLegMesh.position.set(-0.5, 0.45, 0);
-rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.96, 2.0, 0.96), rLegMat);
-rLegMesh.position.set(0.5, 0.45, 0);
-const wearingHat = inv.some(function(i) { return i.is_equipped && (i.assets.asset_type === 'Hat' || i.assets.asset_type === 'Hair'); });
-hatMesh = new THREE.Mesh(
-new THREE.CylinderGeometry(0.68, 0.72, 0.55, 16),
-new THREE.MeshLambertMaterial({ color: 0x0074bd })
-);
-hatMesh.position.set(0, 4.85, 0);
-hatMesh.visible = wearingHat;
-avatarGroup.add(headMesh, torsoMesh, lArmMesh, rArmMesh, lLegMesh, rLegMesh, hatMesh);
-avatarGroup.rotation.y = -0.35;
-scene.add(avatarGroup);
-let dragging = false, prevX = 0;
-renderer.domElement.addEventListener('mousedown', function(e) { dragging = true; prevX = e.clientX; });
-window.addEventListener('mouseup', function() { dragging = false; });
-window.addEventListener('mousemove', function(e) {
-if (!dragging) return;
-avatarGroup.rotation.y += (e.clientX - prevX) * 0.015;
-prevX = e.clientX;
-});
-function animate() {
-requestAnimationFrame(animate);
-if (!dragging && u.avatar_type === 'R15') {
-rArmMesh.rotation.z = Math.sin(Date.now() * 0.003) * 0.05;
-lArmMesh.rotation.z = -Math.sin(Date.now() * 0.003) * 0.05;
-}
-renderer.render(scene, camera);
-}
-animate();
-}
-function switchPanel(panelName, btn) {
-['wardrobe', 'outfits', 'body'].forEach(function(p) {
-document.getElementById('view-' + p).style.display = (p === panelName) ? 'block' : 'none';
-document.getElementById('tab-' + p).className = 'tab-pill' + (p === panelName ? ' active' : '');
-});
-if (btn) {
-document.querySelectorAll('.cat-btn').forEach(function(b) { b.classList.remove('active'); });
-btn.classList.add('active');
-}
-}
-function filterWardrobe(filter, btn) {
-currentFilter = filter;
-switchPanel('wardrobe', btn);
-renderWardrobe();
-}
-function renderWardrobe() {
-const grid = document.getElementById('wardrobe-grid');
-let list = fullInventory;
-if (currentFilter === 'wearing') {
-list = fullInventory.filter(function(i) { return i.is_equipped; });
-} else if (currentFilter !== 'all') {
-list = fullInventory.filter(function(i) { return i.assets.asset_type === currentFilter; });
-}
-if (!list.length) {
-grid.innerHTML = 'No items in this category. Try clicking "All Items" or visit the Catalog!';
-return;
-}
-grid.innerHTML = list.map(function(i) {
-return '' +
-(i.is_equipped ? '' : '') +
-'' + i.assets.asset_type + '' +
-'' + i.assets.name + '' +
-'';
-}).join('');
-}async function toggleEquip(assetId, equip) {
-const res = await fetch('/api/avatar/equip/' + assetId, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ equip: equip })
-});
-const data = await res.json();
-if (!res.ok) return alert(data.error);
-location.reload();
-}
-async function setRig(rig) {
-await fetch('/api/avatar/settings', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ avatar_type: rig })
-});
-location.reload();
-}
-async function paintBody(colorId) {
-const part = document.getElementById('color-part').value;
-const body = {};
-if (part === 'all_skin') {
-body.head_color = colorId; body.left_arm_color = colorId; body.right_arm_color = colorId;
-} else if (part === 'torso') {
-body.torso_color = colorId;
-} else if (part === 'legs') {
-body.left_leg_color = colorId; body.right_leg_color = colorId;
-} else {
-body.head_color = colorId; body.torso_color = colorId;
-body.left_arm_color = colorId; body.right_arm_color = colorId;
-body.left_leg_color = colorId; body.right_leg_color = colorId;
-}
-await fetch('/api/avatar/settings', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify(body)
-});
-location.reload();
-}
-async function createNewOutfit() {
-const name = prompt('Enter a name for this outfit:');
-if (!name) return;
-const res = await fetch('/api/outfits', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ name: name })
-});
-if (res.ok) {
-alert('Outfit saved!');
-loadOutfits();
-switchPanel('outfits');
-}
-}
-async function wearOutfit(id) {
-await fetch('/api/outfits/' + id + '/wear', { method: 'POST' });
-location.reload();
-}
-async function deleteOutfit(id) {
-await fetch('/api/outfits/' + id, { method: 'DELETE' });
-loadOutfits();
-}
-async function loadOutfits() {
-const res = await fetch('/api/outfits');
-const { outfits } = await res.json();
-const grid = document.getElementById('outfits-grid');
-if (!outfits.length) {
-grid.innerHTML = 'No saved outfits yet. Click "+ Create Outfit" to save your current look!';
-return;
-}
-grid.innerHTML = outfits.map(function(o) {
-return '' +
-'' + o.avatar_type + '' +
-'' + o.name + '' +
-'Wear' +
-'Delete' +
-'';
-}).join('');
-}
-initMonobloxPage(true).then(function(data) {
-currentUser = data.user;
-fullInventory = data.inventory;
-document.getElementById('btn-r6').className = (currentUser.avatar_type !== 'R15') ? 'active' : '';
-document.getElementById('btn-r15').className = (currentUser.avatar_type === 'R15') ? 'active' : '';
-document.getElementById('swatch-grid').innerHTML = BRICK_COLORS.map(function(c) {
-return '';
-}).join('');
-init3DAvatar(currentUser, fullInventory);
-renderWardrobe();
-loadOutfits();
-});
+      var equipped = inventory.filter(function(row) { return row.is_equipped && row.assets; });
+      var shirt = equipped.find(function(row) { return row.assets.asset_type === 'Shirt' && row.assets.thumbnail_url; });
+      var torsoEl = document.getElementById('rig-torso');
+      torsoEl.innerHTML = shirt ? '<img src="' + escapeHtml(shirt.assets.thumbnail_url) + '" />' : '';
+
+      var mini = document.getElementById('wearing-mini-grid');
+      if (!equipped.length) {
+        mini.innerHTML = '<div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div>';
+      } else {
+        mini.innerHTML = equipped.slice(0, 8).map(function(row) {
+          var a = row.assets;
+          var inner = a.thumbnail_url ? '<img src="' + escapeHtml(a.thumbnail_url) + '" />' : escapeHtml(a.name.slice(0, 6));
+          return '<div class="wearing-mini-slot" title="Unequip ' + escapeHtml(a.name) + '" onclick="toggleEquip(' + a.id + ', false)">' + inner + '</div>';
+        }).join('');
+      }
+    }
+
+    function showStatus(text) {
+      var el = document.getElementById('ed-status-msg');
+      el.innerText = text;
+      setTimeout(function() { if (el.innerText === text) el.innerText = ''; }, 2500);
+    }
+
+    window.setAvatarType = async function(type) {
+      if (!currentUser) return;
+      currentUser.avatar_type = type;
+      renderCharacterPreview();
+      await fetch('/api/avatar/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar_type: type })
+      });
+      showStatus('Switched to ' + type);
+    };
+
+    window.redrawAvatar = function() {
+      var stage = document.getElementById('rig-stage');
+      stage.style.opacity = '0.35';
+      setTimeout(function() {
+        renderCharacterPreview();
+        stage.style.opacity = '1';
+        showStatus('Avatar redrawn!');
+      }, 220);
+    };
+
+    window.toggleEquip = async function(assetId, nextState) {
+      var row = inventory.find(function(r) { return Number(r.asset_id) === Number(assetId); });
+      if (!row) return;
+      row.is_equipped = nextState;
+      renderCharacterPreview();
+      renderMainArea();
+      await fetch('/api/avatar/equip/' + assetId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ equip: nextState })
+      });
+      showStatus(nextState ? 'Equipped item' : 'Unequipped item');
+    };
+
+    window.applyBrickColor = async function(colorCode) {
+      var payload = {};
+      if (selectedPart === 'all') {
+        payload = { head_color: colorCode, torso_color: colorCode, left_arm_color: colorCode, right_arm_color: colorCode, left_leg_color: colorCode, right_leg_color: colorCode };
+      } else {
+        payload[selectedPart] = colorCode;
+      }
+      Object.assign(currentUser, payload);
+      renderCharacterPreview();
+      await fetch('/api/avatar/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showStatus('Updated skin tone');
+    };
+
+    window.saveOutfit = async function() {
+      var inp = document.getElementById('new-outfit-name');
+      var name = inp ? inp.value.trim() : '';
+      if (!name) return;
+      var res = await fetch('/api/outfits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name })
+      });
+      var data = await res.json();
+      if (res.ok && data.outfit) {
+        outfits.unshift(data.outfit);
+        inp.value = '';
+        renderMainArea();
+        showStatus('Saved outfit "' + name + '"');
+      }
+    };
+
+    window.wearOutfit = async function(outfitId) {
+      var res = await fetch('/api/outfits/' + outfitId + '/wear', { method: 'POST' });
+      if (res.ok) {
+        var me = await window.initMonobloxPage(true);
+        if (me) {
+          currentUser = me.user;
+          inventory = me.inventory || [];
+          renderCharacterPreview();
+          renderMainArea();
+          showStatus('Equipped outfit!');
+        }
+      }
+    };
+
+    window.deleteOutfit = async function(outfitId) {
+      await fetch('/api/outfits/' + outfitId, { method: 'DELETE' });
+      outfits = outfits.filter(function(o) { return Number(o.id) !== Number(outfitId); });
+      renderMainArea();
+      showStatus('Deleted outfit');
+    };
+
+    function renderMainArea() {
+      var area = document.getElementById('editor-main-area');
+      var crumb = document.getElementById('ed-breadcrumb');
+      var q = document.getElementById('av-search').value.trim().toLowerCase();
+
+      if (activeTab === 'body') {
+        crumb.innerText = 'Head & Body > Skin Tone';
+        var parts = [
+          { key: 'all', label: 'All Body Parts' },
+          { key: 'head_color', label: 'Head' },
+          { key: 'torso_color', label: 'Torso' },
+          { key: 'left_arm_color', label: 'Left Arm' },
+          { key: 'right_arm_color', label: 'Right Arm' },
+          { key: 'left_leg_color', label: 'Left Leg' },
+          { key: 'right_leg_color', label: 'Right Leg' }
+        ];
+        var swatches = Object.keys(BRICK_COLORS).map(function(code) {
+          return '<button type="button" class="swatch-btn" style="background:' + BRICK_COLORS[code] + ';" title="BrickColor ' + code + '" onclick="applyBrickColor(' + code + ')"></button>';
+        }).join('');
+        area.innerHTML =
+          '<div class="panel-box-2022">' +
+            '<div class="part-pills">' +
+              parts.map(function(p) {
+                return '<button type="button" class="part-pill' + (selectedPart === p.key ? ' active' : '') + '" onclick="selectedPart=\'' + p.key + '\';renderMainArea();">' + p.label + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="swatch-grid">' + swatches + '</div>' +
+          '</div>';
+        return;
+      }
+
+      if (activeTab === 'outfits') {
+        crumb.innerText = 'Characters > Saved Outfits';
+        var cards = outfits.map(function(o) {
+          return '<div class="av-item-card" style="background:#191b1d;border:1px solid #393b3d;border-radius:6px;padding:8px;">' +
+            '<div class="av-item-thumb" style="background:' + brickHex(o.torso_color, '#0d69ac') + ';">' + escapeHtml(o.avatar_type || 'R6') + '</div>' +
+            '<div class="av-item-name" style="margin-bottom:6px;">' + escapeHtml(o.name) + '</div>' +
+            '<div style="display:flex;gap:4px;">' +
+              '<button type="button" class="btn-white-sm" style="flex:1;padding:5px;font-size:11px;" onclick="wearOutfit(' + o.id + ')">Wear</button>' +
+              '<button type="button" class="danger" style="padding:5px 7px;font-size:11px;border-radius:4px;" onclick="deleteOutfit(' + o.id + ')">✕</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        area.innerHTML =
+          '<div class="outfit-create-row">' +
+            '<input id="new-outfit-name" type="text" placeholder="New outfit name..." />' +
+            '<button type="button" class="btn-white-sm" onclick="saveOutfit()">Create Outfit</button>' +
+          '</div>' +
+          (outfits.length ? '<div class="av-items-grid">' + cards + '</div>' : '<div class="panel-box-2022" style="color:#bdbebe;text-align:center;">No saved outfits yet.</div>');
+        return;
+      }
+
+      var list = inventory.filter(function(row) {
+        if (!row.assets) return false;
+        var t = row.assets.asset_type || '';
+        if (activeTab === 'clothing' && t !== 'Shirt' && t !== 'Pants') return false;
+        if (activeTab === 'accessories' && t !== 'Hat' && t !== 'Gear') return false;
+        if (q && (row.assets.name || '').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      crumb.innerText = activeTab === 'clothing' ? 'Clothing > Shirts & Pants' : (activeTab === 'accessories' ? 'Accessories > Hats & Gear' : 'Recent > All');
+
+      if (!list.length) {
+        area.innerHTML = '<div class="panel-box-2022" style="text-align:center;color:#bdbebe;padding:36px;">No items in this category. Visit the <a href="/catalog.html" style="color:#00a2ff;font-weight:700;">Avatar Shop</a> to get more!</div>';
+        return;
+      }
+
+      area.innerHTML = '<div class="av-items-grid">' + list.map(function(row) {
+        var a = row.assets;
+        var eq = Boolean(row.is_equipped);
+        var th = a.thumbnail_url ? '<img src="' + escapeHtml(a.thumbnail_url) + '" alt="' + escapeHtml(a.name) + '" />' : escapeHtml(a.asset_type || 'Item');
+        var chk = eq ? '<span class="av-check-box">✓</span>' : '';
+        return '<div class="av-item-card" onclick="toggleEquip(' + a.id + ',' + (!eq) + ')">' +
+          '<div class="av-item-thumb' + (eq ? ' equipped' : '') + '">' + th + chk + '</div>' +
+          '<div class="av-item-name">' + escapeHtml(a.name) + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    (async function() {
+      var meData = await window.initMonobloxPage(true);
+      if (!meData || !meData.user) return;
+      currentUser = meData.user;
+      inventory = meData.inventory || [];
+
+      var oRes = await fetch('/api/outfits').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      outfits = oRes.outfits || [];
+
+      document.getElementById('btn-3d').addEventListener('click', function() {
+        var stage = document.getElementById('rig-stage');
+        var is3d = stage.classList.toggle('mode-3d');
+        this.innerText = is3d ? '2D' : '3D';
+      });
+
+      document.getElementById('body-type-slider').addEventListener('input', function() {
+        document.getElementById('body-type-pct').innerText = this.value + '%';
+      });
+
+      document.getElementById('editor-tabs').addEventListener('click', function(e) {
+        var btn = e.target.closest('.ed-tab-btn');
+        if (!btn) return;
+        document.querySelectorAll('.ed-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        activeTab = btn.getAttribute('data-tab');
+        renderMainArea();
+      });
+
+      document.getElementById('av-search').addEventListener('input', renderMainArea);
+
+      renderCharacterPreview();
+      renderMainArea();
+    })();
+  </script>
+</body>
+</html>
