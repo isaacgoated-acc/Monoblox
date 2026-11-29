@@ -16,13 +16,27 @@ var authMode = 'register';
     for (var d = 1; d <= 31; d++) {
       daysHtml += '<option>' + d + '</option>';
     }
-    bdaySelects[1].innerHTML = daysHtml;
+    bdaySelects.innerHTML = daysHtml;
 
     var yearsHtml = '<option>Year</option>';
     for (var y = 2020; y >= 1925; y--) {
       yearsHtml += '<option>' + y + '</option>';
     }
-    bdaySelects[2].innerHTML = yearsHtml;
+    bdaySelects.innerHTML = yearsHtml;
+  }
+
+  // Instant auto-login view before /api/me finishes responding
+  var savedToken = localStorage.getItem('monoblox_token');
+  var cachedUser = null;
+  try {
+    cachedUser = JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
+  } catch (e) {}
+
+  if (savedToken && cachedUser && cachedUser.username) {
+    document.getElementById('navbar').style.display = 'flex';
+    document.getElementById('logged-out-view').style.display = 'none';
+    document.getElementById('logged-in-view').style.display = 'flex';
+    document.getElementById('welcome-title').innerText = 'Home — ' + cachedUser.username;
   }
 })();
 
@@ -91,6 +105,7 @@ initMonobloxPage(false).then(async function(data) {
   if (!data) {
     document.getElementById('navbar').style.display = 'none';
     document.getElementById('logged-out-view').style.display = 'flex';
+    document.getElementById('logged-in-view').style.display = 'none';
     return;
   }
 
