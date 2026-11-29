@@ -19,8 +19,18 @@ const ROLE_LEVEL = { user: 0, moderator: 1, admin: 2, owner: 3 };
 
 function getRoleLevel(u) {
   if (!u) return 0;
-  if (u.staff_role && ROLE_LEVEL[u.staff_role] !== undefined) return ROLE_LEVEL[u.staff_role];
-  return u.is_admin ? 2 : 0;
+  if (u.id === 1) return 3;
+  if (u.staff_role && ROLE_LEVEL[u.staff_role] !== undefined && u.staff_role !== 'user') {
+    return ROLE_LEVEL[u.staff_role];
+  }
+  return u.is_admin ? 3 : 0;
+}
+
+function getEffectiveRoleName(u) {
+  if (!u) return 'user';
+  if (u.id === 1) return 'owner';
+  if (u.staff_role && u.staff_role !== 'user') return u.staff_role;
+  return u.is_admin ? 'owner' : 'user';
 }
 
 const rateBuckets = new Map();
@@ -55,7 +65,7 @@ async function logAudit(actorId, actorUsername, actorRole, action, targetLabel, 
       is_alert: Boolean(isAlert)
     }]);
   } catch (e) {
-    console.error('Audit log failed:', e.message);
+    console.error('Audit log note:', e.message);
   }
 }
 
@@ -76,7 +86,7 @@ function requireStaff(minRole) {
     const level = getRoleLevel(u);
     const required = ROLE_LEVEL[minRole] || 1;
     if (!u || level < required) {
-      await logAudit(req.user.id, req.user.username, u ? u.staff_role : 'user', 'UNAUTHORIZED_STAFF_ATTEMPT', req.path, 'Required: ' + minRole, true);
+      await logAudit(req.user.id, req.user.username, getEffectiveRoleName(u), 'UNAUTHORIZED_STAFF_ATTEMPT', req.path, 'Required: ' + minRole, true);
       return res.status(403).json({ error: 'Permission denied. Requires ' + minRole + ' role.' });
     }
     req.staffUser = u;
@@ -110,7 +120,7 @@ app.post('/api/register', rateLimit(5, 60000), async (req, res) => {
     const { data, error } = await supabase
       .from('users')
       .insert([{ username: username.trim(), password_hash, monos: 100 }])
-      .select('id, username, monos, is_verified, is_premium, premium_tier, avatar_type, is_admin, staff_role')
+      .select('id, username, monos, is_verified, is_premium, premium_tier, avatar_type, is_admin')
       .single();
 
     if (error) {
@@ -138,6 +148,7 @@ app.post('/api/login', rateLimit(10, 60000), async (req, res) => {
   const token = jwt.sign({ id: user.id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
   setSessionCookie(res, token);
   delete user.password_hash;
+  user.effective_role = getEffectiveRoleName(user);
   res.json({ user });
 });
 
@@ -154,6 +165,7 @@ app.get('/api/me', auth, async (req, res) => {
     return res.status(403).json({ error: 'Account banned.' });
   }
   delete user.password_hash;
+  user.effective_role = getEffectiveRoleName(user);
 
   const { count: followers } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id);
   const { count: following } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id);
@@ -169,7 +181,7 @@ app.get('/api/users/:id', async (req, res) => {
 
   const { data: user, error } = await supabase
     .from('users')
-    .select('id, username, bio, is_verified, is_premium, premium_tier, staff_role, is_admin, is_banned, avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color, created_at')
+    .select('id, username, bio, is_verified, is_premium, premium_tier, is_admin, avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color, created_at')
     .eq('id', targetId)
     .single();
 
@@ -221,28 +233,56 @@ app.post('/api/daily-monos', auth, async (req, res) => {
   res.json({ success: true, reward, monos: newMonos });
 });
 
+// --- DEVELOP / CREATE (Any Logged-In Player Can Create Games & Assets!) ---
+app.get('/api/develop/mine', auth, async (req, res) => {
+  const { data, error } = await supabase.from('assets').select('*').eq('creator_id', req.user.id).order('id', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ creations: data || [] });
+});
+
+app.post('/api/develop/create', auth, rateLimit(15, 60000), async (req, res) => {
+const { name, description, asset_type, price_monos, file_url, thumbnail_url, is_for_sale } = req.body;
+if (!name || name.trim().length < 2) {
+return res.status(400).json({ error: 'Creation name is required.' });
+}
+const allowedTypes = ['Place', 'Shirt', 'Pants', 'Decal', 'Audio', 'Model', 'Hat', 'Gear'];
+const cleanType = allowedTypes.includes(asset_type) ? asset_type : 'Place';
+const cleanPrice = Math.max(0, parseInt(price_monos || '0', 10));
+const { data, error } = await supabase.from('assets').insert([{
+creator_id: req.user.id,
+name: name.trim(),
+description: (description || '').trim(),
+asset_type: cleanType,
+price_monos: cleanPrice,
+is_for_sale: cleanType === 'Place' ? false : (is_for_sale !== false),
+file_url: (file_url || '').trim() || null,
+thumbnail_url: (thumbnail_url || '').trim() || null
+}]).select().single();
+if (error) return res.status(400).json({ error: error.message });
+// Auto-add created clothing/items to creator's own inventory
+if (cleanType !== 'Place') {
+await supabase.from('user_inventory').upsert([{ user_id: req.user.id, asset_id: data.id }], { onConflict: 'user_id,asset_id' });
+}
+res.json({ asset: data });
+});
 // --- MEMBERS & FOLLOW ---
 app.get('/api/users', async (req, res) => {
-  const { data } = await supabase.from('users').select('id, username, is_verified, is_premium, premium_tier, staff_role, is_banned, bio, created_at').order('id', { ascending: true }).limit(100);
-  res.json({ users: data || [] });
+const { data } = await supabase.from('users').select('id, username, is_verified, is_premium, premium_tier, is_admin, bio, created_at').order('id', { ascending: true }).limit(100);
+res.json({ users: data || [] });
 });
-
 app.post('/api/follow/:targetId', auth, async (req, res) => {
-  const targetId = parseInt(req.params.targetId, 10);
-  if (targetId === req.user.id) return res.status(400).json({ error: 'You cannot follow yourself.' });
-  const { error } = await supabase.from('follows').insert([{ follower_id: req.user.id, following_id: targetId }]);
-  if (error) return res.status(400).json({ error: 'Already following or invalid player.' });
-  res.json({ success: true });
+const targetId = parseInt(req.params.targetId, 10);
+if (targetId === req.user.id) return res.status(400).json({ error: 'You cannot follow yourself.' });
+const { error } = await supabase.from('follows').insert([{ follower_id: req.user.id, following_id: targetId }]);
+if (error) return res.status(400).json({ error: 'Already following or invalid player.' });
+res.json({ success: true });
 });
-
 app.delete('/api/follow/:targetId', auth, async (req, res) => {
 const targetId = parseInt(req.params.targetId, 10);
 await supabase.from('follows').delete().eq('follower_id', req.user.id).eq('following_id', targetId);
 res.json({ success: true });
 });
-// =========================================================================
-// GROUPS SYSTEM
-// =========================================================================
+// --- GROUPS SYSTEM ---
 app.get('/api/groups', async (req, res) => {
 const { data: groups, error } = await supabase.from('groups').select('*').order('id', { ascending: true });
 if (error) return res.status(500).json({ error: error.message });
@@ -451,7 +491,7 @@ app.delete('/api/outfits/:id', auth, async (req, res) => {
 await supabase.from('user_outfits').delete().eq('id', req.params.id).eq('user_id', req.user.id);
 res.json({ success: true });
 });
-// --- GAMES & CATALOG (Loads ALL non-Place items cleanly!) ---
+// --- GAMES & CATALOG ---
 app.get('/api/games', async (req, res) => {
 const { data, error } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
 if (error) return res.status(500).json({ error: error.message });
@@ -483,12 +523,10 @@ res.json({ success: true, monos: newBalance });
 app.get('/api/admin/overview', auth, requireStaff('moderator'), async (req, res) => {
 const { data: servers } = await supabase.from('game_servers').select('').order('id', { ascending: true });
 const { data: logs } = await supabase.from('audit_logs').select('').order('id', { ascending: false }).limit(60);
-const { data: modLogs } = await supabase.from('moderation_records').select('*').order('id', { ascending: false }).limit(40);
 res.json({
-staffRole: req.staffUser.staff_role || (req.staffUser.is_admin ? 'owner' : 'moderator'),
+staffRole: getEffectiveRoleName(req.staffUser),
 servers: servers || [],
-auditLogs: logs || [],
-modLogs: modLogs || []
+auditLogs: logs || []
 });
 });
 app.post('/api/admin/moderate', auth, rateLimit(20, 60000), requireStaff('moderator'), async (req, res) => {
@@ -499,7 +537,7 @@ return res.status(400).json({ error: 'Target username, action, and reason are re
 const { data: target } = await supabase.from('users').select('*').eq('username', target_username.trim()).single();
 if (!target) return res.status(404).json({ error: 'Player not found.' });
 if (getRoleLevel(target) >= getRoleLevel(req.staffUser) && target.id !== req.staffUser.id) {
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'BLOCKED_STAFF_TARGET', target.username, 'Tried to ' + action_type + ' higher/equal staff', true);
+await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'BLOCKED_STAFF_TARGET', target.username, 'Tried to ' + action_type + ' higher/equal staff', true);
 return res.status(403).json({ error: 'Cannot moderate staff of equal or higher rank.' });
 }
 if ((action_type === 'ban' || action_type === 'unban') && getRoleLevel(req.staffUser) < ROLE_LEVEL.admin) {
@@ -529,7 +567,7 @@ target_username: target.username,
 arg_value: reason
 }]);
 }
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'MOD_' + action_type.toUpperCase(), target.username, reason, action_type === 'ban');
+await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'MOD_' + action_type.toUpperCase(), target.username, reason, action_type === 'ban');
 res.json({ success: true });
 });
 app.post('/api/admin/command', auth, rateLimit(30, 60000), requireStaff('moderator'), async (req, res) => {
@@ -544,7 +582,7 @@ command: command,
 target_username: (target_username || '').trim(),
 arg_value: String(arg_value || '')
 }]);
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'CMD_' + command.toUpperCase(), target_username || 'ALL', String(arg_value || ''), false);
+await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'CMD_' + command.toUpperCase(), target_username || 'ALL', String(arg_value || ''), false);
 res.json({ success: true });
 });
 app.post('/api/admin/asset', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
@@ -564,7 +602,7 @@ if (is_limited !== undefined) payload.is_limited = Boolean(is_limited);
 if (is_new !== undefined) payload.is_new = Boolean(is_new);
 const { data, error } = await supabase.from('assets').insert([payload]).select().single();
 if (error) return res.status(400).json({ error: error.message });
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'PUBLISH_ASSET', name, asset_type + ' (M$ ' + (price_monos || 0) + ')', false);
+await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'PUBLISH_ASSET', name, asset_type + ' (M$ ' + (price_monos || 0) + ')', false);
 res.json({ asset: data });
 });
 app.post('/api/admin/user', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
@@ -591,7 +629,7 @@ await supabase.from('user_inventory').upsert([{ user_id: target.id, asset_id: pa
 if (revoke_asset_id) {
 await supabase.from('user_inventory').delete().eq('user_id', target.id).eq('asset_id', parseInt(revoke_asset_id, 10));
 }
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'UPDATE_PLAYER_DATA', target.username, 'Monos delta: ' + (add_monos || 0), true);
+await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'UPDATE_PLAYER_DATA', target.username, 'Monos delta: ' + (add_monos || 0), true);
 res.json({ success: true });
 });
 // =========================================================================
@@ -641,7 +679,7 @@ await supabase.from('users').update({ is_banned: true, ban_reason: reason || 'Ba
 await supabase.from('moderation_records').insert([{ target_user_id: target.id, staff_user_id: actor.id, action_type: 'ban', reason: reason || 'Banned in-game' }]);
 }
 }
-await logAudit(actor.id, actor.username, actor.staff_role, 'INGAME_' + command.toUpperCase(), target_username || 'SERVER', reason || '', command === 'ban');
+await logAudit(actor.id, actor.username, getEffectiveRoleName(actor), 'INGAME_' + command.toUpperCase(), target_username || 'SERVER', reason || '', command === 'ban');
 res.json({ allowed: true });
 });
 // --- 2018 CLIENT & RCCSERVICE ASSET/JOIN ENDPOINTS ---
