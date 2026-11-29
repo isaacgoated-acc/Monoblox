@@ -2,15 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - Members</title>
+  <title>Monobloxians</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
-  <div class="container">
-    <div class="card">
-      <h2>Monobloxians Directory</h2>
-      <div id="members-grid" class="grid">Loading members...</div>
+  <div class="layout">
+    <div id="sidebar" class="sidebar"></div>
+    <div class="main-content">
+      <div class="section-header">
+        <h3>Monobloxians Directory</h3>
+      </div>
+      <div id="members-grid" class="card-grid">Loading members...</div>
     </div>
   </div>
 
@@ -21,20 +24,24 @@
       const data = await res.json();
       if (!res.ok) return alert(data.error);
       alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
+      location.reload();
     }
 
     initMonobloxPage(true).then(async function() {
       const res = await fetch('/api/users');
       const { users } = await res.json();
       const grid = document.getElementById('members-grid');
-      grid.innerHTML = users.map(function(u) {
-        const ver = u.is_verified ? '<span class="badge-verified">✔</span>' : '';
-        const prem = u.is_premium ? '<span class="badge-premium">★</span>' : '';
-        return '<div class="item">' +
-          '<h4>' + u.username + ' ' + ver + prem + '</h4>' +
-          '<p style="font-size:12px; color:#666;">ID #' + u.id + '</p><br/>' +
-          '<button class="secondary" onclick="followUser(' + u.id + ', \'POST\')">Follow</button> ' +
-          '<button class="danger" onclick="followUser(' + u.id + ', \'DELETE\')">Unfollow</button></div>';
+      grid.innerHTML = (users || []).map(function(u) {
+        const ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" title="Verified" class="icon-badge-sm" />' : '';
+        const prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" title="' + (u.premium_tier || 'Premium') + '" class="icon-badge-sm" />' : '';
+        return '<div class="tile-card">' +
+          '<div class="tile-thumb" style="font-size:32px;">' + u.username.charAt(0).toUpperCase() + '</div>' +
+          '<div class="tile-body">' +
+            '<div class="tile-title">' + u.username + ver + prem + '</div>' +
+            '<div class="tile-sub">ID #' + u.id + '</div>' +
+            '<button type="button" class="secondary" style="width:48%;" onclick="followUser(' + u.id + ', \'POST\')">Follow</button> ' +
+            '<button type="button" class="danger" style="width:48%;" onclick="followUser(' + u.id + ', \'DELETE\')">Unfollow</button>' +
+          '</div></div>';
       }).join('');
     });
   </script>
