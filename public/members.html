@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monobloxians</title>
+  <title>Monoblox - Friends & Players</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -11,39 +11,57 @@
     <div id="sidebar" class="sidebar"></div>
     <div class="main-content">
       <div class="section-header">
-        <h3>Monobloxians Directory</h3>
+        <h3>Friends & Players</h3>
+        <div>
+          <input id="player-search" placeholder="Search username or ID..." oninput="renderPlayers()" />
+          <input id="jump-id" type="number" style="width:130px;" placeholder="Profile ID #" />
+          <button type="button" class="secondary" onclick="goToProfileId()">View ID</button>
+        </div>
       </div>
-      <div id="members-grid" class="card-grid">Loading members...</div>
+      <div id="members-grid" class="card-grid">Loading players...</div>
     </div>
   </div>
 
   <script src="/nav.js"></script>
   <script>
-    async function followUser(id, method) {
-      const res = await fetch('/api/follow/' + id, { method });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error);
-      alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
-      location.reload();
-    }
+    var allUsers = [];
 
-    initMonobloxPage(true).then(async function() {
-      const res = await fetch('/api/users');
-      const { users } = await res.json();
-      const grid = document.getElementById('members-grid');
-      grid.innerHTML = (users || []).map(function(u) {
-        const ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" title="Verified" class="icon-badge-sm" />' : '';
-        const prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" title="' + (u.premium_tier || 'Premium') + '" class="icon-badge-sm" />' : '';
-        return '<div class="tile-card">' +
-          '<div class="tile-thumb" style="font-size:32px;">' + u.username.charAt(0).toUpperCase() + '</div>' +
-          '<div class="tile-body">' +
-            '<div class="tile-title">' + u.username + ver + prem + '</div>' +
-            '<div class="tile-sub">ID #' + u.id + '</div>' +
-            '<button type="button" class="secondary" style="width:48%;" onclick="followUser(' + u.id + ', \'POST\')">Follow</button> ' +
-            '<button type="button" class="danger" style="width:48%;" onclick="followUser(' + u.id + ', \'DELETE\')">Unfollow</button>' +
-          '</div></div>';
-      }).join('');
-    });
-  </script>
-</body>
-</html>
+    function goToProfileId() {
+      var id = document.getElementById('jump-id').value;
+if (id) window.location.href = '/profile.html?id=' + id;
+}
+async function followUser(id, method) {
+var res = await fetch('/api/follow/' + id, { method: method });
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+alert(method === 'POST' ? 'Followed!' : 'Unfollowed!');
+location.reload();
+}
+function renderPlayers() {
+var q = document.getElementById('player-search').value.toLowerCase().trim();
+var grid = document.getElementById('members-grid');
+var filtered = allUsers.filter(function(u) {
+if (!q) return true;
+return u.username.toLowerCase().includes(q) || String(u.id) === q;
+});
+grid.innerHTML = filtered.map(function(u) {
+var ver = u.is_verified ? '' : '';
+var prem = u.is_premium ? '' : '';
+return '' +
+'' +
+'' + u.username.charAt(0).toUpperCase() + '' +
+'' +
+'' +
+'' + u.username + ver + prem + '' +
+'ID #' + u.id + '' +
+'Follow ' +
+'Unfollow' +
+'';
+}).join('');
+}
+initMonobloxPage(true).then(async function() {
+var res = await fetch('/api/users');
+var data = await res.json();
+allUsers = data.users || [];
+renderPlayers();
+});
