@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="/style.css" />
   <style>
     .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .admin-tabs button { background: #555; }
+    .admin-tabs button { background: #555; color: #fff; }
     .admin-tabs button.active { background: #0074bd; }
     .server-box { background: #f8f9fa; border: 1px solid #dcdcdc; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
     .player-pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #ccc; padding: 5px 10px; border-radius: 20px; margin: 4px; font-size: 12px; cursor: pointer; }
@@ -15,7 +15,7 @@
     th, td { border-bottom: 1px solid #e3e3e3; padding: 8px; text-align: left; }
     th { background: #f2f4f5; font-weight: 800; }
     .alert-row { background: #fff0f0; color: #b30000; font-weight: 700; }
-    .role-badge { background: #8e44ad; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; text-transform: uppercase; }
+    .role-badge { background: #8e44ad; color: #fff; padding: 3px 10px; border-radius: 10px; font-size: 11px; text-transform: uppercase; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -30,11 +30,11 @@
       </div>
 
       <div class="admin-tabs">
-        <button id="t-live" class="active" onclick="openTab('live')">Live Server & Moderation</button>
-        <button id="t-tools" onclick="openTab('tools')">Movement & Testing Tools</button>
-        <button id="t-catalog" onclick="openTab('catalog')">Catalog & Games</button>
-        <button id="t-data" onclick="openTab('data')">Player Data & Roles</button>
-        <button id="t-logs" onclick="openTab('logs')">Audit & Security Logs</button>
+        <button type="button" id="t-live" class="active" onclick="openTab('live')">Live Server & Moderation</button>
+        <button type="button" id="t-tools" onclick="openTab('tools')">Movement & Testing Tools</button>
+        <button type="button" id="t-catalog" onclick="openTab('catalog')">Catalog & Games</button>
+        <button type="button" id="t-data" onclick="openTab('data')">Player Data & Roles</button>
+        <button type="button" id="t-logs" onclick="openTab('logs')">Audit & Security Logs</button>
       </div>
 
       <!-- TAB 1: LIVE SERVER & MODERATION -->
@@ -42,7 +42,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3>Live 2018 Server Telemetry & Player Targeting</h3>
-            <button class="secondary" style="padding:5px 10px; font-size:12px;" onclick="loadAdminData()">↻ Refresh</button>
+            <button type="button" class="secondary" style="padding:5px 10px; font-size:12px;" onclick="loadAdminData()">↻ Refresh</button>
           </div>
           <div id="server-list" style="margin-top:12px;">Loading live servers...</div>
         </div>
@@ -59,7 +59,7 @@
             <option value="unban">Unban Account (Admin+)</option>
           </select>
           <input id="mod-reason" style="width:280px;" placeholder="Reason (Logged in Audit Trail)" />
-          <button class="danger" onclick="runModAction()">Execute Action</button>
+          <button type="button" class="danger" onclick="runModAction()">Execute Action</button>
         </div>
       </div>
 
@@ -80,13 +80,13 @@
             <option value="goto">Teleport Staff to Target (Enter Staff Name ->)</option>
           </select>
           <input id="cmd-val" placeholder="Value (e.g. 50 or StaffUsername)" />
-          <button onclick="sendLiveCommand()">Send to Server</button>
+          <button type="button" onclick="sendLiveCommand()">Send to Server</button>
         </div>
 
         <div class="card">
           <h3>Global Cross-Server Announcement Banner</h3><br/>
           <input id="ann-text" style="width:420px;" placeholder="Announcement message shown on all players' screens..." />
-          <button class="secondary" onclick="sendAnnouncement()">Broadcast Banner</button>
+          <button type="button" class="secondary" onclick="sendAnnouncement()">Broadcast Banner</button>
         </div>
       </div>
 
@@ -110,7 +110,7 @@
           <label style="margin-right:12px;"><input type="checkbox" id="adm-prem" /> Premium Only</label>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-lim" /> Limited</label>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label>
-          <button onclick="createAsset()">Publish</button>
+          <button type="button" onclick="createAsset()">Publish</button>
         </div>
       </div>
 
@@ -135,7 +135,7 @@
           <label><input type="checkbox" id="adm-ver" /> Verified</label><br/><br/>
           <input id="adm-grant-id" type="number" placeholder="Grant Item ID (Optional)" />
           <input id="adm-revoke-id" type="number" placeholder="Revoke Item ID (Optional)" />
-          <button onclick="updateUser()">Save Player Data</button>
+          <button type="button" onclick="updateUser()">Save Player Data</button>
         </div>
       </div>
 
@@ -164,10 +164,12 @@
   <script src="/nav.js"></script>
   <script>
     function openTab(name) {
-      ['live', 'tools', 'catalog', 'data', 'logs'].forEach(function(t) {
+      var tabs = ['live', 'tools', 'catalog', 'data', 'logs'];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
         document.getElementById('p-' + t).style.display = (t === name) ? 'block' : 'none';
         document.getElementById('t-' + t).className = (t === name) ? 'active' : '';
-      });
+      }
     }
 
     function selectTarget(username) {
@@ -183,7 +185,7 @@
       document.getElementById('my-role-badge').innerText = 'ROLE: ' + data.staffRole;
 
       const sList = document.getElementById('server-list');
-      if (!data.servers.length) {
+      if (!data.servers || !data.servers.length) {
         sList.innerHTML = '<div class="server-box">No active 2018 RCCService instances reporting heartbeat yet.</div>';
       } else {
         sList.innerHTML = data.servers.map(function(s) {
@@ -194,15 +196,15 @@
 
           return '<div class="server-box">' +
             '<strong>Server ID:</strong> ' + s.job_id + ' | ' +
-            '<strong>Build:</strong> ' + s.build_version + ' | ' +
-            '<strong>Players:</strong> ' + s.player_count + '/' + s.max_players + ' | ' +
+Build: ' + (s.build_version || '2018') + ' | ' +
+'Players: ' + s.player_count + '/' + s.max_players + ' | ' +
 'Uptime: ' + Math.floor((s.uptime_seconds || 0) / 60) + 'm' +
 '' + pills + '' +
 '';
 }).join('');
 }
 const tbody = document.getElementById('audit-tbody');
-tbody.innerHTML = data.auditLogs.map(function(l) {
+tbody.innerHTML = (data.auditLogs || []).map(function(l) {
 return '' +
 '' + new Date(l.created_at).toLocaleString() + '' +
 '' + l.actor_username + '' +
@@ -300,7 +302,8 @@ alert('Player updated & logged!');
 loadAdminData();
 }
 initMonobloxPage(true).then(function(data) {
-const role = data.user.staff_role || (data.user.is_admin ? 'admin' : 'user');
+if (!data) return;
+const role = data.user.staff_role || (data.user.is_admin ? 'owner' : 'user');
 if (role === 'user') {
 window.location.href = '/index.html';
 return;
