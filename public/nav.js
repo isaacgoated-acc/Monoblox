@@ -1,5 +1,4 @@
 (function() {
-  // Automatically attach saved session token to every /api/ fetch request
   var origFetch = window.fetch;
   window.fetch = function(url, options) {
     options = options || {};
@@ -35,11 +34,48 @@
     if (sb) sb.classList.toggle('collapsed');
   };
 
+  window.openDownloadModal = function() {
+    var existing = document.getElementById('dl-modal');
+    if (existing) {
+      existing.style.display = 'flex';
+      return;
+    }
+    var modal = document.createElement('div');
+    modal.id = 'dl-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    modal.innerHTML =
+      '<div style="background:#fff;padding:24px;border-radius:4px;max-width:420px;width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,0.3);">' +
+        '<img src="/images/Monoblox.png" alt="Monoblox" style="height:54px;margin-bottom:10px;" />' +
+        '<h3 style="font-size:20px;margin-bottom:8px;">Download Monoblox 2018 Client</h3>' +
+        '<p style="font-size:13px;color:#555;line-height:1.5;margin-bottom:16px;">Install the 2018 Monoblox Player & Studio launcher to join servers directly from the website.</p>' +
+        '<a href="/downloads/MonobloxPlayerLauncher.exe" download style="display:block;background:#02b757;color:#fff;font-weight:800;padding:11px;border-radius:3px;text-decoration:none;margin-bottom:8px;">⬇ Download Windows Client (.exe)</a>' +
+        '<button type="button" class="secondary" style="width:100%;" onclick="document.getElementById(\'dl-modal\').style.display=\'none\'">Close</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+  };
+
   function getCachedUser() {
     try {
       return JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
     } catch (e) {
       return null;
+    }
+  }
+
+  function renderUserBar(u) {
+    var userBar = document.getElementById('user-bar');
+    if (!userBar) return;
+    var dlBtn = '<button type="button" style="padding:4px 10px;font-size:12px;background:#02b757;" onclick="openDownloadModal()">⬇ Download</button>';
+    if (u && u.username) {
+      userBar.innerHTML =
+        dlBtn +
+        '<a href="/profile.html?id=' + u.id + '" style="color:#fff;text-decoration:none;"><strong>' + u.username + '</strong></a>' +
+        '<span class="monos-badge">M$ ' + Number(u.monos || 0).toLocaleString() + '</span>' +
+        '<button type="button" class="danger" style="padding:4px 9px;font-size:12px;" onclick="logoutUser()">Logout</button>';
+    } else {
+      userBar.innerHTML =
+        dlBtn +
+        '<a href="/index.html" style="color:#fff;font-weight:800;text-decoration:none;">Login / Sign Up</a>';
     }
   }
 
@@ -66,8 +102,11 @@
           '</div>' +
           '<input class="top-search" placeholder="Search" onkeydown="if(event.key===\'Enter\') window.location.href=\'/members.html\'" />' +
         '</div>' +
-        '<div id="user-bar" class="nav-right">Guest</div>';
+        '<div id="user-bar" class="nav-right"></div>';
     }
+
+    var cached = getCachedUser();
+    renderUserBar(cached);
 
     var isHome = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html');
     var sidebar = document.getElementById('sidebar');
@@ -91,7 +130,7 @@
     }
 
     if (sidebar && !sidebar.innerHTML.trim()) {
-      renderSidebarLinks(sidebar, getCachedUser(), 0, 0);
+      renderSidebarLinks(sidebar, cached, 0, 0);
     }
   }
 
@@ -138,50 +177,49 @@
     ensureChrome();
 
     try {
-      var res = await fetch('/api/me');
-      if (!res.ok) {
-        localStorage.removeItem('monoblox_cached_user');
-        localStorage.removeItem('monoblox_token');
-        var ub = document.getElementById('user-bar');
-        if (ub) ub.innerHTML = '<a href="/index.html" style="color:#fff; font-weight:800; text-decoration:none;">Login / Sign Up</a>';
-        if (requireLogin) window.location.href = '/index.html';
-        return null;
-      }
-
-      var data = await res.json();
-      var u = data.user;
-      try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
-
-      var userBar = document.getElementById('user-bar');
-      if (userBar) {
-        userBar.innerHTML =
-          '<a href="/profile.html?id=' + u.id + '" style="color:#fff; text-decoration:none;"><strong>' + u.username + '</strong></a>' +
-          '<span class="monos-badge">M\$ ' + Number(u.monos).toLocaleString() + '</span>' +
-          '<button type="button" class="danger" style="padding:4px 9px; font-size:12px;" onclick="logoutUser()">Logout</button>';
-      }
-
-      var sidebar = document.getElementById('sidebar');
-      if (sidebar) {
-        renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
-      }
-
-      return data;
-    } catch (err) {
-      console.error('Navbar auth check error:', err);
-      return null;
-    }
-  };
-
-  window.logoutUser = async function() {
-    localStorage.removeItem('monoblox_cached_user');
-    localStorage.removeItem('monoblox_token');
-    await fetch('/api/logout', { method: 'POST' });
-    window.location.href = '/index.html';
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureChrome);
-  } else {
-    ensureChrome();
-  }
+var res = await fetch('/api/me');
+if (!res.ok) {
+localStorage.removeItem('monoblox_cached_user');
+localStorage.removeItem('monoblox_token');
+renderUserBar(null);
+if (requireLogin) window.location.href = '/index.html';
+return null;
+}
+var data = await res.json();
+var u = data.user;
+try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
+renderUserBar(u);
+var sidebar = document.getElementById('sidebar');
+if (sidebar) {
+renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
+}
+return data;
+} catch (err) {
+console.error('Navbar auth check error:', err);
+return null;
+}
+};
+window.logoutUser = async function() {
+localStorage.removeItem('monoblox_cached_user');
+localStorage.removeItem('monoblox_token');
+await fetch('/api/logout', { method: 'POST' });
+window.location.href = '/index.html';
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', function() {
+ensureChrome();
+if (!window._monobloxInitCalled) {
+window._monobloxInitCalled = true;
+window.initMonobloxPage(false);
+}
+});
+} else {
+ensureChrome();
+setTimeout(function() {
+if (!window._monobloxInitCalled) {
+window._monobloxInitCalled = true;
+window.initMonobloxPage(false);
+}
+}, 50);
+}
 })();
