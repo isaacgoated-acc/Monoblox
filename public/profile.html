@@ -2,8 +2,206 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - Profile & Inventory</title>
+  <title>Monoblox - Profile</title>
   <link rel="stylesheet" href="/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* 2018 Profile Top Header Card (Matching GamingPresents & BizarreViibess) */
+    .prof-header-card {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .prof-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .prof-avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #d8d8d8;
+      border: 2px solid #e3e3e3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      font-weight: 900;
+      color: #393b3d;
+      flex-shrink: 0;
+    }
+
+    .prof-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 28px;
+      font-weight: 800;
+      color: #191919;
+    }
+
+    .prof-quote {
+      font-size: 13px;
+      color: #606162;
+      margin: 4px 0 12px;
+      font-style: italic;
+    }
+
+    .prof-counts {
+      display: flex;
+      gap: 28px;
+      text-align: center;
+    }
+
+    .prof-count-box span {
+      display: block;
+      font-size: 12px;
+      color: #757575;
+    }
+
+    .prof-count-box a {
+      font-size: 18px;
+      font-weight: 800;
+      color: #00a2ff;
+      text-decoration: none;
+    }
+
+    .prof-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #191919;
+      border: 1px solid #b8b8b8;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 3px;
+    }
+
+    .btn-outline:hover {
+      background: #f2f4f5;
+    }
+
+    /* 2018 About | Creations Tab Bar */
+    .prof-tabs {
+      background: #ffffff;
+      display: flex;
+      border-radius: 3px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      margin-bottom: 18px;
+    }
+
+    .prof-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #393b3d;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .prof-tab.active {
+      border-bottom: 3px solid #191919;
+      color: #191919;
+      font-weight: 800;
+    }
+
+    /* Currently Wearing Split Box (3D Avatar Left + Items Grid Right) */
+    .wearing-split {
+      background: #ffffff;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      display: flex;
+      flex-wrap: wrap;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .wearing-3d-box {
+      width: 340px;
+      min-height: 320px;
+      background: #e9ecef;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tag-3d {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff;
+      border: 1px solid #ccc;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 3px;
+    }
+
+    .wearing-items-box {
+      flex: 1;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .w-mini-card {
+      border: 1px solid #e3e3e3;
+      border-radius: 3px;
+      padding: 8px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .w-mini-card img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .stats-bar {
+      background: #ffffff;
+      padding: 16px 24px;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .stats-bar div span {
+      display: block;
+      font-size: 12px;
+      color: #757575;
+      margin-bottom: 4px;
+    }
+
+    .stats-bar div strong {
+      font-size: 16px;
+      color: #191919;
+    }
+  </style>
 </head>
 <body>
   <div id="navbar" class="navbar"></div>
@@ -11,73 +209,261 @@
     <div id="sidebar" class="sidebar"></div>
 
     <div class="main-content">
-      <div class="card" style="display:flex; align-items:center; gap:22px; flex-wrap:wrap;">
-        <div id="prof-pic" class="avatar-circle">M</div>
-        <div>
-          <h2 id="prof-name" style="font-size:28px;">Monobloxian</h2>
-          <p id="prof-meta" style="color:#555; font-size:14px; margin:6px 0 10px;">0 Followers • 0 Following • Joined Monoblox</p>
-          <button type="button" class="secondary" onclick="window.location.href='/avatar.html'">Edit Avatar</button>
+      <!-- Top White Profile Header -->
+      <div class="prof-header-card">
+        <div class="prof-left">
+          <div id="prof-pic" class="prof-avatar-ring">M</div>
+          <div>
+            <div id="prof-name" class="prof-name-row">Loading...</div>
+            <div id="prof-quote" class="prof-quote">"Hi There!"</div>
+            <div class="prof-counts">
+              <div class="prof-count-box">
+                <span>Friends</span>
+                <a id="cnt-friends" href="/members.html">0</a>
+              </div>
+              <div class="prof-count-box">
+                <span>Followers</span>
+                <a id="cnt-followers" href="/members.html">0</a>
+              </div>
+              <div class="prof-count-box">
+                <span>Following</span>
+                <a id="cnt-following" href="/members.html">0</a>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div id="prof-actions" class="prof-actions"></div>
       </div>
 
-      <div class="card">
-        <h3>Monoblox Badges</h3>
-        <div id="badge-list" style="display:flex; gap:18px; margin-top:14px; flex-wrap:wrap;"></div>
+      <!-- About | Creations Tabs -->
+      <div class="prof-tabs">
+        <div id="ptab-about" class="prof-tab active" onclick="switchProfTab('about')">About</div>
+        <div id="ptab-creations" class="prof-tab" onclick="switchProfTab('creations')">Creations</div>
       </div>
 
-      <div id="inventory" class="card">
-        <h3>Owned Inventory</h3>
-        <div id="prof-inv" class="card-grid">Loading inventory...</div>
+      <!-- ABOUT TAB -->
+      <div id="pview-about">
+        <div class="card">
+          <h3>About</h3>
+          <p id="prof-bio-text" style="color:#393b3d; font-size:14px; line-height:1.6; margin-top:10px; white-space:pre-line;">Welcome to my Monoblox profile!</p>
+          <div id="edit-bio-box" style="display:none; margin-top:12px;">
+            <input id="bio-input" style="width:70%;" placeholder="Update your status / about bio..." />
+            <button type="button" class="secondary" onclick="saveBio()">Save Status</button>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Currently Wearing</h3>
+        </div>
+        <div class="wearing-split">
+          <div class="wearing-3d-box">
+            <div id="rig-tag" class="tag-3d">3D • R6</div>
+            <div id="prof-3d-canvas" style="width:300px; height:300px; cursor:grab;"></div>
+          </div>
+          <div id="wearing-grid" class="wearing-items-box"></div>
+        </div>
+
+        <div class="section-header">
+          <h3>Monoblox Badges</h3>
+        </div>
+        <div class="card">
+          <div id="badge-list" style="display:flex; gap:20px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="section-header">
+          <h3>Statistics</h3>
+        </div>
+        <div class="stats-bar">
+          <div><span>Join Date</span><strong id="stat-joined">-</strong></div>
+          <div><span>User ID</span><strong id="stat-id">#1</strong></div>
+          <div><span>Avatar Rig</span><strong id="stat-rig">R6</strong></div>
+        </div>
+
+        <div id="inventory" class="section-header">
+          <h3>Owned Inventory</h3>
+        </div>
+        <div id="prof-inv" class="card-grid"></div>
+      </div>
+
+      <!-- CREATIONS TAB -->
+      <div id="pview-creations" style="display:none;">
+        <div class="section-header">
+          <h3>Games & Catalog Creations</h3>
+        </div>
+        <div id="creations-grid" class="card-grid"></div>
       </div>
     </div>
   </div>
 
   <script src="/nav.js"></script>
   <script>
-    initMonobloxPage(true).then(function(data) {
-      if (!data) return;
-      var u = data.user;
-      var ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-lg" />' : '';
-      var prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" class="icon-badge-lg" />' : '';
+    const BRICK_HEX = {
+      24: '#F5CD30', 1: '#F2F3F3', 12: '#EAB892', 18: '#CC8E69', 217: '#7C5C46',
+      23: '#0D69AC', 21: '#C4281C', 37: '#4B974B', 119: '#A4BD47', 26: '#1B2A35',
+      194: '#A3A2A5', 199: '#635F62', 104: '#6B327C', 106: '#DA8541'
+    };
 
-      document.getElementById('prof-pic').innerText = u.username.charAt(0).toUpperCase();
-      document.getElementById('prof-name').innerHTML = u.username + ver + prem;
-      document.getElementById('prof-meta').innerText =
-        data.followers + ' Followers • ' + data.following + ' Following • Player #' + u.id + ' • Rig: ' + (u.avatar_type || 'R6');
+    function switchProfTab(tab) {
+      document.getElementById('pview-about').style.display = (tab === 'about') ? 'block' : 'none';
+      document.getElementById('pview-creations').style.display = (tab === 'creations') ? 'block' : 'none';
+      document.getElementById('ptab-about').className = 'prof-tab' + (tab === 'about' ? ' active' : '');
+      document.getElementById('ptab-creations').className = 'prof-tab' + (tab === 'creations' ? ' active' : '');
+    }
 
-      var badgesHtml = '';
-      if (u.is_verified) {
-        badgesHtml += '<div style="text-align:center; width:110px;"><img src="/images/Verified.png" style="height:48px;" /><div style="font-size:12px; font-weight:700; margin-top:4px;">Verified</div></div>';
-      }
-      if (u.is_premium) {
-        badgesHtml += '<div style="text-align:center; width:110px;"><img src="/images/Premium.png" style="height:48px;" /><div style="font-size:12px; font-weight:700; margin-top:4px;">' + (u.premium_tier || 'Premium') + '</div></div>';
-      }
-      if (u.is_admin || (u.staff_role && u.staff_role !== 'user')) {
-        badgesHtml += '<div style="text-align:center; width:110px;"><img src="/images/Monoblox.png" style="height:48px;" /><div style="font-size:12px; font-weight:700; margin-top:4px;">Monoblox Staff</div></div>';
-      }
-      if (!badgesHtml) {
-        badgesHtml = '<p style="color:#666; font-size:13px;">No special badges earned yet.</p>';
-      }
-      document.getElementById('badge-list').innerHTML = badgesHtml;
+    function render3DCharacter(u, wearingHat) {
+      var box = document.getElementById('prof-3d-canvas');
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+      camera.position.set(0, 2.5, 7.2);
+      camera.lookAt(0, 2.2, 0);
 
-      var invGrid = document.getElementById('prof-inv');
-      if (!data.inventory || !data.inventory.length) {
-        invGrid.innerHTML = '<p style="color:#666; font-size:13px;">Your backpack is empty. Visit the Catalog!</p>';
-        return;
-      }
-      invGrid.innerHTML = data.inventory.map(function(i) {
-        var thumb = (i.assets && i.assets.thumbnail_url)
-          ? '<div class="tile-thumb" style="padding:0; background:#fff; border-bottom:1px solid #eee;"><img src="' + i.assets.thumbnail_url + '" style="width:100%; height:100%; object-fit:contain;" /></div>'
-          : '<div class="tile-thumb" style="background:linear-gradient(135deg,#393b3d,#656668);">' + (i.assets ? i.assets.asset_type : 'Item') + '</div>';
+      var renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(300, 300);
+      box.innerHTML = '';
+      box.appendChild(renderer.domElement);
 
-        return '<div class="tile-card">' +
-          thumb +
-          '<div class="tile-body">' +
-            '<div class="tile-title">' + (i.assets ? i.assets.name : 'Asset #' + i.asset_id) + '</div>' +
-            '<div class="tile-sub">' + (i.is_equipped ? '✔ Currently Wearing' : 'In Backpack') + '</div>' +
-          '</div></div>';
-      }).join('');
-    });
-  </script>
-</body>
-</html>
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      var dir = new THREE.DirectionalLight(0xffffff, 0.6);
+      dir.position.set(4, 8, 5);
+      scene.add(dir);
+
+      var grp = new THREE.Group();
+      function part(w, h, d, colorId, x, y, z) {
+        var m = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshLambertMaterial({ color: BRICK_HEX[colorId] || '#F5CD30' })
+        );
+        m.position.set(x, y, z);
+        grp.add(m);
+      }
+
+      part(1.15, 1.15, 1.15, u.head_color, 0, 4.15, 0);
+      part(2.0, 2.0, 1.0, u.torso_color, 0, 2.5, 0);
+      part(0.95, 2.0, 0.95, u.left_arm_color, -1.52, 2.5, 0);
+      part(0.95, 2.0, 0.95, u.right_arm_color, 1.52, 2.5, 0);
+      part(0.96, 2.0, 0.96, u.left_leg_color, -0.5, 0.45, 0);
+      part(0.96, 2.0, 0.96, u.right_leg_color, 0.5, 0.45, 0);
+
+      if (wearingHat) {
+var hat = new THREE.Mesh(
+new THREE.CylinderGeometry(0.68, 0.72, 0.55, 16),
+new THREE.MeshLambertMaterial({ color: 0x0074bd })
+);
+hat.position.set(0, 4.85, 0);
+grp.add(hat);
+}
+grp.rotation.y = -0.4;
+scene.add(grp);
+var drag = false, px = 0;
+renderer.domElement.addEventListener('mousedown', function(e) { drag = true; px = e.clientX; });
+window.addEventListener('mouseup', function() { drag = false; });
+window.addEventListener('mousemove', function(e) {
+if (!drag) return;
+grp.rotation.y += (e.clientX - px) * 0.015;
+px = e.clientX;
+});
+function loop() {
+requestAnimationFrame(loop);
+renderer.render(scene, camera);
+}
+loop();
+}
+async function toggleFollowProfile(targetId, currentlyFollowing) {
+var method = currentlyFollowing ? 'DELETE' : 'POST';
+var res = await fetch('/api/follow/' + targetId, { method: method });
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+location.reload();
+}
+async function saveBio() {
+var res = await fetch('/api/profile/bio', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ bio: document.getElementById('bio-input').value })
+});
+if (res.ok) location.reload();
+}
+initMonobloxPage(false).then(async function(meData) {
+var params = new URLSearchParams(window.location.search);
+var targetId = params.get('id') || (meData && meData.user ? meData.user.id : 1);
+var res = await fetch('/api/users/' + targetId);
+if (!res.ok) {
+document.getElementById('prof-name').innerText = 'Player #' + targetId + ' Not Found';
+return;
+}
+var data = await res.json();
+var u = data.user;
+var isOwnProfile = meData && meData.user && Number(meData.user.id) === Number(u.id);
+document.title = u.username + ' - Monoblox Profile';
+document.getElementById('prof-pic').innerText = u.username.charAt(0).toUpperCase();
+var ver = u.is_verified ? '' : '';
+var prem = u.is_premium ? '' : '';
+document.getElementById('prof-name').innerHTML = u.username + ver + prem;
+var statusText = (u.bio && u.bio.trim()) ? u.bio : 'Hi There!';
+document.getElementById('prof-quote').innerText = '"' + statusText + '"';
+document.getElementById('prof-bio-text').innerText = (u.bio && u.bio.trim())
+? u.bio
+: 'Hi There, Welcome To ' + u.username + ''s Monoblox Profile!';
+document.getElementById('cnt-friends').innerText = data.followers;
+document.getElementById('cnt-followers').innerText = data.followers;
+document.getElementById('cnt-following').innerText = data.following;
+document.getElementById('stat-joined').innerText = u.created_at ? new Date(u.created_at).toLocaleDateString() : '2026';
+document.getElementById('stat-id').innerText = '#' + u.id;
+document.getElementById('stat-rig').innerText = u.avatar_type || 'R6';
+document.getElementById('rig-tag').innerText = '3D • ' + (u.avatar_type || 'R6');
+var actBox = document.getElementById('prof-actions');
+if (isOwnProfile) {
+document.getElementById('edit-bio-box').style.display = 'block';
+document.getElementById('bio-input').value = u.bio || '';
+actBox.innerHTML = 'Customize Avatar';
+} else if (meData) {
+var btnLabel = data.isFollowing ? 'Unfollow' : 'Follow / Add Friend';
+actBox.innerHTML = '' + btnLabel + '';
+}
+// Currently Wearing Items
+var equipped = (data.inventory || []).filter(function(i) { return i.is_equipped; });
+var wearingHat = equipped.some(function(i) { return i.assets && (i.assets.asset_type === 'Hat' || i.assets.asset_type === 'Hair'); });
+render3DCharacter(u, wearingHat);
+var wGrid = document.getElementById('wearing-grid');
+if (!equipped.length) {
+wGrid.innerHTML = 'No accessories equipped.';
+} else {
+wGrid.innerHTML = equipped.map(function(i) {
+var img = (i.assets && i.assets.thumbnail_url)
+? ''
+: '' + (i.assets ? i.assets.asset_type : 'Item') + '';
+return '' + img + '' + (i.assets ? i.assets.name : '') + '';
+}).join('');
+}
+// Badges
+var badgesHtml = '';
+if (u.is_verified) badgesHtml += 'Verified';
+if (u.is_premium) badgesHtml += '' + (u.premium_tier || 'Premium') + '';
+if (u.is_admin || (u.staff_role && u.staff_role !== 'user')) badgesHtml += 'Official Staff';
+document.getElementById('badge-list').innerHTML = badgesHtml || 'No special badges earned yet.';
+// Owned Inventory
+var invGrid = document.getElementById('prof-inv');
+if (!data.inventory || !data.inventory.length) {
+invGrid.innerHTML = 'No items in inventory.';
+} else {
+invGrid.innerHTML = data.inventory.map(function(i) {
+var thumb = (i.assets && i.assets.thumbnail_url)
+? ''
+: '' + (i.assets ? i.assets.asset_type : 'Item') + '';
+return '' + thumb + '' + (i.assets ? i.assets.name : 'Asset') + '' + (i.is_equipped ? '✔ Wearing' : 'Owned') + '';
+}).join('');
+}
+// Creations Tab
+var cGrid = document.getElementById('creations-grid');
+if (!data.creations || !data.creations.length) {
+cGrid.innerHTML = '' + u.username + ' has not published any games or catalog items yet.';
+} else {
+cGrid.innerHTML = data.creations.map(function(c) {
+var thumb = c.thumbnail_url
+? ''
+: '' + c.name + '';
+return '' + thumb + '' + c.name + '' + c.asset_type + '';
+}).join('');
+}
+});
