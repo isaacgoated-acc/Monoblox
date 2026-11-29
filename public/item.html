@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Item</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    body.dark-2022 { background: #232527; color: #fff; margin: 0; font-family: "HCo Gotham SSm", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    body.dark-2022 .navbar { background: #191b1d; border-bottom: 1px solid #393b3d; box-shadow: none; }
+    .item-shell-2022 { max-width: 970px; margin: 0 auto; padding: 28px 20px 64px; box-sizing: border-box; }
+    .item-card-2022 { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 24px; display: grid; grid-template-columns: 320px 1fr; gap: 28px; }
+    @media (max-width: 760px) { .item-card-2022 { grid-template-columns: 1fr; } }
+    .item-preview-2022 { width: 100%; aspect-ratio: 1 / 1; background: #2b2d30; border: 1px solid #393b3d; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 22px; font-weight: 900; color: #bdbebe; position: relative; }
+    .item-preview-2022 img { width: 100%; height: 100%; object-fit: cover; }
+    .item-tag-pill { position: absolute; top: 10px; left: 10px; background: #00a2ff; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+    .item-tag-pill.limited { background: #02b757; }
+    .item-title-2022 { font-size: 28px; font-weight: 800; margin: 0 0 6px; color: #fff; }
+    .item-creator-row { font-size: 13px; color: #bdbebe; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
+    .item-creator-row a { color: #00a2ff; text-decoration: none; font-weight: 700; }
+    .item-creator-row a:hover { text-decoration: underline; }
+    .inline-badge-icon { width: 15px; height: 15px; vertical-align: middle; }
+    .item-divider { border: none; border-top: 1px solid #393b3d; margin: 16px 0; }
+    .price-box-2022 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 14px 18px; }
+    .price-label { font-size: 12px; font-weight: 700; color: #bdbebe; text-transform: uppercase; }
+    .price-val { font-size: 24px; font-weight: 900; color: #02b757; margin-top: 2px; }
+    .btn-buy-2022 { background: #02b757; color: #fff; border: none; border-radius: 8px; padding: 12px 34px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .btn-buy-2022:hover { background: #029e4b; }
+    .btn-buy-2022.owned { background: #393b3d; color: #bdbebe; cursor: default; }
+    .item-meta-grid { display: grid; grid-template-columns: 120px 1fr; row-gap: 10px; font-size: 13px; margin-top: 16px; }
+    .meta-key { color: #8c8e91; font-weight: 700; }
+    .meta-val { color: #fff; white-space: pre-wrap; line-height: 1.45; }
+    .sec-head-2022 { font-size: 19px; font-weight: 800; margin: 32px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-head-2022 a { color: #fff; font-size: 13px; text-decoration: none; }
+    .rel-grid-2022 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) { .rel-grid-2022 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .rel-grid-2022 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .g-tile-2022 { text-decoration: none; color: inherit; display: block; }
+    .g-thumb-2022 { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: #2b2d30; border: 1px solid #393b3d; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+    .g-thumb-2022 img { width: 100%; height: 100%; object-fit: cover; }
+    .g-name-2022 { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .g-price-2022 { font-size: 12px; color: #02b757; font-weight: 700; margin-top: 2px; }
+  </style>
+</head>
+<body class="dark-2022">
+  <div id="navbar" class="navbar"></div>
+
+  <div class="item-shell-2022">
+    <div id="item-container" class="item-card-2022">
+      <div style="grid-column:1/-1; text-align:center; padding:40px; color:#bdbebe;">Loading item details...</div>
+    </div>
+
+    <div class="sec-head-2022">
+      <span>Recommended Items</span>
+      <a href="/catalog.html">See All →</a>
+    </div>
+    <div id="related-grid" class="rel-grid-2022">Loading...</div>
+  </div>
+  <script src="/nav.js"></script>
+  <script>
+    window._monobloxInitCalled = true;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    (async function() {
+      var params = new URLSearchParams(window.location.search);
+      var itemId = parseInt(params.get('id') || '0', 10);
+
+      var meData = await window.initMonobloxPage(false);
+      var currentUser = meData ? meData.user : null;
+      var myInventory = (meData && meData.inventory) ? meData.inventory : [];
+
+      var catRes = await fetch('/api/catalog').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      var assets = catRes.assets || [];
+      var item = assets.find(function(a) { return Number(a.id) === itemId; });
+
+      var box = document.getElementById('item-container');
+      if (!item) {
+        box.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:40px;">' +
+          '<h3>Item not found</h3>' +
+          '<p style="color:#bdbebe;">This Avatar Shop item does not exist or is off-sale.</p>' +
+          '<a href="/catalog.html" style="color:#00a2ff; font-weight:700;">← Back to Avatar Shop</a>' +
+        '</div>';
+        return;
+      }
+
+      document.title = item.name + ' - Monoblox';
+
+      var creatorName = 'Monoblox';
+      var creatorBadges = '';
+      if (item.creator_id) {
+        var cRes = await fetch('/api/users/' + item.creator_id).then(function(r) { return r.json(); }).catch(function() { return {}; });
+        if (cRes && cRes.user) {
+          creatorName = cRes.user.username;
+          if (cRes.user.is_verified) creatorBadges += ' <img src="/images/Verified.png" alt="Verified" class="inline-badge-icon" />';
+          if (cRes.user.is_premium) creatorBadges += ' <img src="/images/Premium.png" alt="Premium" class="inline-badge-icon" />';
+        }
+      }
+
+      var isOwned = myInventory.some(function(inv) { return Number(inv.asset_id) === Number(item.id); });
+      var thumbHtml = item.thumbnail_url
+        ? '<img src="' + escapeHtml(item.thumbnail_url) + '" alt="' + escapeHtml(item.name) + '" />'
+        : escapeHtml(item.asset_type || 'Item');
+
+      var tagHtml = '';
+      if (item.is_limited) tagHtml = '<span class="item-tag-pill limited">Limited</span>';
+      else if (item.is_new) tagHtml = '<span class="item-tag-pill">New</span>';
+
+      var priceText = Number(item.price_monos) === 0 ? 'Free' : ('M$ ' + Number(item.price_monos).toLocaleString());
+      var btnHtml = isOwned
+        ? '<button type="button" class="btn-buy-2022 owned" disabled>✓ Owned</button>'
+        : '<button type="button" id="buy-btn" class="btn-buy-2022">Buy</button>';
+
+      box.innerHTML =
+        '<div class="item-preview-2022">' + tagHtml + thumbHtml + '</div>' +
+        '<div>' +
+          '<h1 class="item-title-2022">' + escapeHtml(item.name) + '</h1>' +
+          '<div class="item-creator-row">By <a href="/profile.html?id=' + encodeURIComponent(item.creator_id || 1) + '">' + escapeHtml(creatorName) + '</a>' + creatorBadges + '</div>' +
+          '<hr class="item-divider" />' +
+          '<div class="price-box-2022">' +
+            '<div><div class="price-label">Price</div><div class="price-val">' + priceText + '</div></div>' +
+            '<div>' + btnHtml + '</div>' +
+          '</div>' +
+          '<p id="buy-msg" style="font-size:13px; font-weight:700; margin:10px 0 0; color:#ff6b6b;"></p>' +
+          '<div class="item-meta-grid">' +
+            '<div class="meta-key">Type</div><div class="meta-val">' + escapeHtml(item.asset_type || 'Accessory') + '</div>' +
+            '<div class="meta-key">Premium Only</div><div class="meta-val">' + (item.is_premium_only ? 'Yes <img src="/images/Premium.png" class="inline-badge-icon" />' : 'No') + '</div>' +
+            '<div class="meta-key">Description</div><div class="meta-val">' + escapeHtml(item.description || 'No description provided.') + '</div>' +
+          '</div>' +
+        '</div>';
+
+      var buyBtn = document.getElementById('buy-btn');
+      if (buyBtn) {
+        buyBtn.addEventListener('click', async function() {
+          var msg = document.getElementById('buy-msg');
+          if (!currentUser) {
+            window.location.href = '/index.html';
+            return;
+          }
+          buyBtn.disabled = true;
+          buyBtn.innerText = 'Purchasing...';
+          try {
+            var res = await fetch('/api/catalog/buy/' + item.id, { method: 'POST' });
+            var data = await res.json();
+            if (!res.ok) {
+              msg.style.color = '#ff6b6b';
+              msg.innerText = data.error || 'Purchase failed.';
+              buyBtn.disabled = false;
+              buyBtn.innerText = 'Buy';
+              return;
+            }
+            msg.style.color = '#02b757';
+            msg.innerText = 'Purchase complete! Equip it on your Avatar page.';
+            buyBtn.className = 'btn-buy-2022 owned';
+            buyBtn.innerText = '✓ Owned';
+            if (window.initMonobloxPage) window.initMonobloxPage(false);
+          } catch (err) {
+            msg.innerText = err.message || 'Network error';
+            buyBtn.disabled = false;
+            buyBtn.innerText = 'Buy';
+          }
+        });
+      }
+
+      var related = assets.filter(function(a) { return Number(a.id) !== itemId; }).slice(0, 6);
+      document.getElementById('related-grid').innerHTML = related.length ? related.map(function(a) {
+        var th = a.thumbnail_url ? '<img src="' + escapeHtml(a.thumbnail_url) + '" />' : escapeHtml(a.asset_type || 'Item');
+        var p = Number(a.price_monos) === 0 ? 'Free' : ('M$ ' + Number(a.price_monos).toLocaleString());
+        return '<a class="g-tile-2022" href="/item.html?id=' + encodeURIComponent(a.id) + '">' +
+          '<div class="g-thumb-2022">' + th + '</div>' +
+          '<div class="g-name-2022">' + escapeHtml(a.name) + '</div>' +
+          '<div class="g-price-2022">' + p + '</div>' +
+        '</a>';
+      }).join('') : '<div style="color:#bdbebe; font-size:13px;">No other items yet.</div>';
+    })();
+  </script>
+</body>
+</html>
