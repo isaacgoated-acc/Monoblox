@@ -15,7 +15,7 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   font-weight: 800;
 }
 
-/* Classic 2018 Blue Top Bar */
+/* 2018 Blue Top Bar */
 .navbar {
   background: #0074bd;
   color: #fff;
@@ -27,53 +27,51 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   position: sticky;
   top: 0;
   z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
   text-decoration: none;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.5px;
 }
 
 .brand img {
-  height: 28px;
+  height: 32px;
   width: auto;
-  border-radius: 3px;
+  display: block;
 }
 
 .top-links {
   display: flex;
-  gap: 18px;
+  gap: 22px;
 }
 
 .top-links a {
-  color: #fff;
+  color: #ffffff;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
+  padding: 11px 4px;
 }
 
 .top-links a:hover {
-  border-bottom: 2px solid #fff;
+  border-bottom: 3px solid #ffffff;
 }
 
 .top-search {
-  background: #fff;
+  background: #ffffff;
   border: none;
   border-radius: 3px;
-  padding: 5px 10px;
-  width: 240px;
+  padding: 5px 12px;
+  width: 260px;
   font-size: 13px;
+  color: #191919;
 }
 
 .nav-right {
@@ -81,6 +79,7 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   align-items: center;
   gap: 12px;
   font-size: 13px;
+  color: #fff;
 }
 
 .monos-badge {
@@ -88,17 +87,18 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   padding: 4px 10px;
   border-radius: 3px;
   font-size: 13px;
+  color: #fff;
 }
 
-/* Layout with Left Sidebar (Like Image 3 & 4) */
+/* White Left Sidebar */
 .layout {
   display: flex;
   min-height: calc(100vh - 44px);
 }
 
 .sidebar {
-  width: 175px;
-  background: #fff;
+  width: 180px;
+  background: #ffffff;
   border-right: 1px solid #d4d4d4;
   padding: 14px 12px;
   flex-shrink: 0;
@@ -106,13 +106,11 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 
 .sidebar-user {
   font-weight: 800;
-  font-size: 14px;
+  font-size: 15px;
   padding-bottom: 10px;
   margin-bottom: 10px;
   border-bottom: 1px solid #e3e3e3;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  color: #191919;
 }
 
 .sidebar a {
@@ -134,89 +132,89 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   display: block;
   width: 100%;
   background: #00a2ff;
-  color: #fff !important;
+  color: #ffffff !important;
   text-align: center;
   margin-top: 12px;
-  padding: 8px !important;
+  padding: 9px !important;
   border-radius: 3px;
   font-weight: 800 !important;
 }
 
 .main-content {
   flex: 1;
-  max-width: 1040px;
-  margin: 20px auto;
-  padding: 0 20px;
+  max-width: 1060px;
+  margin: 22px auto;
+  padding: 0 24px;
 }
 
-/* Hello Header with Circular Avatar (Like Image 3 & 6) */
+/* Hello Header with Circular Avatar */
 .hello-banner {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 22px;
+  gap: 20px;
+  margin-bottom: 24px;
 }
 
 .avatar-circle {
-  width: 96px;
-  height: 96px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   background: #d8d8d8;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 900;
-  color: #555;
-  overflow: hidden;
+  color: #393b3d;
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 18px 0 10px;
+  margin: 20px 0 10px;
 }
 
 .section-header h3 {
-  font-size: 18px;
+  font-size: 19px;
   color: #191919;
 }
 
 .see-all {
-  background: #fff;
+  background: #ffffff;
   border: 1px solid #ccc;
   color: #393b3d;
-  padding: 4px 10px;
+  padding: 4px 12px;
   font-size: 12px;
   border-radius: 3px;
   text-decoration: none;
   font-weight: 700;
 }
 
-/* Horizontal User Strip (Like Friends/Following strip in Image 3) */
+/* Horizontal User Strip */
 .people-strip {
-  background: #fff;
+  background: #ffffff;
   border-radius: 3px;
-  padding: 14px;
+  padding: 16px;
   display: flex;
-  gap: 18px;
+  gap: 20px;
   overflow-x: auto;
   box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .person-chip {
   text-align: center;
-  width: 82px;
+  width: 84px;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .person-chip .mini-avatar {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: #e1e4e8;
   margin: 0 auto 6px;
@@ -224,29 +222,31 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   align-items: center;
   justify-content: center;
   font-weight: 800;
+  font-size: 22px;
   color: #333;
-  border: 1px solid #ccc;
+  border: 2px solid #d4d4d4;
 }
 
 .person-chip span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
   color: #393b3d;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Classic Square Game & Catalog Cards (Like Image 4 & 5) */
+/* Square Game & Catalog Tiles */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
   gap: 14px;
   margin-bottom: 24px;
 }
 
 .tile-card {
-  background: #fff;
+  background: #ffffff;
   border-radius: 3px;
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
@@ -264,13 +264,13 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   width: 100%;
   aspect-ratio: 1 / 1;
   background: linear-gradient(135deg, #0074bd, #00a2ff);
-  color: #fff;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
   font-size: 15px;
-  padding: 10px;
+  padding: 12px;
   text-align: center;
 }
 
@@ -303,16 +303,16 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 }
 
 .rating-fill {
-  width: 88%;
+  width: 90%;
   height: 100%;
   background: #02b757;
 }
 
-/* Landing Hero (Like Image 2) */
+/* Landing Hero */
 .hero-banner {
-  background: linear-gradient(135deg, #00558c 0%, #0074bd 50%, #02b757 100%);
-  color: #fff;
-  padding: 40px 24px;
+  background: linear-gradient(135deg, #004b7a 0%, #0074bd 55%, #02b757 100%);
+  color: #ffffff;
+  padding: 44px 32px;
   border-radius: 4px;
   display: flex;
   justify-content: space-between;
@@ -323,12 +323,12 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 }
 
 .signup-box {
-  background: #fff;
+  background: #ffffff;
   color: #191919;
-  padding: 22px;
+  padding: 24px;
   border-radius: 4px;
-  width: 320px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  width: 330px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
 }
 
 .signup-box input {
@@ -340,7 +340,7 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 }
 
 .card {
-  background: #fff;
+  background: #ffffff;
   padding: 20px;
   border-radius: 4px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12);
@@ -356,7 +356,7 @@ input, select {
 
 button {
   background: #02b757;
-  color: #fff;
+  color: #ffffff;
   border: none;
   padding: 8px 14px;
   border-radius: 3px;
@@ -376,20 +376,17 @@ button.danger {
   background: #d9534f;
 }
 
-.badge-verified {
-  background: #00a2ff;
-  color: #fff;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  margin-left: 5px;
+/* Custom .PNG Verified & Premium Badge Icons */
+.icon-badge-lg {
+  height: 24px;
+  width: auto;
+  vertical-align: middle;
+  margin-left: 6px;
 }
 
-.badge-premium {
-  background: #f5a623;
-  color: #000;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  margin-left: 5px;
+.icon-badge-sm {
+  height: 16px;
+  width: auto;
+  vertical-align: middle;
+  margin-left: 4px;
 }
