@@ -5,388 +5,335 @@
   <title>Monoblox - Groups</title>
   <link rel="stylesheet" href="/style.css" />
   <style>
-    .groups-shell {
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-    }
+    body.dark-2022 { background: #232527; color: #fff; margin: 0; font-family: "HCo Gotham SSm", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    body.dark-2022 .navbar { background: #191b1d; border-bottom: 1px solid #393b3d; box-shadow: none; }
 
-    .groups-left {
-      width: 190px;
-      flex-shrink: 0;
-    }
+    .groups-wrap-2022 { max-width: 1120px; margin: 0 auto; padding: 22px 20px 64px; box-sizing: border-box; }
+    .groups-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .groups-h1 { font-size: 30px; font-weight: 800; margin: 0; }
+    .btn-create-grp { background: #fff; color: #191b1d; border: none; border-radius: 6px; padding: 9px 16px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .btn-create-grp:hover { background: #e5e6e7; }
 
-    .btn-create-group {
-      width: 100%;
-      background: linear-gradient(180deg, #00b85c, #009448);
-      color: #fff;
-      font-size: 16px;
-      padding: 10px;
-      border-radius: 3px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    }
+    .groups-grid-layout { display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 780px) { .groups-grid-layout { grid-template-columns: 1fr; } }
 
-    .group-list-box {
-      background: #fff;
-      border: 1px solid #d4d4d4;
-      border-radius: 3px;
-      overflow: hidden;
-    }
+    /* Left Group Directory */
+    .grp-list-panel { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 12px; }
+    .grp-search-input { width: 100%; background: #111214; border: 1px solid #494d50; color: #fff; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; box-sizing: border-box; outline: none; }
+    .grp-search-input:focus { border-color: #fff; }
+    .grp-side-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; text-decoration: none; color: inherit; margin-bottom: 4px; }
+    .grp-side-item:hover { background: #2b2d30; }
+    .grp-side-item.active { background: #2b2d30; box-shadow: inset 3px 0 0 #00a2ff; }
+    .grp-mini-emblem { width: 42px; height: 42px; border-radius: 6px; background: linear-gradient(135deg, #0074bd, #00a2ff); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; overflow: hidden; }
+    .grp-mini-emblem img { width: 100%; height: 100%; object-fit: cover; }
+    .grp-side-meta { min-width: 0; }
+    .grp-side-name { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .grp-side-sub { font-size: 11px; color: #8c8e91; margin-top: 2px; }
+    /* Main Group Detail Area */
+    .grp-header-card { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; }
+    .grp-header-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .grp-big-emblem { width: 96px; height: 96px; border-radius: 8px; background: linear-gradient(135deg, #0074bd, #00a2ff); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; overflow: hidden; border: 1px solid #494d50; }
+    .grp-big-emblem img { width: 100%; height: 100%; object-fit: cover; }
+    .grp-title { font-size: 24px; font-weight: 800; margin: 0 0 4px; color: #fff; }
+    .grp-owner-row { font-size: 13px; color: #bdbebe; display: flex; align-items: center; gap: 4px; }
+    .grp-owner-row a { color: #00a2ff; text-decoration: none; font-weight: 700; }
+    .inline-badge-icon { width: 15px; height: 15px; vertical-align: middle; }
+    .grp-member-pill { font-size: 12px; color: #8c8e91; font-weight: 700; margin-top: 6px; }
 
-    .group-list-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-bottom: 1px solid #eee;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 700;
-      color: #191919;
-    }
+    .btn-join-grp { background: #00b06f; color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-join-grp:hover { background: #009960; }
+    .btn-join-grp.joined { background: #2b2d30; border: 1px solid #494d50; color: #bdbebe; }
 
-    .group-list-item:hover, .group-list-item.active {
-      background: #eef7ff;
-      color: #0074bd;
-    }
+    .grp-tabs-bar { display: grid; grid-template-columns: 1fr 1fr; background: #191b1d; border: 1px solid #393b3d; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+    .grp-tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: #bdbebe; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .grp-tab-btn.active { color: #fff; border-bottom-color: #fff; background: #232527; }
 
-    .group-mini-emblem {
-      width: 34px;
-      height: 34px;
-      border-radius: 3px;
-      background: #0074bd;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
+    .grp-sec-card { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 18px 20px; margin-bottom: 14px; }
+    .grp-sec-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; color: #fff; }
+    .grp-desc-text { font-size: 14px; color: #e5e6e7; line-height: 1.5; white-space: pre-wrap; margin: 0; }
 
-    .group-mini-emblem img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .wall-post-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .wall-post-form input { flex: 1; background: #111214; border: 1px solid #494d50; color: #fff; border-radius: 6px; padding: 9px 12px; font-size: 13px; }
+    .wall-row { border-top: 1px solid #393b3d; padding: 12px 0; }
+    .wall-row:first-child { border-top: none; padding-top: 0; }
+    .wall-row-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .wall-row-head a { color: #00a2ff; font-weight: 800; text-decoration: none; }
+    .wall-row-body { font-size: 14px; color: #e5e6e7; }
 
-    .groups-center {
-      flex: 1;
-      background: #fff;
-      border: 1px solid #d4d4d4;
-      border-radius: 3px;
-      padding: 18px 22px;
-    }
+    .members-grid-2022 { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+    .mem-card-2022 { text-decoration: none; color: inherit; background: #232527; border: 1px solid #393b3d; border-radius: 6px; padding: 10px 8px; text-align: center; }
+    .mem-avatar-circle { width: 54px; height: 54px; border-radius: 50%; background: #393b3d; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #fff; }
+    .mem-name { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mem-role { font-size: 11px; color: #8c8e91; margin-top: 2px; }
 
-    .group-search-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #e3e3e3;
-    }
-
-    .group-search-row input {
-      flex: 1;
-      margin: 0;
-    }
-
-    .group-top-info {
-      display: flex;
-      gap: 20px;
-      align-items: flex-start;
-      margin-bottom: 16px;
-    }
-
-    .group-emblem-lg {
-      width: 120px;
-      height: 120px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      background: linear-gradient(135deg, #0074bd, #00a2ff);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 42px;
-      font-weight: 900;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .group-emblem-lg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .shout-box {
-      background: #fff8dc;
-      border: 1px solid #e6c245;
-      padding: 12px 14px;
-      border-radius: 3px;
-      margin: 14px 0;
-      font-size: 13px;
-      color: #333;
-    }
-
-    .shout-meta {
-      font-size: 11px;
-      color: #0074bd;
-      margin-top: 6px;
-      font-weight: 700;
-    }
-
-    .g-tabs {
-      display: flex;
-      border-bottom: 1px solid #ccc;
-      margin: 18px 0 14px;
-    }
-
-    .g-tab {
-      padding: 8px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      border-bottom: none;
-      background: #f5f5f5;
-      margin-right: 4px;
-    }
-
-    .g-tab.active {
-      background: #fff;
-      border-color: #ccc;
-      color: #0074bd;
-    }
-
-    .wall-post {
-      border-bottom: 1px solid #eee;
-      padding: 10px 0;
-      font-size: 13px;
-    }
-
-    .wall-post strong a {
-      color: #0074bd;
-      text-decoration: none;
-    }
+    /* Create Group Modal */
+    .modal-backdrop-2022 { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card-2022 { background: #191b1d; border: 1px solid #393b3d; border-radius: 8px; padding: 22px; width: 100%; max-width: 420px; }
+    .modal-card-2022 h3 { margin: 0 0 14px; font-size: 19px; font-weight: 800; }
+    .modal-input { width: 100%; background: #111214; border: 1px solid #494d50; color: #fff; border-radius: 6px; padding: 9px 12px; font-size: 13px; margin-bottom: 10px; box-sizing: border-box; font-family: inherit; }
   </style>
 </head>
-<body>
+<body class="dark-2022">
   <div id="navbar" class="navbar"></div>
-  <div class="layout">
-    <div id="sidebar" class="sidebar"></div>
 
-    <div class="main-content">
-      <div id="create-group-card" class="card" style="display:none; border:2px solid #02b757;">
-        <h3>Create a New Group (Costs M$ 100 Monos)</h3>
-        <p style="font-size:12px; color:#666; margin:4px 0 10px;">Build your clan, studio, or community on Monoblox!</p>
-        <input id="cg-name" style="width:260px;" placeholder="Group Name (3-45 chars)" />
-        <input id="cg-emblem" style="width:300px;" placeholder="Emblem Image URL (Optional)" /><br/>
-        <input id="cg-desc" style="width:572px;" placeholder="Group Description..." /><br/>
-        <button type="button" onclick="submitCreateGroup()">Create Group (100 Monos)</button>
-        <button type="button" class="danger" onclick="document.getElementById('create-group-card').style.display='none'">Cancel</button>
-      </div>
+  <div class="groups-wrap-2022">
+    <div class="groups-top-bar">
+      <h1 class="groups-h1">Groups</h1>
+      <button type="button" id="open-create-btn" class="btn-create-grp">+ Create Group (M$ 100)</button>
+    </div>
 
-      <div class="groups-shell">
-        <div class="groups-left">
-          <button type="button" class="btn-create-group" onclick="document.getElementById('create-group-card').style.display='block'">Create</button>
-          <div id="groups-sidebar-list" class="group-list-box">
-            <div style="padding:10px; font-size:12px; color:#666;">Loading groups...</div>
-          </div>
-        </div>
+    <div class="groups-grid-layout">
+      <aside class="grp-list-panel">
+        <input id="grp-search" type="text" class="grp-search-input" placeholder="Search groups..." />
+        <div id="groups-sidebar-list" style="color:#bdbebe; font-size:13px;">Loading groups...</div>
+      </aside>
 
-        <div class="groups-center">
-          <div class="group-search-row">
-            <input id="group-search" placeholder="Search all groups..." oninput="renderGroupSidebar()" />
-            <button type="button" class="secondary" onclick="renderGroupSidebar()">Search</button>
-          </div>
-
-          <div id="group-detail-view">
-            <p style="color:#666;">No groups created yet! Click the green <strong>Create</strong> button on the left to start the very first group for <strong>100 Monos</strong>.</p>
-          </div>
-        </div>
+      <main id="group-detail-main">
+        <div class="grp-sec-card" style="text-align:center; padding:44px; color:#bdbebe;">Select a group to view details.</div>
+      </main>
+    </div>
+  </div>
+  <div id="create-grp-modal" class="modal-backdrop-2022">
+    <div class="modal-card-2022">
+      <h3>Create a New Group</h3>
+      <input id="new-grp-name" type="text" class="modal-input" maxlength="40" placeholder="Group Name (3-40 characters)" />
+      <textarea id="new-grp-desc" class="modal-input" rows="3" maxlength="300" placeholder="Group Description..."></textarea>
+      <input id="new-grp-thumb" type="text" class="modal-input" placeholder="Emblem Image URL (optional)" />
+      <p id="create-grp-msg" style="color:#ff6b6b; font-size:12px; font-weight:700; margin:0 0 10px;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="cancel-create-btn" class="btn-join-grp joined" style="padding:8px 14px;">Cancel</button>
+        <button type="button" id="submit-create-btn" class="btn-create-grp">Create (M$ 100)</button>
       </div>
     </div>
   </div>
 
   <script src="/nav.js"></script>
   <script>
-    var allGroups = [];
-    var currentGroupId = null;
+    window._monobloxInitCalled = true;
 
-    function renderGroupSidebar() {
-      var q = document.getElementById('group-search').value.toLowerCase().trim();
-      var list = document.getElementById('groups-sidebar-list');
+    var currentUser = null;
+    var allGroups = [];
+    var userMap = {};
+    var selectedGroupId = null;
+    var activeGroupTab = 'about';
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderSidebarList() {
+      var q = document.getElementById('grp-search').value.trim().toLowerCase();
+      var listEl = document.getElementById('groups-sidebar-list');
       var filtered = allGroups.filter(function(g) {
-        return !q || g.name.toLowerCase().includes(q);
+        return !q || (g.name || '').toLowerCase().indexOf(q) !== -1;
       });
 
       if (!filtered.length) {
-        list.innerHTML = '<div style="padding:10px; font-size:12px; color:#666;">No groups found.</div>';
+        listEl.innerHTML = '<div style="padding:12px; text-align:center; color:#8c8e91;">No groups found.</div>';
         return;
       }
 
-      list.innerHTML = filtered.map(function(g) {
-        var active = (g.id === currentGroupId) ? ' active' : '';
-        var emb = g.emblem_url
-          ? '<img src="' + g.emblem_url + '" />'
-          : g.name.charAt(0).toUpperCase();
-
-        return '<div class="group-list-item' + active + '" onclick="selectGroup(' + g.id + ')">' +
-          '<div class="group-mini-emblem">' + emb + '</div>' +
-          '<div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + g.name + '</div>' +
+      listEl.innerHTML = filtered.map(function(g) {
+        var activeCls = Number(g.id) === Number(selectedGroupId) ? ' active' : '';
+        var emblem = g.thumbnail_url
+          ? '<img src="' + escapeHtml(g.thumbnail_url) + '" alt="' + escapeHtml(g.name) + '" />'
+          : escapeHtml((g.name || 'G').charAt(0).toUpperCase());
+        var count = Array.isArray(g.members) ? g.members.length : (g.member_count || 1);
+        return '<div class="grp-side-item' + activeCls + '" onclick="selectGroup(' + g.id + ')">' +
+          '<div class="grp-mini-emblem">' + emblem + '</div>' +
+          '<div class="grp-side-meta">' +
+            '<div class="grp-side-name">' + escapeHtml(g.name) + '</div>' +
+            '<div class="grp-side-sub">' + count + ' Members</div>' +
+          '</div>' +
         '</div>';
       }).join('');
     }
+    window.selectGroup = async function(groupId) {
+      selectedGroupId = Number(groupId);
+      renderSidebarList();
 
-    async function selectGroup(groupId) {
-      currentGroupId = groupId;
-      renderGroupSidebar();
+      var main = document.getElementById('group-detail-main');
+      var g = allGroups.find(function(item) { return Number(item.id) === selectedGroupId; });
+      if (!g) return;
 
-      var summary = allGroups.find(function(x) { return x.id === groupId; });
-      var res = await fetch('/api/groups/' + groupId);
-      if (!res.ok) return;
-      var data = await res.json();
-      var g = data.group;
+      var owner = userMap[Number(g.owner_id)];
+      var ownerName = owner ? owner.username : 'Monoblox';
+      var verBadge = (owner && owner.is_verified) ? '<img src="/images/Verified.png" alt="Verified" class="inline-badge-icon" />' : '';
 
-      var embHtml = g.emblem_url
-        ? '<img src="' + g.emblem_url + '" />'
-        : g.name.charAt(0).toUpperCase();
+      var members = Array.isArray(g.members) ? g.members : [];
+      var isMember = currentUser && (Number(g.owner_id) === Number(currentUser.id) || members.some(function(m) {
+        return Number(m.user_id || m.id) === Number(currentUser.id);
+      }));
+
+      var emblemHtml = g.thumbnail_url
+        ? '<img src="' + escapeHtml(g.thumbnail_url) + '" alt="' + escapeHtml(g.name) + '" />'
+        : escapeHtml((g.name || 'G').charAt(0).toUpperCase());
 
       var actionBtn = '';
-      if (summary && summary.is_member) {
-        if (summary.my_rank_level < 255) {
-          actionBtn = '<button type="button" class="danger" onclick="leaveGroup(' + g.id + ')">Leave Group</button>';
-        } else {
-          actionBtn = '<span style="font-size:12px; font-weight:800; color:#02b757;">★ Group Owner</span>';
-        }
+      if (currentUser && Number(g.owner_id) === Number(currentUser.id)) {
+        actionBtn = '<button type="button" class="btn-join-grp joined" disabled>Owner</button>';
       } else {
-        actionBtn = '<button type="button" class="secondary" style="font-size:15px; padding:10px 20px;" onclick="joinGroup(' + g.id + ')">Join Group</button>';
+        actionBtn = '<button type="button" id="grp-join-btn" class="btn-join-grp' + (isMember ? ' joined' : '') + '">' + (isMember ? 'Leave Group' : 'Join Group') + '</button>';
       }
 
-      var shoutEditor = (summary && summary.my_rank_level >= 100)
-        ? '<div style="margin-top:8px;"><input id="shout-input" style="width:72%;" placeholder="Enter group shout (255 chars)..." /> <button type="button" class="secondary" onclick="postShout(' + g.id + ')">Group Shout</button></div>'
-        : '';
+      var wallPosts = Array.isArray(g.wall) ? g.wall : [];
 
-      var membersHtml = (data.members || []).map(function(m) {
-        var ver = m.is_verified ? '<img src="/images/Verified.png" class="icon-badge-sm" style="height:12px;" />' : '';
-        return '<div class="person-chip" onclick="window.location.href=\'/profile.html?id=' + m.user_id + '\'">' +
-          '<div class="mini-avatar">' + m.username.charAt(0).toUpperCase() + '</div>' +
-          '<span>' + m.username + ver + '</span>' +
-          '<span style="font-size:10px; color:#757575;">' + m.rank_name + '</span>' +
+      var aboutTabHtml =
+        '<div class="grp-sec-card">' +
+          '<div class="grp-sec-title">Description</div>' +
+          '<p class="grp-desc-text">' + escapeHtml(g.description || 'No description provided.') + '</p>' +
+        '</div>' +
+        '<div class="grp-sec-card">' +
+          '<div class="grp-sec-title">Group Wall</div>' +
+          '<div class="wall-post-form">' +
+            '<input id="grp-wall-input" type="text" maxlength="250" placeholder="Say something on the group wall..." />' +
+            '<button type="button" id="grp-wall-post-btn" class="btn-create-grp">Post</button>' +
+          '</div>' +
+          '<div id="grp-wall-list">' +
+            (wallPosts.length ? wallPosts.map(function(w) {
+              var when = w.created_at ? new Date(w.created_at).toLocaleString() : '';
+              return '<div class="wall-row">' +
+                '<div class="wall-row-head"><a href="/profile.html?id=' + encodeURIComponent(w.author_id || 1) + '">' + escapeHtml(w.author_username || 'Member') + '</a><span style="color:#8c8e91;">' + escapeHtml(when) + '</span></div>' +
+                '<div class="wall-row-body">' + escapeHtml(w.content) + '</div>' +
+              '</div>';
+            }).join('') : '<div style="color:#8c8e91; font-size:13px;">No posts on this group wall yet.</div>') +
+          '</div>' +
         '</div>';
-      }).join('');
 
-      var wallHtml = (data.wall || []).length ? data.wall.map(function(w) {
-        return '<div class="wall-post">' +
-          '<strong><a href="/profile.html?id=' + w.user_id + '">' + w.username + '</a></strong> ' +
-          '<span style="font-size:11px; color:#757575;">• ' + new Date(w.created_at).toLocaleString() + '</span>' +
-          '<p style="margin-top:4px; color:#191919;">' + w.message + '</p>' +
+      var membersTabHtml =
+        '<div class="grp-sec-card">' +
+          '<div class="grp-sec-title">Members (' + (members.length || 1) + ')</div>' +
+          '<div class="members-grid-2022">' +
+            (members.length ? members.map(function(m) {
+              var uid = m.user_id || m.id || 1;
+              var uObj = userMap[Number(uid)];
+              var uname = m.username || (uObj ? uObj.username : ('Player #' + uid));
+              var role = Number(uid) === Number(g.owner_id) ? 'Owner' : (m.role || 'Member');
+              return '<a class="mem-card-2022" href="/profile.html?id=' + encodeURIComponent(uid) + '">' +
+                '<div class="mem-avatar-circle">' + escapeHtml(uname.charAt(0).toUpperCase()) + '</div>' +
+                '<div class="mem-name">' + escapeHtml(uname) + '</div>' +
+                '<div class="mem-role">' + escapeHtml(role) + '</div>' +
+              '</a>';
+            }).join('') : '<a class="mem-card-2022" href="/profile.html?id=' + encodeURIComponent(g.owner_id || 1) + '"><div class="mem-avatar-circle">' + escapeHtml(ownerName.charAt(0).toUpperCase()) + '</div><div class="mem-name">' + escapeHtml(ownerName) + '</div><div class="mem-role">Owner</div></a>') +
+          '</div>' +
         '</div>';
-      }).join('') : '<p style="color:#666; font-size:13px;">No wall posts yet.</p>';
 
-      document.getElementById('group-detail-view').innerHTML =
-        '<div class="group-top-info">' +
-          '<div class="group-emblem-lg">' + embHtml + '</div>' +
-          '<div style="flex:1;">' +
-            '<h2 style="font-size:26px; margin-bottom:6px;">' + g.name + '</h2>' +
-            '<p style="font-size:13px; color:#555; margin-bottom:8px;">' +
-              'Owned By: <a href="/profile.html?id=' + g.owner_id + '" style="color:#0074bd; font-weight:700; text-decoration:none;">' + data.owner_username + '</a> • ' +
-              'Members: <strong>' + data.members.length + '</strong> • ' +
-              'My Rank: <strong>' + (summary ? summary.my_rank : 'Guest') + '</strong>' +
-            '</p>' +
-            '<p style="font-size:14px; color:#333; line-height:1.5; margin-bottom:12px;">' + (g.description || 'Welcome to our Monoblox group!') + '</p>' +
-actionBtn +
-'' +
-'' +
-'' +
-'' + (g.shout_text || 'No active group shout.') + '' +
-'— ' + (g.shout_author || data.owner_username) + '' +
-shoutEditor +
-'' +
-'' +
-'Members (' + data.members.length + ')' +
-'Wall (' + data.wall.length + ')' +
-'' +
-'' + membersHtml + '' +
-'' +
-'' +
-'' +
-'Post' +
-'' +
-wallHtml +
-'';
-}
-function switchGroupTab(tab) {
-document.getElementById('gview-members').style.display = (tab === 'members') ? 'flex' : 'none';
-document.getElementById('gview-wall').style.display = (tab === 'wall') ? 'block' : 'none';
-document.getElementById('gtab-members').className = 'g-tab' + (tab === 'members' ? ' active' : '');
-document.getElementById('gtab-wall').className = 'g-tab' + (tab === 'wall' ? ' active' : '');
-}
-async function submitCreateGroup() {
-var res = await fetch('/api/groups', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-credentials: 'same-origin',
-body: JSON.stringify({
-name: document.getElementById('cg-name').value,
-emblem_url: document.getElementById('cg-emblem').value,
-description: document.getElementById('cg-desc').value
-})
-});
-var data = await res.json();
-if (!res.ok) return alert(data.error);
-alert('Group created for 100 Monos!');
-location.reload();
-}
-async function joinGroup(id) {
-var res = await fetch('/api/groups/' + id + '/join', { method: 'POST', credentials: 'same-origin' });
-var data = await res.json();
-if (!res.ok) return alert(data.error);
-location.reload();
-}
-async function leaveGroup(id) {
-var res = await fetch('/api/groups/' + id + '/leave', { method: 'POST', credentials: 'same-origin' });
-var data = await res.json();
-if (!res.ok) return alert(data.error);
-location.reload();
-}
-async function postShout(id) {
-var res = await fetch('/api/groups/' + id + '/shout', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-credentials: 'same-origin',
-body: JSON.stringify({ shout_text: document.getElementById('shout-input').value })
-});
-var data = await res.json();
-if (!res.ok) return alert(data.error);
-selectGroup(id);
-}
-async function postWall(id) {
-var res = await fetch('/api/groups/' + id + '/wall', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-credentials: 'same-origin',
-body: JSON.stringify({ message: document.getElementById('wall-input').value })
-});
-var data = await res.json();
-if (!res.ok) return alert(data.error);
-selectGroup(id);
-}
-async function initGroupsPage() {
-if (window.initMonobloxPage) {
-window.initMonobloxPage(false);
-}
-var res = await fetch('/api/groups');
-var data = await res.json();
-allGroups = data.groups || [];
-if (allGroups.length) {
-selectGroup(allGroups.id);
-} else {
-renderGroupSidebar();
-}
-}
-initGroupsPage();
+      main.innerHTML =
+        '<div class="grp-header-card">' +
+          '<div class="grp-header-left">' +
+            '<div class="grp-big-emblem">' + emblemHtml + '</div>' +
+            '<div>' +
+              '<h2 class="grp-title">' + escapeHtml(g.name) + '</h2>' +
+              '<div class="grp-owner-row">By <a href="/profile.html?id=' + encodeURIComponent(g.owner_id || 1) + '">' + escapeHtml(ownerName) + '</a>' + verBadge + '</div>' +
+              '<div class="grp-member-pill">' + (members.length || 1) + ' Members</div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' + actionBtn + '</div>' +
+        '</div>' +
+        '<div class="grp-tabs-bar">' +
+          '<button type="button" class="grp-tab-btn' + (activeGroupTab === 'about' ? ' active' : '') + '" onclick="activeGroupTab=\'about\';selectGroup(' + g.id + ');">About &amp; Wall</button>' +
+          '<button type="button" class="grp-tab-btn' + (activeGroupTab === 'members' ? ' active' : '') + '" onclick="activeGroupTab=\'members\';selectGroup(' + g.id + ');">Members</button>' +
+        '</div>' +
+        (activeGroupTab === 'about' ? aboutTabHtml : membersTabHtml);
+
+      var joinBtn = document.getElementById('grp-join-btn');
+      if (joinBtn) {
+        joinBtn.addEventListener('click', async function() {
+          if (!currentUser) { window.location.href = '/index.html'; return; }
+          var r = await fetch('/api/groups/' + g.id + '/join', { method: 'POST' });
+          if (r.ok) {
+            await reloadGroups(g.id);
+          }
+        });
+      }
+
+      var wallBtn = document.getElementById('grp-wall-post-btn');
+      if (wallBtn) {
+        wallBtn.addEventListener('click', async function() {
+          if (!currentUser) { window.location.href = '/index.html'; return; }
+          var inp = document.getElementById('grp-wall-input');
+          var content = inp.value.trim();
+          if (!content) return;
+          var r = await fetch('/api/groups/' + g.id + '/wall', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: content })
+          });
+          if (r.ok) {
+            inp.value = '';
+            await reloadGroups(g.id);
+          }
+        });
+      }
+    };
+    async function reloadGroups(keepId) {
+      var gRes = await fetch('/api/groups').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      allGroups = gRes.groups || [];
+      renderSidebarList();
+      if (allGroups.length) {
+        var target = keepId || selectedGroupId || allGroups.at(0).id;
+        await selectGroup(target);
+      } else {
+        document.getElementById('group-detail-main').innerHTML =
+          '<div class="grp-sec-card" style="text-align:center; padding:44px; color:#bdbebe;">No groups exist yet. Click <strong>+ Create Group</strong> to make the first one!</div>';
+      }
+    }
+
+    (async function() {
+      var meData = await window.initMonobloxPage(false);
+      currentUser = meData ? meData.user : null;
+
+      var uRes = await fetch('/api/users').then(function(r) { return r.json(); }).catch(function() { return {}; });
+      (uRes.users || []).forEach(function(u) {
+        userMap[Number(u.id)] = u;
+      });
+
+      document.getElementById('grp-search').addEventListener('input', renderSidebarList);
+
+      var modal = document.getElementById('create-grp-modal');
+      document.getElementById('open-create-btn').addEventListener('click', function() {
+        if (!currentUser) { window.location.href = '/index.html'; return; }
+        document.getElementById('create-grp-msg').innerText = '';
+        modal.style.display = 'flex';
+      });
+      document.getElementById('cancel-create-btn').addEventListener('click', function() {
+        modal.style.display = 'none';
+      });
+
+      document.getElementById('submit-create-btn').addEventListener('click', async function() {
+        var msg = document.getElementById('create-grp-msg');
+        var name = document.getElementById('new-grp-name').value.trim();
+        var description = document.getElementById('new-grp-desc').value.trim();
+        var thumbnail_url = document.getElementById('new-grp-thumb').value.trim();
+
+        if (name.length < 3) {
+          msg.innerText = 'Group name must be at least 3 characters.';
+          return;
+        }
+
+        var res = await fetch('/api/groups', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, description: description, thumbnail_url: thumbnail_url })
+        });
+        var data = await res.json();
+        if (!res.ok) {
+          msg.innerText = data.error || 'Could not create group.';
+          return;
+        }
+
+        modal.style.display = 'none';
+        document.getElementById('new-grp-name').value = '';
+        document.getElementById('new-grp-desc').value = '';
+        document.getElementById('new-grp-thumb').value = '';
+        if (window.initMonobloxPage) window.initMonobloxPage(false);
+        await reloadGroups(data.group ? data.group.id : null);
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var initialId = parseInt(params.get('id') || '0', 10) || null;
+      await reloadGroups(initialId);
+    })();
+  </script>
+</body>
+</html>
