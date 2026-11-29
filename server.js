@@ -241,7 +241,7 @@ await supabase.from('follows').delete().eq('follower_id', req.user.id).eq('follo
 res.json({ success: true });
 });
 // =========================================================================
-// GROUPS SYSTEM (100 Monos to Create, Join/Leave, Shout, Wall & Members)
+// GROUPS SYSTEM
 // =========================================================================
 app.get('/api/groups', async (req, res) => {
 const { data: groups, error } = await supabase.from('groups').select('*').order('id', { ascending: true });
@@ -303,7 +303,6 @@ members: members,
 wall: wall || []
 });
 });
-// Create Group (Costs 100 Monos!)
 app.post('/api/groups', auth, rateLimit(5, 60000), async (req, res) => {
 const { name, description, emblem_url } = req.body;
 if (!name || name.trim().length < 3 || name.trim().length > 45) {
@@ -325,11 +324,9 @@ if (error) {
 if (error.code === '23505') return res.status(400).json({ error: 'A group with that name already exists.' });
 return res.status(400).json({ error: error.message });
 }
-// Deduct 100 Monos and record transaction
 const newBalance = Number(user.monos) - 100;
 await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
 await supabase.from('monos_transactions').insert([{ sender_id: user.id, amount: 100, reason: 'Created Group: ' + group.name }]);
-// Add creator as Owner (rank 255)
 await supabase.from('group_members').insert([{
 group_id: group.id,
 user_id: user.id,
@@ -454,22 +451,23 @@ app.delete('/api/outfits/:id', auth, async (req, res) => {
 await supabase.from('user_outfits').delete().eq('id', req.params.id).eq('user_id', req.user.id);
 res.json({ success: true });
 });
-// --- GAMES & CATALOG ---
+// --- GAMES & CATALOG (Loads ALL non-Place items cleanly!) ---
 app.get('/api/games', async (req, res) => {
 const { data, error } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
 if (error) return res.status(500).json({ error: error.message });
 res.json({ games: data || [] });
 });
 app.get('/api/catalog', async (req, res) => {
-const { data, error } = await supabase.from('assets').select('*').eq('is_for_sale', true).neq('asset_type', 'Place').order('id', { ascending: false });
+const { data, error } = await supabase.from('assets').select('*').neq('asset_type', 'Place').order('id', { ascending: false });
 if (error) return res.status(500).json({ error: error.message });
-res.json({ assets: data || [] });
+const visible = (data || []).filter(function(item) { return item.is_for_sale !== false; });
+res.json({ assets: visible });
 });
 app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
 const assetId = parseInt(req.params.assetId, 10);
 const { data: user } = await supabase.from('users').select('').eq('id', req.user.id).single();
 const { data: asset } = await supabase.from('assets').select('').eq('id', assetId).single();
-if (!asset || !asset.is_for_sale) return res.status(404).json({ error: 'Item not for sale.' });
+if (!asset || asset.is_for_sale === false) return res.status(404).json({ error: 'Item not for sale.' });
 if (asset.is_premium_only && !user.is_premium) return res.status(403).json({ error: 'Monoblox Premium required!' });
 if (user.monos < asset.price_monos) return res.status(400).json({ error: 'Not enough Monos!' });
 const { error: invErr } = await supabase.from('user_inventory').insert([{ user_id: user.id, asset_id: asset.id }]);
