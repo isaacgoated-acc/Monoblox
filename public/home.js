@@ -12,15 +12,15 @@ var authMode = 'register';
 
   var bdaySelects = document.querySelectorAll('.bday-row select');
   if (bdaySelects.length >= 3) {
-    var daysHtml = '<option>Day</option>';
+    var daysHtml = '<option value="">Day</option>';
     for (var d = 1; d <= 31; d++) {
-      daysHtml += '<option>' + d + '</option>';
+      daysHtml += '<option value="' + d + '">' + d + '</option>';
     }
     bdaySelects[1].innerHTML = daysHtml;
 
-    var yearsHtml = '<option>Year</option>';
+    var yearsHtml = '<option value="">Year</option>';
     for (var y = 2020; y >= 1925; y--) {
-      yearsHtml += '<option>' + y + '</option>';
+      yearsHtml += '<option value="' + y + '">' + y + '</option>';
     }
     bdaySelects[2].innerHTML = yearsHtml;
   }
@@ -31,12 +31,26 @@ var authMode = 'register';
   } catch (e) {}
 
   if (cachedUser && cachedUser.username) {
-    document.getElementById('navbar').style.display = 'flex';
-    document.getElementById('logged-out-view').style.display = 'none';
-    document.getElementById('logged-in-view').style.display = 'flex';
-    document.getElementById('welcome-title').innerText = 'Home — ' + cachedUser.username;
+    showDashboardUI(cachedUser);
   }
 })();
+
+function showDashboardUI(u) {
+  var nav = document.getElementById('navbar');
+  var outView = document.getElementById('logged-out-view');
+  var inView = document.getElementById('logged-in-view');
+
+  if (nav) nav.style.display = 'flex';
+  if (outView) outView.style.display = 'none';
+  if (inView) inView.style.display = 'flex';
+
+  var ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-lg" />' : '';
+  var prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" class="icon-badge-lg" />' : '';
+  var titleEl = document.getElementById('welcome-title');
+  if (titleEl) {
+    titleEl.innerHTML = 'Home — ' + u.username + ver + prem;
+  }
+}
 
 function selectGender(btn) {
   var all = document.querySelectorAll('.gender-btn');
@@ -102,8 +116,11 @@ function playGame() {
 
 async function loadHomeDashboard() {
   var data = null;
+  var token = localStorage.getItem('monoblox_token');
+  var headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+
   try {
-    var meRes = await fetch('/api/me', { credentials: 'include' });
+    var meRes = await fetch('/api/me', { credentials: 'include', headers: headers });
     if (meRes.ok) {
       data = await meRes.json();
       if (data.user) {
@@ -124,13 +141,7 @@ async function loadHomeDashboard() {
     return;
   }
 
-  document.getElementById('navbar').style.display = 'flex';
-  document.getElementById('logged-out-view').style.display = 'none';
-  document.getElementById('logged-in-view').style.display = 'flex';
-
-  var ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-lg" />' : '';
-  var prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" class="icon-badge-lg" />' : '';
-  document.getElementById('welcome-title').innerHTML = 'Home — ' + u.username + ver + prem;
+  showDashboardUI(u);
 
   try {
     var usersRes = await fetch('/api/users');
