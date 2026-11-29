@@ -6,358 +6,297 @@
   <link rel="stylesheet" href="/style.css" />
   <style>
     .catalog-shell {
-      background: #fff;
-      padding: 20px 24px;
-      border-radius: 3px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-    }
+background: #fff;
+padding: 20px 24px;
+border-radius: 3px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.catalog-topbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 12px;
+padding-bottom: 14px;
+border-bottom: 1px solid #e3e3e3;
+margin-bottom: 16px;
+}
+.catalog-topbar h1 {
+font-size: 30px;
+font-weight: 800;
+color: #191919;
+}
+.catalog-search-box {
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.catalog-search-box input {
+width: 260px;
+height: 32px;
+margin: 0;
+}
+.catalog-search-box select {
+height: 32px;
+margin: 0;
+background: #f2f4f5;
+}
+.catalog-body {
+display: flex;
+gap: 24px;
+align-items: flex-start;
+}
+.cat-left-col {
+width: 185px;
+flex-shrink: 0;
+}
+.cat-box {
+border: 1px solid #d4d4d4;
+background: #f5f5f5;
+margin-bottom: 18px;
+}
+.cat-box-header {
+background: linear-gradient(180deg, #5a5a5a, #3b3b3b);
+color: #fff;
+padding: 8px 10px;
+font-size: 13px;
+line-height: 1.2;
+}
+.cat-box-header strong {
+display: block;
+font-size: 16px;
+}
+.cat-list {
+list-style: none;
+}
+.cat-list li {
+padding: 8px 10px;
+font-size: 13px;
+font-weight: 700;
+color: #393b3d;
+border-bottom: 1px solid #e3e3e3;
+cursor: pointer;
+display: flex;
+justify-content: space-between;
+}
+.cat-list li:hover, .cat-list li.active {
+background: #ffffff;
+color: #0074bd;
+}
+.legend-box {
+font-size: 12px;
+color: #555;
+line-height: 1.45;
+}
+.legend-box h4 {
+font-size: 13px;
+color: #191919;
+margin-bottom: 8px;
+border-bottom: 1px solid #e3e3e3;
+padding-bottom: 4px;
+}
+.legend-item {
+margin-bottom: 12px;
+}
+.cat-right-col {
+flex: 1;
+}
+.featured-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 16px;
+}
+.featured-header h2 {
+font-size: 22px;
+font-weight: 400;
+color: #191919;
+}
+.cat-items-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+gap: 18px;
+}
+.c-card {
+position: relative;
+background: #fff;
+display: flex;
+flex-direction: column;
+}
+.c-thumb-wrap {
+position: relative;
+width: 100%;
+aspect-ratio: 1 / 1;
+border: 1px solid #dcdcdc;
+background: #ffffff;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+margin-bottom: 6px;
+}
+.c-thumb-wrap img.item-img {
+width: 100%;
+height: 100%;
+object-fit: contain;
+}
+.c-thumb-fallback {
+font-weight: 800;
+font-size: 13px;
+color: #757575;
+}
+.ribbon-new {
+position: absolute;
+top: 8px;
+right: -22px;
+background: #d92b2b;
+color: #fff;
+font-size: 9px;
+font-weight: 900;
+padding: 2px 24px;
+transform: rotate(45deg);
+box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.tag-limited {
+position: absolute;
+bottom: 0;
+left: 0;
+background: #02b757;
+color: #fff;
+font-size: 10px;
+font-weight: 900;
+padding: 2px 6px;
+letter-spacing: 0.4px;
+}
+.tag-prem-icon {
+position: absolute;
+bottom: 4px;
+right: 4px;
+height: 20px;
+width: auto;
+}
+.c-title {
+font-size: 13px;
+font-weight: 700;
+color: #0074bd;
+text-decoration: none;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+margin-bottom: 2px;
+}
+.c-creator {
+font-size: 11px;
+color: #757575;
+margin-bottom: 3px;
+}
+.c-price {
+font-size: 13px;
+font-weight: 800;
+color: #02b757;
+margin-bottom: 6px;
+}
 
-    .catalog-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #e3e3e3;
-      margin-bottom: 16px;
-    }
 
-    .catalog-topbar h1 {
-      font-size: 30px;
-      font-weight: 800;
-      color: #191919;
-    }
 
-    .catalog-search-box {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
 
-    .catalog-search-box input {
-      width: 260px;
-      height: 32px;
-      margin: 0;
-    }
 
-    .catalog-search-box select {
-      height: 32px;
-      margin: 0;
-      background: #f2f4f5;
-    }
+Catalog
 
-    .catalog-body {
-      display: flex;
-      gap: 24px;
-      align-items: flex-start;
-    }
 
-    .cat-left-col {
-      width: 185px;
-      flex-shrink: 0;
-    }
 
-    .cat-box {
-      border: 1px solid #d4d4d4;
-      background: #f5f5f5;
-      margin-bottom: 18px;
-    }
+All Categories
+Hats & Accessories
+Hair
+Shirts
+Pants
+Faces
+Gear
+Models
+Decals
 
-    .cat-box-header {
-      background: linear-gradient(180deg, #5a5a5a, #3b3b3b);
-      color: #fff;
-      padding: 8px 10px;
-      font-size: 13px;
-      line-height: 1.2;
-    }
+Search
 
-    .cat-box-header strong {
-      display: block;
-      font-size: 16px;
-    }
+Browse by
+Category
+• All Categories ▸
+• Collectibles ▸
+• Accessories ▸
+• Hair ▸
+• Shirts ▸
+• Pants ▸
+• Faces ▸
+• Gear ▸
+▾ Legend
 
-    .cat-list {
-      list-style: none;
-    }
+ Premium Only
+Only purchasable by Monoblox Premium members.
 
-    .cat-list li {
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #393b3d;
-      border-bottom: 1px solid #e3e3e3;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-    }
 
-    .cat-list li:hover, .cat-list li.active {
-      background: #ffffff;
-      color: #0074bd;
-    }
+LIMITED
+Limited Items
+Special collectible items released on Monoblox.
 
-    .legend-box {
-      font-size: 12px;
-      color: #555;
-      line-height: 1.45;
-    }
 
-    .legend-box h4 {
-      font-size: 13px;
-      color: #191919;
-      margin-bottom: 8px;
-      border-bottom: 1px solid #e3e3e3;
-      padding-bottom: 4px;
-    }
+Featured Items on Monoblox
+Get Monos
 
-    .legend-item {
-      margin-bottom: 12px;
-    }
+Loading catalog...
 
-    .cat-right-col {
-      flex: 1;
-    }
 
-    .featured-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
 
-    .featured-header h2 {
-      font-size: 22px;
-      font-weight: 400;
-      color: #191919;
-    }
 
-    .cat-items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 18px;
-    }
-
-    .c-card {
-      position: relative;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .c-thumb-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 1px solid #dcdcdc;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .c-thumb-wrap img.item-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .c-thumb-fallback {
-      font-weight: 800;
-      font-size: 13px;
-      color: #757575;
-    }
-
-    .ribbon-new {
-      position: absolute;
-      top: 8px;
-      right: -22px;
-      background: #d92b2b;
-      color: #fff;
-      font-size: 9px;
-      font-weight: 900;
-      padding: 2px 24px;
-      transform: rotate(45deg);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-    }
-
-    .tag-limited {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      background: #02b757;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 6px;
-      letter-spacing: 0.4px;
-    }
-
-    .tag-prem-icon {
-      position: absolute;
-      bottom: 4px;
-      right: 4px;
-      height: 20px;
-      width: auto;
-    }
-
-    .c-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0074bd;
-      text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 2px;
-    }
-
-    .c-creator {
-      font-size: 11px;
-      color: #757575;
-      margin-bottom: 3px;
-    }
-
-    .c-price {
-      font-size: 13px;
-      font-weight: 800;
-      color: #02b757;
-      margin-bottom: 6px;
-    }
-  </style>
-</head>
-<body>
-  <div id="navbar" class="navbar"></div>
-  <div class="layout">
-    <div id="sidebar" class="sidebar"></div>
-
-    <div class="main-content">
-      <div class="catalog-shell">
-        <div class="catalog-topbar">
-          <h1>Catalog</h1>
-          <div class="catalog-search-box">
-            <input id="cat-search" placeholder="Search catalog..." />
-            <select id="cat-select">
-              <option value="all">All Categories</option>
-              <option value="Hat">Hats & Accessories</option>
-              <option value="Hair">Hair</option>
-              <option value="Shirt">Shirts</option>
-              <option value="Pants">Pants</option>
-              <option value="Face">Faces</option>
-              <option value="Gear">Gear</option>
-            </select>
-            <button type="button" id="btn-cat-search" class="secondary" style="height:32px;">Search</button>
-          </div>
-        </div>
-
-        <div class="catalog-body">
-          <div class="cat-left-col">
-            <div class="cat-box">
-              <div class="cat-box-header">
-                Browse by
-                <strong>Category</strong>
-              </div>
-              <ul class="cat-list">
-                <li class="active" data-cat="all">All Categories <span>▸</span></li>
-                <li data-cat="limited">Collectibles <span>▸</span></li>
-                <li data-cat="Hat">Accessories <span>▸</span></li>
-                <li data-cat="Hair">Hair <span>▸</span></li>
-                <li data-cat="Shirt">Shirts <span>▸</span></li>
-                <li data-cat="Pants">Pants <span>▸</span></li>
-                <li data-cat="Face">Faces <span>▸</span></li>
-                <li data-cat="Gear">Gear <span>▸</span></li>
-              </ul>
-            </div>
-
-            <div class="legend-box">
-              <h4>▾ Legend</h4>
-              <div class="legend-item">
-                <img src="/images/Premium.png" alt="Premium" style="height:20px; vertical-align:middle;" /> <strong>Premium Only</strong><br/>
-                Only purchasable by Monoblox Premium members.
-              </div>
-              <div class="legend-item">
-                <span style="background:#02b757; color:#fff; font-size:10px; font-weight:900; padding:2px 6px; display:inline-block; margin-bottom:4px;">LIMITED</span><br/>
-                <strong>Limited Items</strong><br/>
-                Special collectible items released on Monoblox.
-              </div>
-            </div>
-          </div>
-
-          <div class="cat-right-col">
-            <div class="featured-header">
-              <h2 id="cat-heading">Featured Items on Monoblox</h2>
-              <button type="button" id="btn-get-monos">Get Monos</button>
-            </div>
-            <div id="catalog-grid" class="cat-items-grid">Loading catalog...</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="/nav.js"></script>
-  <script>
-    (function() {
-      var allAssets = [];
-      var activeCategory = 'all';
-
-      function setCategory(cat, el) {
-        activeCategory = cat;
-        document.getElementById('cat-select').value = (cat === 'limited') ? 'all' : cat;
-        var listItems = document.querySelectorAll('.cat-list li');
-        for (var i = 0; i < listItems.length; i++) {
-          listItems[i].classList.remove('active');
-          if (listItems[i].getAttribute('data-cat') === cat) {
-            listItems[i].classList.add('active');
-          }
-        }
-        if (el) el.classList.add('active');
-
-        var titles = {
-          all: 'Featured Items on Monoblox',
-          limited: 'Collectible & Limited Items',
-          Hat: 'Accessories & Hats',
-          Hair: 'Hair Styles',
-          Shirt: 'Classic Shirts',
-          Pants: 'Classic Pants',
-          Face: 'Faces',
-          Gear: 'Gear'
-        };
-        document.getElementById('cat-heading').innerText = titles[cat] || 'Catalog Items';
-        renderCatalog();
-      }
-
-      function renderCatalog() {
-        var q = document.getElementById('cat-search').value.toLowerCase().trim();
-        var grid = document.getElementById('catalog-grid');
-
-        var filtered = allAssets.filter(function(a) {
-          if (q && (!a.name || !a.name.toLowerCase().includes(q))) return false;
-          if (activeCategory === 'limited') return Boolean(a.is_limited);
-          if (activeCategory !== 'all') return a.asset_type === activeCategory;
-          return true;
-        });
-
-        if (!filtered.length) {
-          grid.innerHTML = '<p style="color:#666; font-size:13px;">No catalog items found yet. Publish items in the Admin Panel!</p>';
-          return;
-        }
-
-        grid.innerHTML = filtered.map(function(a) {
-          var thumbHtml = a.thumbnail_url
-            ? '<img class="item-img" src="' + a.thumbnail_url + '" alt="' + a.name + '" />'
-            : '<div class="c-thumb-fallback">' + (a.asset_type || 'Item') + '</div>';
-
-          var newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
-          var limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
-          var premTag = a.is_premium_only ? '<img src="/images/Premium.png" alt="Premium" title="Premium Only" class="tag-prem-icon" />' : '';
-          var priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
-
-          return '<div class="c-card">' +
-            '<div class="c-thumb-wrap">' +
-              thumbHtml +
+(function() {
+var allAssets = [];
+var activeCategory = 'all';
+function setCategory(cat, el) {
+activeCategory = cat;
+document.getElementById('cat-select').value = (cat === 'limited') ? 'all' : cat;
+var listItems = document.querySelectorAll('.cat-list li');
+for (var i = 0; i < listItems.length; i++) {
+listItems[i].classList.remove('active');
+if (listItems[i].getAttribute('data-cat') === cat) {
+listItems[i].classList.add('active');
+}
+}
+if (el) el.classList.add('active');
+var titles = {
+all: 'Featured Items on Monoblox',
+limited: 'Collectible & Limited Items',
+Hat: 'Accessories & Hats',
+Hair: 'Hair Styles',
+Shirt: 'Classic Shirts',
+Pants: 'Classic Pants',
+Face: 'Faces',
+Gear: 'Gear'
+};
+document.getElementById('cat-heading').innerText = titles[cat] || 'Catalog Items';
+renderCatalog();
+}
+function renderCatalog() {
+var q = document.getElementById('cat-search').value.toLowerCase().trim();
+var grid = document.getElementById('catalog-grid');
+var filtered = allAssets.filter(function(a) {
+if (q && (!a.name || !a.name.toLowerCase().includes(q))) return false;
+if (activeCategory === 'limited') return Boolean(a.is_limited);
+if (activeCategory !== 'all') return a.asset_type === activeCategory;
+return true;
+});
+if (!filtered.length) {
+grid.innerHTML = 'No catalog items found yet. Create items in Develop or Admin Panel!';
+return;
+}
+grid.innerHTML = filtered.map(function(a) {
+var thumbHtml = a.thumbnail_url
+? ''
+: '' + (a.asset_type || 'Item') + '';
+var newRibbon = a.is_new ? 'NEW' : '';
+var limitedTag = a.is_limited ? 'LIMITED' : '';
+var premTag = a.is_premium_only ? '' : '';
+var priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
+return '' +
+'' +
+thumbHtml +
 newRibbon +
 limitedTag +
 premTag +
@@ -398,7 +337,6 @@ renderCatalog();
 grid.innerHTML = 'Network error loading catalog: ' + err.message + '';
 }
 }
-// Attach UI listeners immediately
 document.getElementById('cat-search').addEventListener('input', renderCatalog);
 document.getElementById('btn-cat-search').addEventListener('click', renderCatalog);
 document.getElementById('cat-select').addEventListener('change', function() {
@@ -417,9 +355,8 @@ if (!res.ok) return alert(data.error);
 alert('Claimed ' + data.reward + ' Monos!');
 location.reload();
 });
-// Load catalog immediately in parallel with navbar auth check
 loadCatalogItems();
 if (window.initMonobloxPage) {
-window.initMonobloxPage(true);
+window.initMonobloxPage(false);
 }
 })();
