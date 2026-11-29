@@ -29,7 +29,7 @@
     .rig-toggle-btn.active { background: #00a2ff; color: #fff; }
     .slider-row { margin: 10px 0; }
     .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .slider-row input[type="range"] { width: 100%; accent-color: #fff; cursor: pointer; }
+    .slider-row input { width: 100%; accent-color: #fff; cursor: pointer; }
     .redraw-row { font-size: 12px; color: #bdbebe; margin: 8px 0 12px; }
     .redraw-row button { background: transparent; border: none; color: #fff; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0 0 0 4px; }
     .wearing-strip-title { font-size: 14px; font-weight: 800; color: #fff; margin: 12px 0 6px; }
@@ -173,7 +173,7 @@
       var card = document.getElementById('viewport-card');
       var canvas = document.getElementById('avatar-3d-canvas');
       if (!window.THREE || !THREE.GLTFLoader) {
-        document.getElementById('ed-status-msg').innerText = '3D engine failed to load.';
+        document.getElementById('ed-status-msg').innerText = 'Three.js failed to load.';
         return;
       }
 
@@ -190,15 +190,15 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
 
-      var hemi = new THREE.HemisphereLight(0xffffff, 0x554433, 1.2);
+      var hemi = new THREE.HemisphereLight(0xffffff, 0x554433, 1.25);
       hemi.position.set(0, 6, 0);
       scene.add(hemi);
 
-      var dir = new THREE.DirectionalLight(0xffffff, 0.9);
+      var dir = new THREE.DirectionalLight(0xffffff, 0.95);
       dir.position.set(3, 6, 4);
       scene.add(dir);
 
-      var rim = new THREE.DirectionalLight(0xffeedd, 0.4);
+      var rim = new THREE.DirectionalLight(0xffeedd, 0.45);
       rim.position.set(-3, 4, -3);
       scene.add(rim);
 
@@ -215,21 +215,21 @@
       window.addEventListener('mouseup', function() { isDragging = false; });
 
       card.addEventListener('touchstart', function(e) {
-        if (!is3DMode || !e.touches.length) return;
+        if (!is3DMode || !e.touches || !e.touches.length) return;
         isDragging = true;
-        lastMouseX = e.touches.clientX;
+        lastMouseX = e.touches.item(0).clientX;
       }, { passive: true });
       window.addEventListener('touchmove', function(e) {
-        if (!isDragging || !is3DMode || !e.touches.length) return;
-        yawAngle += (e.touches.clientX - lastMouseX) * 0.012;
-        lastMouseX = e.touches.clientX;
+        if (!isDragging || !is3DMode || !e.touches || !e.touches.length) return;
+        var cx = e.touches.item(0).clientX;
+        yawAngle += (cx - lastMouseX) * 0.012;
+        lastMouseX = cx;
       }, { passive: true });
       window.addEventListener('touchend', function() { isDragging = false; });
 
       loadDefaultGLTF();
       animate3D();
     }
-
     function playClipOnce(nextAction) {
       if (!nextAction) return;
       nextAction.reset();
@@ -245,19 +245,11 @@
 
     function loadDefaultGLTF() {
       var texLoader = new THREE.TextureLoader();
-      var baseTex = texLoader.load('/textures/Sizecomparationdummy1Mtl_baseColor.png');
+      var baseTex = texLoader.load('/images/Default/textures/Sizecomparationdummy1Mtl_baseColor.png');
       baseTex.flipY = false;
       baseTex.encoding = THREE.sRGBEncoding;
 
-      var manager = new THREE.LoadingManager();
-      manager.setURLModifier(function(url) {
-        if (url.indexOf('Sizecomparationdummy1Mtl_baseColor.png') !== -1) {
-          return '/textures/Sizecomparationdummy1Mtl_baseColor.png';
-        }
-        return url;
-      });
-
-      var loader = new THREE.GLTFLoader(manager);
+      var loader = new THREE.GLTFLoader();
       loader.setPath('/images/Default/');
       loader.load('scene.gltf', function(gltf) {
         if (avatarRoot) scene.remove(avatarRoot);
@@ -276,7 +268,9 @@
         avatarRoot.traverse(function(obj) {
           if (obj.isMesh && obj.material) {
             obj.material = obj.material.clone();
-            obj.material.map = baseTex;
+            if (!obj.material.map) {
+              obj.material.map = baseTex;
+            }
             obj.material.needsUpdate = true;
           }
         });
@@ -284,14 +278,14 @@
         scene.add(avatarRoot);
         applyRigColorsToGLTF();
 
-        var anims = gltf.animations || [];
-        if (anims.length) {
+        var anims = Array.isArray(gltf.animations) ? gltf.animations : [];
+        if (anims.length > 0) {
           mixer = new THREE.AnimationMixer(avatarRoot);
-          var clip3 = anims || anims.find(function(c) { return /idle$/i.test(c.name); }) || anims;
-          var clip4 = anims || anims.find(function(c) { return /idle2/i.test(c.name); }) || null;
+          var thirdClip = anims.at(2) || anims.find(function(c) { return /idle$/i.test(c.name); }) || anims.at(0);
+          var fourthClip = anims.at(3) || anims.find(function(c) { return /idle2/i.test(c.name); }) || null;
 
-          idleAction = clip3 ? mixer.clipAction(clip3) : null;
-          idle2Action = clip4 ? mixer.clipAction(clip4) : null;
+          idleAction = thirdClip ? mixer.clipAction(thirdClip) : null;
+          idle2Action = fourthClip ? mixer.clipAction(fourthClip) : null;
 
           mixer.addEventListener('finished', function(e) {
             if (e.action === idle2Action) {
@@ -312,7 +306,7 @@
         }
       }, undefined, function(err) {
         console.error('GLTF load error:', err);
-        document.getElementById('ed-status-msg').innerText = 'Model load error: ' + (err && err.message ? err.message : 'check /images/Default/scene.gltf');
+        document.getElementById('ed-status-msg').innerText = 'Model error: ' + (err && err.message ? err.message : 'Failed to load scene.gltf');
       });
     }
 
@@ -350,6 +344,7 @@
         renderer.render(scene, camera);
       }
     }
+
     function renderCharacterPreview() {
       if (!currentUser) return;
       var rigType = currentUser.avatar_type || 'R6';
@@ -407,13 +402,12 @@
       });
       showStatus(nextState ? 'Equipped item' : 'Unequipped item');
     };
-
     window.applyBrickColor = async function(colorCode) {
       var payload = {};
       if (selectedPart === 'all') {
         payload = { head_color: colorCode, torso_color: colorCode, left_arm_color: colorCode, right_arm_color: colorCode, left_leg_color: colorCode, right_leg_color: colorCode };
       } else {
-        payload[selectedPart] = colorCode;
+        payload = Object.fromEntries(new Map().set(selectedPart, colorCode));
       }
       Object.assign(currentUser, payload);
       renderCharacterPreview();
@@ -567,15 +561,17 @@
       document.getElementById('editor-tabs').addEventListener('click', function(e) {
         var btn = e.target.closest('.ed-tab-btn');
         if (!btn) return;
+        document.querySelectorAll('.ed-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        activeTab = btn.getAttribute('data-tab');
+        renderMainArea();
+      });
+
+      document.getElementById('av-search').addEventListener('input', renderMainArea);
+
+      renderCharacterPreview();
+      renderMainArea();
+    })();
   </script>
 </body>
 </html>
-document.querySelectorAll('.ed-tab-btn').forEach(function(b) { b.classList.remove('active'); });
-btn.classList.add('active');
-activeTab = btn.getAttribute('data-tab');
-renderMainArea();
-});
-document.getElementById('av-search').addEventListener('input', renderMainArea);
-renderCharacterPreview();
-renderMainArea();
-})();
