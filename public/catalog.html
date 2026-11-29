@@ -12,7 +12,6 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.12);
     }
 
-    /* Catalog Top Header Bar (Title + Search + Category Select) */
     .catalog-topbar {
       display: flex;
       justify-content: space-between;
@@ -54,7 +53,6 @@
       align-items: flex-start;
     }
 
-    /* Left "Browse by Category" + "Legend" Column (Like Images 1 & 2) */
     .cat-left-col {
       width: 185px;
       flex-shrink: 0;
@@ -117,7 +115,6 @@
       margin-bottom: 12px;
     }
 
-    /* Right Featured Items Header + Grid */
     .cat-right-col {
       flex: 1;
     }
@@ -173,7 +170,6 @@
       color: #757575;
     }
 
-    /* Red "NEW" Corner Ribbon (Like Image 1) */
     .ribbon-new {
       position: absolute;
       top: 8px;
@@ -187,7 +183,6 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.3);
     }
 
-    /* Green "LIMITED" Tag (Like Images 1, 2 & 3) */
     .tag-limited {
       position: absolute;
       bottom: 0;
@@ -200,7 +195,6 @@
       letter-spacing: 0.4px;
     }
 
-    /* Premium Star Corner */
     .tag-prem {
       position: absolute;
       bottom: 0;
@@ -257,12 +251,11 @@
               <option value="Face">Faces</option>
               <option value="Gear">Gear</option>
             </select>
-            <button class="secondary" style="height:32px;" onclick="renderCatalog()">Search</button>
+            <button type="button" class="secondary" style="height:32px;" onclick="renderCatalog()">Search</button>
           </div>
         </div>
 
         <div class="catalog-body">
-          <!-- Left Category Sidebar + Legend -->
           <div class="cat-left-col">
             <div class="cat-box">
               <div class="cat-box-header">
@@ -296,11 +289,10 @@
             </div>
           </div>
 
-          <!-- Right Item Grid -->
           <div class="cat-right-col">
             <div class="featured-header">
               <h2 id="cat-heading">Featured Items on Monoblox</h2>
-              <button onclick="claimDaily()">Get Monos</button>
+              <button type="button" onclick="claimDaily()">Get Monos</button>
             </div>
             <div id="catalog-grid" class="cat-items-grid">Loading catalog...</div>
           </div>
@@ -353,13 +345,13 @@
 
       grid.innerHTML = filtered.map(function(a) {
         const thumbHtml = a.thumbnail_url
-? ''
-: '' + a.asset_type + '';
-const newRibbon = a.is_new ? 'NEW' : '';
-const limitedTag = a.is_limited ? 'LIMITED' : '';
-const premTag = a.is_premium_only ? '★ PLUS' : '';
-const priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
-const creatorName = (a.users && a.users.username) ? a.users.username : 'Monoblox';
+          ? '<img src="' + a.thumbnail_url + '" alt="' + a.name + '" onerror="this.outerHTML=\'<div class=c-thumb-fallback>' + a.asset_type + '</div>\'" />'
+          : '<div class="c-thumb-fallback">' + a.asset_type + '</div>';
+
+        const newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
+        const limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
+        const premTag = a.is_premium_only ? '<div class="tag-prem">★ PLUS</div>' : '';
+        const priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
 return '' +
 '' +
 thumbHtml +
@@ -368,7 +360,7 @@ limitedTag +
 premTag +
 '' +
 '' + a.name + '' +
-'Creator: ' + creatorName + '' +
+'' + a.asset_type + '' +
 '' + priceLabel + '' +
 'Buy' +
 '';
@@ -390,7 +382,11 @@ location.reload();
 }
 initMonobloxPage(true).then(async function() {
 const res = await fetch('/api/catalog');
-const { assets } = await res.json();
-allAssets = assets || [];
+const data = await res.json();
+if (!res.ok) {
+document.getElementById('catalog-grid').innerHTML = 'Error loading catalog: ' + (data.error || 'Unknown') + '';
+return;
+}
+allAssets = data.assets || [];
 renderCatalog();
 });
