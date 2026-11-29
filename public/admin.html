@@ -30,19 +30,19 @@
       </div>
 
       <div class="admin-tabs">
-        <button type="button" id="t-live" class="active" onclick="openTab('live')">Live Server & Moderation</button>
-        <button type="button" id="t-tools" onclick="openTab('tools')">Movement & Testing Tools</button>
-        <button type="button" id="t-catalog" onclick="openTab('catalog')">Catalog & Games</button>
-        <button type="button" id="t-data" onclick="openTab('data')">Player Data & Roles</button>
-        <button type="button" id="t-logs" onclick="openTab('logs')">Audit & Security Logs</button>
+        <button type="button" class="tab-btn active" data-tab="live">Live Server & Moderation</button>
+        <button type="button" class="tab-btn" data-tab="tools">Movement & Testing Tools</button>
+        <button type="button" class="tab-btn" data-tab="catalog">Catalog & Games</button>
+        <button type="button" class="tab-btn" data-tab="data">Player Data & Roles</button>
+        <button type="button" class="tab-btn" data-tab="logs">Audit & Security Logs</button>
       </div>
 
       <!-- TAB 1: LIVE SERVER & MODERATION -->
-      <div id="p-live">
+      <div id="p-live" class="admin-panel">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3>Live 2018 Server Telemetry & Player Targeting</h3>
-            <button type="button" class="secondary" style="padding:5px 10px; font-size:12px;" onclick="loadAdminData()">↻ Refresh</button>
+            <button type="button" id="btn-refresh" class="secondary" style="padding:5px 10px; font-size:12px;">Refresh</button>
           </div>
           <div id="server-list" style="margin-top:12px;">Loading live servers...</div>
         </div>
@@ -59,12 +59,12 @@
             <option value="unban">Unban Account (Admin+)</option>
           </select>
           <input id="mod-reason" style="width:280px;" placeholder="Reason (Logged in Audit Trail)" />
-          <button type="button" class="danger" onclick="runModAction()">Execute Action</button>
+          <button type="button" id="btn-mod" class="danger">Execute Action</button>
         </div>
       </div>
 
       <!-- TAB 2: MOVEMENT, TESTING & ANNOUNCEMENTS -->
-      <div id="p-tools" style="display:none;">
+      <div id="p-tools" class="admin-panel" style="display:none;">
         <div class="card">
           <h3>In-Game Player & Movement Utilities</h3><br/>
           <input id="cmd-target" placeholder="Target Username" />
@@ -74,24 +74,24 @@
             <option value="heal">Heal to Full HP (/heal)</option>
             <option value="kill">Kill Character (/kill)</option>
             <option value="god">Toggle God Mode (/god)</option>
-            <option value="speed">Set WalkSpeed (Enter value ->)</option>
-            <option value="jump">Set JumpPower (Enter value ->)</option>
-            <option value="bring">Bring Player to Staff (Enter Staff Name ->)</option>
-            <option value="goto">Teleport Staff to Target (Enter Staff Name ->)</option>
+            <option value="speed">Set WalkSpeed (Enter value)</option>
+            <option value="jump">Set JumpPower (Enter value)</option>
+            <option value="bring">Bring Player to Staff (Enter Staff Name)</option>
+            <option value="goto">Teleport Staff to Target (Enter Staff Name)</option>
           </select>
           <input id="cmd-val" placeholder="Value (e.g. 50 or StaffUsername)" />
-          <button type="button" onclick="sendLiveCommand()">Send to Server</button>
+          <button type="button" id="btn-cmd">Send to Server</button>
         </div>
 
         <div class="card">
           <h3>Global Cross-Server Announcement Banner</h3><br/>
-          <input id="ann-text" style="width:420px;" placeholder="Announcement message shown on all players' screens..." />
-          <button type="button" class="secondary" onclick="sendAnnouncement()">Broadcast Banner</button>
+          <input id="ann-text" style="width:420px;" placeholder="Announcement message shown on all players screens..." />
+          <button type="button" id="btn-ann" class="secondary">Broadcast Banner</button>
         </div>
       </div>
 
       <!-- TAB 3: CATALOG & GAMES -->
-      <div id="p-catalog" style="display:none;">
+      <div id="p-catalog" class="admin-panel" style="display:none;">
         <div class="card">
           <h3>Publish Catalog Item or 2018 Place</h3><br/>
           <input id="adm-name" placeholder="Item or Game Name" />
@@ -110,12 +110,12 @@
           <label style="margin-right:12px;"><input type="checkbox" id="adm-prem" /> Premium Only</label>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-lim" /> Limited</label>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label>
-          <button type="button" onclick="createAsset()">Publish</button>
+          <button type="button" id="btn-publish">Publish</button>
         </div>
       </div>
 
       <!-- TAB 4: PLAYER DATA, INVENTORY & STAFF ROLES -->
-      <div id="p-data" style="display:none;">
+      <div id="p-data" class="admin-panel" style="display:none;">
         <div class="card">
           <h3>Scoped Player Data, Inventory & Staff Role Manager</h3><br/>
           <input id="adm-uid" type="number" placeholder="Player ID" />
@@ -135,12 +135,12 @@
           <label><input type="checkbox" id="adm-ver" /> Verified</label><br/><br/>
           <input id="adm-grant-id" type="number" placeholder="Grant Item ID (Optional)" />
           <input id="adm-revoke-id" type="number" placeholder="Revoke Item ID (Optional)" />
-          <button type="button" onclick="updateUser()">Save Player Data</button>
+          <button type="button" id="btn-user">Save Player Data</button>
         </div>
       </div>
 
       <!-- TAB 5: AUDIT & SECURITY LOGS -->
-      <div id="p-logs" style="display:none;">
+      <div id="p-logs" class="admin-panel" style="display:none;">
         <div class="card">
           <h3>Immutable Staff Audit & Security Alert Logs</h3>
           <table>
@@ -163,47 +163,61 @@
 
   <script src="/nav.js"></script>
   <script>
-    function openTab(name) {
-      var tabs = ['live', 'tools', 'catalog', 'data', 'logs'];
-      for (var i = 0; i < tabs.length; i++) {
-        var t = tabs[i];
-        document.getElementById('p-' + t).style.display = (t === name) ? 'block' : 'none';
-        document.getElementById('t-' + t).className = (t === name) ? 'active' : '';
+    (function() {
+      // Attach tab switching immediately
+      var tabBtns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].addEventListener('click', function() {
+          var target = this.getAttribute('data-tab');
+          var panels = document.querySelectorAll('.admin-panel');
+          for (var j = 0; j < panels.length; j++) {
+            panels[j].style.display = 'none';
+          }
+          for (var k = 0; k < tabBtns.length; k++) {
+            tabBtns[k].classList.remove('active');
+          }
+          document.getElementById('p-' + target).style.display = 'block';
+          this.classList.add('active');
+        });
       }
-    }
 
-    function selectTarget(username) {
-      document.getElementById('mod-target').value = username;
-      document.getElementById('cmd-target').value = username;
-    }
+      function selectTarget(username) {
+        document.getElementById('mod-target').value = username;
+        document.getElementById('cmd-target').value = username;
+      }
 
-    async function loadAdminData() {
-      const res = await fetch('/api/admin/overview');
-      if (!res.ok) return;
-      const data = await res.json();
+      async function loadAdminData() {
+        var res = await fetch('/api/admin/overview');
+        if (!res.ok) return;
+        var data = await res.json();
 
-      document.getElementById('my-role-badge').innerText = 'ROLE: ' + data.staffRole;
+        document.getElementById('my-role-badge').innerText = 'ROLE: ' + data.staffRole;
 
-      const sList = document.getElementById('server-list');
-      if (!data.servers || !data.servers.length) {
-        sList.innerHTML = '<div class="server-box">No active 2018 RCCService instances reporting heartbeat yet.</div>';
-      } else {
-        sList.innerHTML = data.servers.map(function(s) {
-          const players = Array.isArray(s.active_players) ? s.active_players : [];
-          const pills = players.length
-            ? players.map(function(p) { return '<span class="player-pill" onclick="selectTarget(\'' + p + '\')">👤 ' + p + '</span>'; }).join('')
-            : '<span style="font-size:12px; color:#666;">0 players currently connected</span>';
-
-          return '<div class="server-box">' +
-            '<strong>Server ID:</strong> ' + s.job_id + ' | ' +
-Build: ' + (s.build_version || '2018') + ' | ' +
+        var sList = document.getElementById('server-list');
+        if (!data.servers || !data.servers.length) {
+          sList.innerHTML = '<div class="server-box">No active 2018 RCCService instances reporting heartbeat yet.</div>';
+        } else {
+          sList.innerHTML = data.servers.map(function(s) {
+            var players = Array.isArray(s.active_players) ? s.active_players : [];
+            var pills = players.length
+? players.map(function(p) { return '' + p + ''; }).join('')
+: '0 players currently connected';
+return '' +
+'Server ID: ' + s.job_id + ' | ' +
+'Build: ' + (s.build_version || '2018') + ' | ' +
 'Players: ' + s.player_count + '/' + s.max_players + ' | ' +
 'Uptime: ' + Math.floor((s.uptime_seconds || 0) / 60) + 'm' +
 '' + pills + '' +
 '';
 }).join('');
+var pillEls = sList.querySelectorAll('.player-pill');
+for (var x = 0; x < pillEls.length; x++) {
+pillEls[x].addEventListener('click', function() {
+selectTarget(this.getAttribute('data-player'));
+});
 }
-const tbody = document.getElementById('audit-tbody');
+}
+var tbody = document.getElementById('audit-tbody');
 tbody.innerHTML = (data.auditLogs || []).map(function(l) {
 return '' +
 '' + new Date(l.created_at).toLocaleString() + '' +
@@ -215,8 +229,9 @@ return '' +
 '';
 }).join('');
 }
-async function runModAction() {
-const res = await fetch('/api/admin/moderate', {
+document.getElementById('btn-refresh').addEventListener('click', loadAdminData);
+document.getElementById('btn-mod').addEventListener('click', async function() {
+var res = await fetch('/api/admin/moderate', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
@@ -225,13 +240,13 @@ action_type: document.getElementById('mod-action').value,
 reason: document.getElementById('mod-reason').value
 })
 });
-const data = await res.json();
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Moderation action executed & logged!');
 loadAdminData();
-}
-async function sendLiveCommand() {
-const res = await fetch('/api/admin/command', {
+});
+document.getElementById('btn-cmd').addEventListener('click', async function() {
+var res = await fetch('/api/admin/command', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
@@ -240,13 +255,13 @@ target_username: document.getElementById('cmd-target').value,
 arg_value: document.getElementById('cmd-val').value
 })
 });
-const data = await res.json();
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Command queued for live 2018 server!');
 loadAdminData();
-}
-async function sendAnnouncement() {
-const res = await fetch('/api/admin/command', {
+});
+document.getElementById('btn-ann').addEventListener('click', async function() {
+var res = await fetch('/api/admin/command', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
@@ -255,13 +270,13 @@ target_username: 'ALL',
 arg_value: document.getElementById('ann-text').value
 })
 });
-const data = await res.json();
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Global announcement broadcasted!');
 loadAdminData();
-}
-async function createAsset() {
-const res = await fetch('/api/admin/asset', {
+});
+document.getElementById('btn-publish').addEventListener('click', async function() {
+var res = await fetch('/api/admin/asset', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
@@ -275,14 +290,14 @@ is_limited: document.getElementById('adm-lim').checked,
 is_new: document.getElementById('adm-new').checked
 })
 });
-const data = await res.json();
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Published!');
 loadAdminData();
-}
-async function updateUser() {
-const tier = document.getElementById('adm-tier').value;
-const res = await fetch('/api/admin/user', {
+});
+document.getElementById('btn-user').addEventListener('click', async function() {
+var tier = document.getElementById('adm-tier').value;
+var res = await fetch('/api/admin/user', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
 body: JSON.stringify({
@@ -296,17 +311,20 @@ grant_asset_id: document.getElementById('adm-grant-id').value,
 revoke_asset_id: document.getElementById('adm-revoke-id').value
 })
 });
-const data = await res.json();
+var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Player updated & logged!');
 loadAdminData();
-}
-initMonobloxPage(true).then(function(data) {
+});
+if (window.initMonobloxPage) {
+window.initMonobloxPage(true).then(function(data) {
 if (!data) return;
-const role = data.user.staff_role || (data.user.is_admin ? 'owner' : 'user');
+var role = data.user.staff_role || (data.user.is_admin ? 'owner' : 'user');
 if (role === 'user') {
 window.location.href = '/index.html';
 return;
 }
 loadAdminData();
 });
+}
+})();
