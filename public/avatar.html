@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <title>Monoblox - Avatar Editor</title>
   <link rel="stylesheet" href="/style.css" />
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     body.dark-2022 { background: #232527; color: #fff; margin: 0; font-family: "HCo Gotham SSm", "Helvetica Neue", Helvetica, Arial, sans-serif; }
     body.dark-2022 .navbar { background: #191b1d; border-bottom: 1px solid #393b3d; box-shadow: none; }
@@ -15,29 +17,15 @@
     .btn-get-more { background: #fff; color: #191b1d; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 800; text-decoration: none; }
     .btn-get-more:hover { background: #e5e6e7; }
 
-    /* Two-Column Avatar Editor Layout (Ref 1, 2, 3) */
     .avatar-editor-grid { display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start; }
     @media (max-width: 780px) { .avatar-editor-grid { grid-template-columns: 1fr; } }
 
-    /* Left Viewport Card (Ref 1, 2, 3) */
-    .viewport-card { position: relative; width: 100%; height: 310px; border-radius: 6px; background: radial-gradient(circle at 50% 22%, #d8be9e 0%, #8c7760 55%, #4a4035 100%); border: 1px solid #393b3d; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .rig-stage { transition: transform 0.4s ease; display: flex; flex-direction: column; align-items: center; }
-    .rig-stage.mode-3d { transform: perspective(500px) rotateY(-20deg) scale(1.04); }
-    .rig-head { width: 46px; height: 46px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.35); position: relative; margin-bottom: 3px; }
-    .rig-face-eyes { position: absolute; top: 15px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
-    .rig-eye { width: 5px; height: 7px; background: #191b1d; border-radius: 50%; }
-    .rig-smile { position: absolute; bottom: 10px; left: 14px; right: 14px; height: 7px; border-bottom: 2.5px solid #191b1d; border-radius: 0 0 10px 10px; }
-    .rig-mid { display: flex; gap: 3px; align-items: flex-start; }
-    .rig-arm { width: 26px; height: 78px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); }
-    .rig-torso { width: 66px; height: 78px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: rgba(0,0,0,0.45); overflow: hidden; }
-    .rig-torso img { width: 100%; height: 100%; object-fit: cover; }
-    .rig-legs { display: flex; gap: 3px; margin-top: 3px; }
-    .rig-leg { width: 31px; height: 80px; border-radius: 4px; border: 2px solid rgba(0,0,0,0.35); }
-    .rig-hat-badge { position: absolute; top: 12px; right: 12px; background: rgba(25,27,29,0.8); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; }
+    .viewport-card { position: relative; width: 100%; height: 320px; border-radius: 6px; background: radial-gradient(circle at 50% 22%, #d8be9e 0%, #8c7760 55%, #4a4035 100%); border: 1px solid #393b3d; overflow: hidden; cursor: grab; }
+    .viewport-card:active { cursor: grabbing; }
+    #avatar-3d-canvas { width: 100%; height: 100%; display: block; }
+    .rig-hat-badge { position: absolute; top: 10px; left: 10px; background: rgba(25,27,29,0.82); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; z-index: 2; pointer-events: none; }
+    .btn-3d-toggle { position: absolute; right: 10px; bottom: 10px; background: #fff; color: #191b1d; border: none; border-radius: 4px; width: 34px; height: 34px; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.4); z-index: 2; }
 
-    .btn-3d-toggle { position: absolute; right: 10px; bottom: 10px; background: #fff; color: #191b1d; border: none; border-radius: 4px; width: 34px; height: 34px; font-size: 12px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
-
-    /* Left Controls Below Viewport (Ref 1 & 2) */
     .left-controls-box { margin-top: 12px; font-size: 13px; color: #bdbebe; }
     .rig-pill-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .rig-toggle-group { display: inline-flex; background: #191b1d; border: 1px solid #494d50; border-radius: 999px; overflow: hidden; }
@@ -50,10 +38,9 @@
     .redraw-row button { background: transparent; border: none; color: #fff; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0 0 0 4px; }
     .wearing-strip-title { font-size: 14px; font-weight: 800; color: #fff; margin: 12px 0 6px; }
     .wearing-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .wearing-mini-slot { aspect-ratio: 1 / 1; background: #191b1d; border: 1px solid #393b3d; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 10px; font-weight: 700; color: #8c8e91; cursor: pointer; position: relative; }
+    .wearing-mini-slot { aspect-ratio: 1 / 1; background: #191b1d; border: 1px solid #393b3d; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 10px; font-weight: 700; color: #8c8e91; cursor: pointer; }
     .wearing-mini-slot img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Right Editor Tabs & Grid (Ref 2 & 3) */
     .editor-tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); background: #191b1d; border: 1px solid #393b3d; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
     .ed-tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: #bdbebe; padding: 11px 6px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
     .ed-tab-btn:hover { color: #fff; background: #2b2d30; }
@@ -76,7 +63,6 @@
     .av-check-box { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 3px; background: #fff; color: #191b1d; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
     .av-item-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Skin Tone & Outfits Panels */
     .panel-box-2022 { background: #191b1d; border: 1px solid #393b3d; border-radius: 6px; padding: 16px; }
     .part-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .part-pill { background: #2b2d30; border: 1px solid #494d50; color: #bdbebe; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -103,24 +89,10 @@
 
     <div class="avatar-editor-grid">
       <div>
-        <div class="viewport-card">
+        <div id="viewport-card" class="viewport-card">
           <span id="rig-badge" class="rig-hat-badge">R6</span>
-          <div id="rig-stage" class="rig-stage">
-            <div id="rig-head" class="rig-head">
-              <div class="rig-face-eyes"><span class="rig-eye"></span><span class="rig-eye"></span></div>
-              <div class="rig-smile"></div>
-            </div>
-            <div class="rig-mid">
-              <div id="rig-larm" class="rig-arm"></div>
-              <div id="rig-torso" class="rig-torso"></div>
-              <div id="rig-rarm" class="rig-arm"></div>
-            </div>
-            <div class="rig-legs">
-              <div id="rig-lleg" class="rig-leg"></div>
-              <div id="rig-rleg" class="rig-leg"></div>
-            </div>
-          </div>
-          <button type="button" id="btn-3d" class="btn-3d-toggle">3D</button>
+          <canvas id="avatar-3d-canvas"></canvas>
+          <button type="button" id="btn-3d" class="btn-3d-toggle">2D</button>
         </div>
 
         <div class="left-controls-box">
@@ -187,6 +159,18 @@
     var activeTab = 'recent';
     var selectedPart = 'all';
 
+    // Three.js state
+    var scene, camera, renderer, mixer, avatarRoot;
+    var idleAction = null;
+    var idle2Action = null;
+    var activeAction = null;
+    var idleLoopsSinceAlt = 0;
+    var is3DMode = true;
+    var yawAngle = 0.25;
+    var isDragging = false;
+    var lastMouseX = 0;
+    var clock = new THREE.Clock();
+
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
@@ -195,25 +179,184 @@
       return BRICK_COLORS[Number(code)] || fallback || '#f5cd30';
     }
 
+    function init3DViewer() {
+      var card = document.getElementById('viewport-card');
+      var canvas = document.getElementById('avatar-3d-canvas');
+      var w = card.clientWidth || 280;
+      var h = card.clientHeight || 320;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera.position.set(0, 1.35, 4.1);
+      camera.lookAt(0, 1.05, 0);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      var hemi = new THREE.HemisphereLight(0xffffff, 0x554433, 1.15);
+      hemi.position.set(0, 6, 0);
+      scene.add(hemi);
+
+      var dir = new THREE.DirectionalLight(0xffffff, 0.9);
+      dir.position.set(3, 6, 4);
+      scene.add(dir);
+
+      var rim = new THREE.DirectionalLight(0xffeedd, 0.4);
+      rim.position.set(-3, 4, -3);
+      scene.add(rim);
+
+      card.addEventListener('mousedown', function(e) {
+        if (!is3DMode) return;
+        isDragging = true;
+        lastMouseX = e.clientX;
+      });
+      window.addEventListener('mousemove', function(e) {
+        if (!isDragging || !is3DMode) return;
+        yawAngle += (e.clientX - lastMouseX) * 0.012;
+        lastMouseX = e.clientX;
+      });
+      window.addEventListener('mouseup', function() { isDragging = false; });
+
+      card.addEventListener('touchstart', function(e) {
+        if (!is3DMode || !e.touches.length) return;
+        isDragging = true;
+        lastMouseX = e.touches.clientX;
+      }, { passive: true });
+      window.addEventListener('touchmove', function(e) {
+        if (!isDragging || !is3DMode || !e.touches.length) return;
+        yawAngle += (e.touches.clientX - lastMouseX) * 0.012;
+        lastMouseX = e.touches.clientX;
+      }, { passive: true });
+      window.addEventListener('touchend', function() { isDragging = false; });
+
+      loadDefaultGLTF();
+      animate3D();
+    }
+
+    function playClipOnce(nextAction) {
+      if (!nextAction) return;
+      nextAction.reset();
+      nextAction.setLoop(THREE.LoopOnce, 1);
+      nextAction.clampWhenFinished = true;
+      nextAction.enabled = true;
+      if (activeAction && activeAction !== nextAction) {
+        activeAction.crossFadeTo(nextAction, 0.28, true);
+      }
+      nextAction.play();
+      activeAction = nextAction;
+    }
+
+    function loadDefaultGLTF() {
+      var texLoader = new THREE.TextureLoader();
+      var baseTex = texLoader.load('/images/Default/textures/Sizecomparationdummy1Mtl_baseColor.png');
+      baseTex.flipY = false;
+      baseTex.encoding = THREE.sRGBEncoding;
+
+      var loader = new THREE.GLTFLoader();
+      loader.setPath('/images/Default/');
+      loader.load('scene.gltf', function(gltf) {
+        if (avatarRoot) scene.remove(avatarRoot);
+        avatarRoot = gltf.scene;
+
+        // Auto-center and scale model cleanly into viewport
+        var box = new THREE.Box3().setFromObject(avatarRoot);
+        var size = new THREE.Vector3();
+        var center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        var maxDim = Math.max(size.x, size.y, size.z) || 1;
+        var scale = 2.05 / maxDim;
+        avatarRoot.scale.setScalar(scale);
+        avatarRoot.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+
+        avatarRoot.traverse(function(obj) {
+          if (obj.isMesh && obj.material) {
+            obj.material = obj.material.clone();
+            if (!obj.material.map) {
+              obj.material.map = baseTex;
+            }
+            obj.material.needsUpdate = true;
+          }
+        });
+
+        scene.add(avatarRoot);
+        applyRigColorsToGLTF();
+
+        // Setup animations: 3rd animation (index 2 = Idle) and 4th animation (index 3 = Idle2)
+        if (gltf.animations && gltf.animations.length) {
+          mixer = new THREE.AnimationMixer(avatarRoot);
+          var clip3 = gltf.animations || gltf.animations.find(function(c) { return /idle$/i.test(c.name) || c.name.indexOf('Idle') !== -1; }) || gltf.animations;
+          var clip4 = gltf.animations || gltf.animations.find(function(c) { return /idle2/i.test(c.name); }) || null;
+
+          idleAction = clip3 ? mixer.clipAction(clip3) : null;
+          idle2Action = clip4 ? mixer.clipAction(clip4) : null;
+
+          mixer.addEventListener('finished', function(e) {
+            if (e.action === idle2Action) {
+              idleLoopsSinceAlt = 0;
+              playClipOnce(idleAction);
+            } else if (e.action === idleAction) {
+              idleLoopsSinceAlt++;
+              if (idle2Action && idleLoopsSinceAlt >= 3 && Math.random() < 0.45) {
+                idleLoopsSinceAlt = 0;
+                playClipOnce(idle2Action);
+              } else {
+                playClipOnce(idleAction);
+              }
+            }
+          });
+
+          if (idleAction) playClipOnce(idleAction);
+        }
+      });
+    }
+
+    function applyRigColorsToGLTF() {
+      if (!avatarRoot || !currentUser) return;
+      var headHex = brickHex(currentUser.head_color, '#f5cd30');
+      var torsoHex = brickHex(currentUser.torso_color, '#0d69ac');
+      var lArmHex = brickHex(currentUser.left_arm_color, '#f5cd30');
+      var rArmHex = brickHex(currentUser.right_arm_color, '#f5cd30');
+      var lLegHex = brickHex(currentUser.left_leg_color, '#a4bd47');
+      var rLegHex = brickHex(currentUser.right_leg_color, '#a4bd47');
+
+      avatarRoot.traverse(function(obj) {
+        if (!obj.isMesh || !obj.material) return;
+        var n = (obj.name || '').toLowerCase();
+        var tint = null;
+        if (n.indexOf('head') !== -1) tint = headHex;
+        else if (n.indexOf('torso') !== -1) tint = torsoHex;
+        else if (n.indexOf('left') !== -1 && n.indexOf('arm') !== -1) tint = lArmHex;
+        else if (n.indexOf('right') !== -1 && n.indexOf('arm') !== -1) tint = rArmHex;
+        else if (n.indexOf('left') !== -1 && n.indexOf('leg') !== -1) tint = lLegHex;
+        else if (n.indexOf('right') !== -1 && n.indexOf('leg') !== -1) tint = rLegHex;
+        if (tint) obj.material.color.set(tint);
+      });
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      var dt = clock.getDelta();
+      if (mixer) mixer.update(dt);
+      if (avatarRoot) {
+        avatarRoot.rotation.y = is3DMode ? yawAngle : 0;
+      }
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
     function renderCharacterPreview() {
       if (!currentUser) return;
-      document.getElementById('rig-head').style.background = brickHex(currentUser.head_color, '#f5cd30');
-      document.getElementById('rig-torso').style.background = brickHex(currentUser.torso_color, '#0d69ac');
-      document.getElementById('rig-larm').style.background = brickHex(currentUser.left_arm_color, '#f5cd30');
-      document.getElementById('rig-rarm').style.background = brickHex(currentUser.right_arm_color, '#f5cd30');
-      document.getElementById('rig-lleg').style.background = brickHex(currentUser.left_leg_color, '#a4bd47');
-      document.getElementById('rig-rleg').style.background = brickHex(currentUser.right_leg_color, '#a4bd47');
-
       var rigType = currentUser.avatar_type || 'R6';
       document.getElementById('rig-badge').innerText = rigType;
       document.getElementById('btn-r6').classList.toggle('active', rigType === 'R6');
       document.getElementById('btn-r15').classList.toggle('active', rigType === 'R15');
+      applyRigColorsToGLTF();
 
       var equipped = inventory.filter(function(row) { return row.is_equipped && row.assets; });
-      var shirt = equipped.find(function(row) { return row.assets.asset_type === 'Shirt' && row.assets.thumbnail_url; });
-      var torsoEl = document.getElementById('rig-torso');
-      torsoEl.innerHTML = shirt ? '<img src="' + escapeHtml(shirt.assets.thumbnail_url) + '" />' : '';
-
       var mini = document.getElementById('wearing-mini-grid');
       if (!equipped.length) {
         mini.innerHTML = '<div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div><div class="wearing-mini-slot">+</div>';
@@ -245,15 +388,11 @@
     };
 
     window.redrawAvatar = function() {
-      var stage = document.getElementById('rig-stage');
-      stage.style.opacity = '0.35';
-      setTimeout(function() {
-        renderCharacterPreview();
-        stage.style.opacity = '1';
-        showStatus('Avatar redrawn!');
-      }, 220);
+      loadDefaultGLTF();
+      showStatus('Avatar redrawn!');
     };
 
+    window.toggleEquip = async function(assetId, nextState) {
     window.toggleEquip = async function(assetId, nextState) {
       var row = inventory.find(function(r) { return Number(r.asset_id) === Number(assetId); });
       if (!row) return;
@@ -405,6 +544,8 @@
     }
 
     (async function() {
+      init3DViewer();
+
       var meData = await window.initMonobloxPage(true);
       if (!meData || !meData.user) return;
       currentUser = meData.user;
@@ -414,9 +555,8 @@
       outfits = oRes.outfits || [];
 
       document.getElementById('btn-3d').addEventListener('click', function() {
-        var stage = document.getElementById('rig-stage');
-        var is3d = stage.classList.toggle('mode-3d');
-        this.innerText = is3d ? '2D' : '3D';
+        is3DMode = !is3DMode;
+        this.innerText = is3DMode ? '2D' : '3D';
       });
 
       document.getElementById('body-type-slider').addEventListener('input', function() {
