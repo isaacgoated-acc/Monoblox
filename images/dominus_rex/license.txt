@@ -1,0 +1,11 @@
+Model Information:
+* title:	dominus Rex
+* source:	https://sketchfab.com/3d-models/dominus-rex-fc7d26546cb14ae498430771bab77818
+* author:	SANS (https://sketchfab.com/SANSUNDERTALEpuns)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "dominus Rex" (https://sketchfab.com/3d-models/dominus-rex-fc7d26546cb14ae498430771bab77818) by SANS (https://sketchfab.com/SANSUNDERTALEpuns) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

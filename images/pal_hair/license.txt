@@ -1,0 +1,11 @@
+Model Information:
+* title:	Pal Hair
+* source:	https://sketchfab.com/3d-models/pal-hair-9b7c1e1343aa431296936cc81c1175dd
+* author:	EvenGoldfish8033 (https://sketchfab.com/EvenGoldfish8033)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Pal Hair" (https://sketchfab.com/3d-models/pal-hair-9b7c1e1343aa431296936cc81c1175dd) by EvenGoldfish8033 (https://sketchfab.com/EvenGoldfish8033) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
