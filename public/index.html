@@ -56,9 +56,7 @@
     .friend-avatar-2022 { width: 88px; height: 88px; border-radius: 50%; background: #d4d6d8; color: #191b1d; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; overflow: hidden; }
     .friend-avatar-2022 img { width: 100%; height: 100%; object-fit: cover; }
     .friend-status-dot { position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; border-radius: 50%; background: #00a2ff; border: 3px solid #232527; }
-    .friend-status-dot.ingame { background: #02b757; }
     .friend-name-2022 { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .friend-sub-2022 { font-size: 11px; color: #8c8e91; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .games-grid-2022 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 1024px) { .games-grid-2022 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (max-width: 640px) { .games-grid-2022 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -75,6 +73,7 @@
 </head>
 <body class="dark-2022">
   <div id="navbar" class="navbar" style="display:none;"></div>
+
   <div id="logged-out-view" class="landing-2022">
     <div class="mosaic-bg" id="mosaic-bg"></div>
     <div class="landing-top-bar">
@@ -97,26 +96,9 @@
             <select id="bday-day"><option value="">Day</option></select>
             <select id="bday-year"><option value="">Year</option></select>
           </div>
-          <script>
-            (function() {
-              var dSel = document.getElementById('bday-day');
-              for (var d = 1; d <= 31; d++) {
-                dSel.add(new Option(String(d), String(d)));
-              }
-              var ySel = document.getElementById('bday-year');
-              var maxY = new Date().getFullYear() - 5;
-              for (var y = maxY; y >= 1925; y--) {
-                ySel.add(new Option(String(y), String(y)));
-              }
-              var bg = document.getElementById('mosaic-bg');
-              var tiles = '';
-              for (var i = 0; i < 28; i++) tiles += '<div class="mosaic-tile"></div>';
-              bg.innerHTML = tiles;
-            })();
-          </script>
         </div>
         <label class="field-label">Username</label>
-        <input id="username" class="dark-input" autocomplete="username" placeholder="Don't use your real name" />
+        <input id="username" type="text" class="dark-input" autocomplete="username" placeholder="Don't use your real name" />
         <label class="field-label">Password</label>
         <input id="password" type="password" class="dark-input" autocomplete="new-password" placeholder="At least 8 characters" />
         <div id="signup-extra-bottom">
@@ -126,7 +108,7 @@
             <button type="button" class="gender-btn" data-gender="male" onclick="selectGender(this)">♂</button>
           </div>
           <div class="tos-note">
-            By clicking Sign Up, you are agreeing to the <a href="/terms.html">Terms of Use</a> and acknowledging the <a href="/privacy.html">Privacy Policy</a>.
+            By clicking Sign Up, you are agreeing to the <a href="/games.html">Terms of Use</a> and acknowledging the <a href="/games.html">Privacy Policy</a>.
           </div>
         </div>
         <button type="button" id="auth-submit-btn" class="btn-signup-white" onclick="submitAuth()">Sign Up</button>
@@ -135,9 +117,9 @@
       <div class="device-strip">
         <div class="device-strip-title">MONOBLOX ON YOUR DEVICE</div>
         <div class="device-badges">
-          <a href="/download.html" class="device-badge">Windows PC</a>
-          <a href="/download.html" class="device-badge">macOS</a>
-          <a href="/download.html" class="device-badge">Monoblox Studio</a>
+          <a href="/games.html" class="device-badge">Windows PC</a>
+          <a href="/games.html" class="device-badge">macOS</a>
+          <a href="/develop.html" class="device-badge">Monoblox Studio</a>
         </div>
       </div>
     </div>
@@ -203,38 +185,23 @@
   <script src="/nav.js"></script>
   <script>
     var authMode = 'register';
-    var selectedGender = '';
 
-    function getCookie(name) {
-      var parts = document.cookie.split('; ');
-      for (var i = 0; i < parts.length; i++) {
-        var idx = parts[i].indexOf('=');
-        if (idx > -1 && parts[i].slice(0, idx) === name) {
-          return decodeURIComponent(parts[i].slice(idx + 1));
-        }
-      }
-      return null;
-    }
-
-    function setCookie(name, value, days) {
-      var expires = '';
-      if (days) {
-        var date = new Date();
-        date.setTime(date.getTime() + (days * 86400000));
-        expires = '; expires=' + date.toUTCString();
-      }
-      document.cookie = name + '=' + encodeURIComponent(value) + expires + '; path=/; SameSite=Lax';
-    }
-
-    function getToken() {
-      return getCookie('monoblox_token') || localStorage.getItem('monoblox_token') || '';
-    }
+    (function buildDropdowns() {
+      var dSel = document.getElementById('bday-day');
+      for (var d = 1; d <= 31; d++) dSel.add(new Option(String(d), String(d)));
+      var ySel = document.getElementById('bday-year');
+      for (var y = 2021; y >= 1925; y--) ySel.add(new Option(String(y), String(y)));
+      var bg = document.getElementById('mosaic-bg');
+      var tiles = '';
+      for (var i = 0; i < 28; i++) tiles += '<div class="mosaic-tile"></div>';
+      bg.innerHTML = tiles;
+    })();
 
     function apiFetch(url, options) {
       options = options || {};
       options.credentials = 'include';
       options.headers = options.headers || {};
-      var tok = getToken();
+      var tok = localStorage.getItem('monoblox_token');
       if (tok) options.headers['Authorization'] = 'Bearer ' + tok;
       return fetch(url, options);
     }
@@ -247,8 +214,8 @@
       document.getElementById('navbar').style.display = 'flex';
       document.getElementById('logged-out-view').style.display = 'none';
       document.getElementById('logged-in-view').style.display = 'flex';
-      var ver = u.is_verified ? ' <img src="/images/verified.png" alt="Verified" class="inline-badge-icon" />' : '';
-      var prem = u.is_premium ? ' <img src="/images/premium.png" alt="Premium" class="inline-badge-icon" />' : '';
+      var ver = u.is_verified ? ' <img src="/images/Verified.png" alt="Verified" class="inline-badge-icon" />' : '';
+      var prem = u.is_premium ? ' <img src="/images/Premium.png" alt="Premium" class="inline-badge-icon" />' : '';
       document.getElementById('welcome-title').innerHTML = 'Home — ' + escapeHtml(u.username) + ver + prem;
     }
 
@@ -262,12 +229,7 @@
       var all = document.querySelectorAll('.gender-btn');
       var was = btn.classList.contains('selected');
       for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
-      if (!was) {
-        btn.classList.add('selected');
-        selectedGender = btn.getAttribute('data-gender') || '';
-      } else {
-        selectedGender = '';
-      }
+      if (!was) btn.classList.add('selected');
     }
 
     function toggleAuthMode() {
@@ -288,41 +250,32 @@
       document.getElementById('chat-arrow').innerText = open ? '▲' : '▼';
     }
 
+    document.getElementById('password').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submitAuth();
+    });
+
     async function submitAuth() {
       var msg = document.getElementById('msg');
       var username = document.getElementById('username').value.trim();
       var password = document.getElementById('password').value;
       if (!username || !password) {
-        msg.innerText = 'Please enter both a username and password.';
+        msg.innerText = 'Enter username and password.';
         return;
-      }
-      var payload = { username: username, password: password };
-      if (authMode === 'register') {
-        var m = document.getElementById('bday-month').value;
-        var d = document.getElementById('bday-day').value;
-        var y = document.getElementById('bday-year').value;
-        if (m && d && y) payload.birthday = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-        if (selectedGender) payload.gender = selectedGender;
       }
       msg.innerText = 'Connecting...';
       try {
         var res = await apiFetch('/api/' + authMode, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ username: username, password: password })
         });
         var data = await res.json();
         if (!res.ok) {
-          msg.innerText = data.error || data.message || 'Failed';
+          msg.innerText = data.error || 'Failed';
           return;
         }
-        if (data.token) {
-          localStorage.setItem('monoblox_token', data.token);
-          setCookie('monoblox_token', data.token, 30);
-        }
-        var userObj = data.user || { username: username };
-        localStorage.setItem('monoblox_cached_user', JSON.stringify(userObj));
-        setCookie('monoblox_user', JSON.stringify(userObj), 30);
+        if (data.token) localStorage.setItem('monoblox_token', data.token);
+        if (data.user) localStorage.setItem('monoblox_cached_user', JSON.stringify(data.user));
         location.reload();
       } catch (err) {
         msg.innerText = err.message || 'Network error';
@@ -338,28 +291,23 @@
     }
 
     (async function() {
-      var u = null;
-      try {
-        var cookieUser = getCookie('monoblox_user');
-        u = cookieUser ? JSON.parse(cookieUser) : JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
-      } catch (e) {}
-      if (u && u.username) showHome(u);
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null'); } catch (e) {}
+      if (cached && cached.username) showHome(cached);
 
+      var u = null;
       try {
         var res = await apiFetch('/api/me');
         if (res.ok) {
           var d = await res.json();
-          u = d.user || d;
+          u = d.user;
           if (u && u.username) {
             localStorage.setItem('monoblox_cached_user', JSON.stringify(u));
-            setCookie('monoblox_user', JSON.stringify(u), 30);
             showHome(u);
           }
         } else if (res.status === 401 || res.status === 403) {
           localStorage.removeItem('monoblox_cached_user');
           localStorage.removeItem('monoblox_token');
-          setCookie('monoblox_user', '', -1);
-          setCookie('monoblox_token', '', -1);
           showLoggedOut();
           return;
         }
@@ -372,7 +320,7 @@
       document.getElementById('members-header').innerText = 'Friends (' + users.length + ')';
       document.getElementById('people-strip').innerHTML = users.length ? users.map(function(p) {
         var av = p.avatar_url ? '<img src="' + escapeHtml(p.avatar_url) + '" />' : escapeHtml(p.username.charAt(0).toUpperCase());
-        return '<a class="friend-card-2022" href="/profile.html?id=' + encodeURIComponent(p.id || p.username) + '"><div class="friend-avatar-wrap"><div class="friend-avatar-2022">' + av + '</div><span class="friend-status-dot"></span></div><div class="friend-name-2022">' + escapeHtml(p.username) + '</div></a>';
+        return '<a class="friend-card-2022" href="/profile.html?id=' + encodeURIComponent(p.id) + '"><div class="friend-avatar-wrap"><div class="friend-avatar-2022">' + av + '</div><span class="friend-status-dot"></span></div><div class="friend-name-2022">' + escapeHtml(p.username) + '</div></a>';
       }).join('') : 'No friends yet.';
 
       document.getElementById('chat-friends-list').innerHTML = users.map(function(p) {
