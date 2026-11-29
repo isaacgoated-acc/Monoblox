@@ -16,13 +16,13 @@ var authMode = 'register';
     for (var d = 1; d <= 31; d++) {
       daysHtml += '<option value="' + d + '">' + d + '</option>';
     }
-    bdaySelects[1].innerHTML = daysHtml;
+    bdaySelects.innerHTML = daysHtml;
 
     var yearsHtml = '<option value="">Year</option>';
     for (var y = 2020; y >= 1925; y--) {
       yearsHtml += '<option value="' + y + '">' + y + '</option>';
     }
-    bdaySelects[2].innerHTML = yearsHtml;
+    bdaySelects.innerHTML = yearsHtml;
   }
 
   var cachedUser = null;
