@@ -1,13 +1,29 @@
 var authMode = 'register';
 
-(function buildMosaic() {
+(function initLandingUI() {
   var bg = document.getElementById('mosaic-bg');
-  if (!bg) return;
-  var html = '';
-  for (var i = 0; i < 24; i++) {
-    html += '<div class="mosaic-tile"></div>';
+  if (bg) {
+    var html = '';
+    for (var i = 0; i < 24; i++) {
+      html += '<div class="mosaic-tile"></div>';
+    }
+    bg.innerHTML = html;
   }
-  bg.innerHTML = html;
+
+  var bdaySelects = document.querySelectorAll('.bday-row select');
+  if (bdaySelects.length >= 3) {
+    var daysHtml = '<option>Day</option>';
+    for (var d = 1; d <= 31; d++) {
+      daysHtml += '<option>' + d + '</option>';
+    }
+    bdaySelects[1].innerHTML = daysHtml;
+
+    var yearsHtml = '<option>Year</option>';
+    for (var y = 2020; y >= 1925; y--) {
+      yearsHtml += '<option>' + y + '</option>';
+    }
+    bdaySelects[2].innerHTML = yearsHtml;
+  }
 })();
 
 function selectGender(btn) {
