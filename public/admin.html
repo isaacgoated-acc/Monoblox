@@ -5,9 +5,6 @@
   <title>Monoblox - Staff & Admin Control Center</title>
   <link rel="stylesheet" href="/style.css" />
   <style>
-    .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .admin-tabs button { background: #555; color: #fff; }
-    .admin-tabs button.active { background: #0074bd; }
     .server-box { background: #f8f9fa; border: 1px solid #dcdcdc; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
     .player-pill { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #ccc; padding: 5px 10px; border-radius: 20px; margin: 4px; font-size: 12px; cursor: pointer; }
     .player-pill:hover { border-color: #0074bd; background: #eef7ff; }
@@ -16,6 +13,7 @@
     th { background: #f2f4f5; font-weight: 800; }
     .alert-row { background: #fff0f0; color: #b30000; font-weight: 700; }
     .role-badge { background: #8e44ad; color: #fff; padding: 3px 10px; border-radius: 10px; font-size: 11px; text-transform: uppercase; font-weight: 800; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 18px; }
   </style>
 </head>
 <body>
@@ -24,32 +22,25 @@
     <div id="sidebar" class="sidebar"></div>
 
     <div class="main-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <h2>Staff & Admin Control Center</h2>
-        <span id="my-role-badge" class="role-badge">STAFF</span>
-      </div>
-
-      <div class="admin-tabs">
-        <button type="button" class="tab-btn active" data-tab="live">Live Server & Moderation</button>
-        <button type="button" class="tab-btn" data-tab="tools">Movement & Testing Tools</button>
-        <button type="button" class="tab-btn" data-tab="catalog">Catalog & Games</button>
-        <button type="button" class="tab-btn" data-tab="data">Player Data & Roles</button>
-        <button type="button" class="tab-btn" data-tab="logs">Audit & Security Logs</button>
-      </div>
-
-      <!-- TAB 1: LIVE SERVER & MODERATION -->
-      <div id="p-live" class="admin-panel">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>Live 2018 Server Telemetry & Player Targeting</h3>
-            <button type="button" id="btn-refresh" class="secondary" style="padding:5px 10px; font-size:12px;">Refresh</button>
-          </div>
-          <div id="server-list" style="margin-top:12px;">Loading live servers...</div>
+        <div>
+          <span id="my-role-badge" class="role-badge">STAFF</span>
+          <button type="button" id="btn-refresh" class="secondary" style="padding:5px 10px; font-size:12px; margin-left:8px;">Refresh Data</button>
         </div>
+      </div>
 
+      <!-- 1. LIVE 2018 SERVER TELEMETRY -->
+      <div class="card">
+        <h3>1. Live 2018 Server Telemetry & Player Targeting</h3>
+        <p style="font-size:12px; color:#666; margin:4px 0 10px;">Click an active player pill below to auto-fill their username into Moderation & Utility commands.</p>
+        <div id="server-list">Loading live servers...</div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- 2. MODERATION CONTROLS -->
         <div class="card">
-          <h3>Moderation Controls (Kick, Warn, Mute, Persistent Ban)</h3>
-          <p style="font-size:12px; color:#666; margin:4px 0 10px;">Click an active player pill above to auto-fill their username.</p>
+          <h3>2. Moderation Controls</h3><br/>
           <input id="mod-target" placeholder="Target Username" />
           <select id="mod-action">
             <option value="warn">Warn Player (In-Game Banner)</option>
@@ -57,16 +48,14 @@
             <option value="kick">Kick from Server</option>
             <option value="ban">Persistent Cross-Server Ban (Admin+)</option>
             <option value="unban">Unban Account (Admin+)</option>
-          </select>
-          <input id="mod-reason" style="width:280px;" placeholder="Reason (Logged in Audit Trail)" />
-          <button type="button" id="btn-mod" class="danger">Execute Action</button>
+          </select><br/>
+          <input id="mod-reason" style="width:95%;" placeholder="Reason (Logged in Audit Trail)" /><br/>
+          <button type="button" id="btn-mod" class="danger" style="margin-top:6px;">Execute Moderation</button>
         </div>
-      </div>
 
-      <!-- TAB 2: MOVEMENT, TESTING & ANNOUNCEMENTS -->
-      <div id="p-tools" class="admin-panel" style="display:none;">
+        <!-- 3. MOVEMENT, TESTING & ANNOUNCEMENTS -->
         <div class="card">
-          <h3>In-Game Player & Movement Utilities</h3><br/>
+          <h3>3. Movement, Testing & Announcements</h3><br/>
           <input id="cmd-target" placeholder="Target Username" />
           <select id="cmd-name">
             <option value="freeze">Freeze Player (/freeze)</option>
@@ -80,20 +69,15 @@
             <option value="goto">Teleport Staff to Target (Enter Staff Name)</option>
           </select>
           <input id="cmd-val" placeholder="Value (e.g. 50 or StaffUsername)" />
-          <button type="button" id="btn-cmd">Send to Server</button>
+          <button type="button" id="btn-cmd">Send Command</button>
+          <hr style="margin:14px 0; border:0; border-top:1px solid #eee;" />
+          <input id="ann-text" style="width:72%;" placeholder="Global banner message on all servers..." />
+          <button type="button" id="btn-ann" class="secondary">Broadcast</button>
         </div>
 
+        <!-- 4. PUBLISH CATALOG ITEM OR 2018 PLACE -->
         <div class="card">
-          <h3>Global Cross-Server Announcement Banner</h3><br/>
-          <input id="ann-text" style="width:420px;" placeholder="Announcement message shown on all players screens..." />
-          <button type="button" id="btn-ann" class="secondary">Broadcast Banner</button>
-        </div>
-      </div>
-
-      <!-- TAB 3: CATALOG & GAMES -->
-      <div id="p-catalog" class="admin-panel" style="display:none;">
-        <div class="card">
-          <h3>Publish Catalog Item or 2018 Place</h3><br/>
+          <h3>4. Publish Catalog Item or 2018 Place</h3><br/>
           <input id="adm-name" placeholder="Item or Game Name" />
           <select id="adm-type">
             <option value="Hat">Hat</option>
@@ -105,44 +89,42 @@
             <option value="Place">Place (Game)</option>
           </select>
           <input id="adm-price" type="number" placeholder="Price in Monos" /><br/>
-          <input id="adm-thumb" style="width:320px;" placeholder="Thumbnail Image URL (Supabase PNG/JPG)" />
-          <input id="adm-url" style="width:320px;" placeholder="Asset File URL (Supabase .rbxm/.rbxl)" /><br/>
+          <input id="adm-thumb" style="width:95%;" placeholder="Thumbnail Image URL (Supabase PNG/JPG)" /><br/>
+          <input id="adm-url" style="width:95%;" placeholder="Asset File URL (Supabase .rbxm/.rbxl)" /><br/>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-prem" /> Premium Only</label>
           <label style="margin-right:12px;"><input type="checkbox" id="adm-lim" /> Limited</label>
-          <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label>
-          <button type="button" id="btn-publish">Publish</button>
+          <label style="margin-right:12px;"><input type="checkbox" id="adm-new" checked /> NEW Ribbon</label><br/>
+          <button type="button" id="btn-publish" style="margin-top:8px;">Publish to Monoblox</button>
         </div>
-      </div>
 
-      <!-- TAB 4: PLAYER DATA, INVENTORY & STAFF ROLES -->
-      <div id="p-data" class="admin-panel" style="display:none;">
+        <!-- 5. PLAYER DATA, INVENTORY & STAFF ROLES -->
         <div class="card">
-          <h3>Scoped Player Data, Inventory & Staff Role Manager</h3><br/>
-          <input id="adm-uid" type="number" placeholder="Player ID" />
-          <input id="adm-monos" type="number" placeholder="Monos Adjustment (+/-)" />
+          <h3>5. Player Data, Inventory & Staff Roles</h3><br/>
+          <input id="adm-uid" type="number" style="width:110px;" placeholder="Player ID" />
+          <input id="adm-monos" type="number" style="width:150px;" placeholder="Monos (+/-)" />
           <select id="adm-tier">
             <option value="None">No Premium</option>
             <option value="MonoPlus">MonoPlus</option>
             <option value="MonoPro">MonoPro</option>
             <option value="MonoElite">MonoElite</option>
-          </select>
+          </select><br/>
           <select id="adm-role">
             <option value="user">Role: User</option>
             <option value="moderator">Role: Moderator</option>
             <option value="admin">Role: Admin</option>
             <option value="owner">Role: Owner</option>
           </select>
-          <label><input type="checkbox" id="adm-ver" /> Verified</label><br/><br/>
-          <input id="adm-grant-id" type="number" placeholder="Grant Item ID (Optional)" />
-          <input id="adm-revoke-id" type="number" placeholder="Revoke Item ID (Optional)" />
-          <button type="button" id="btn-user">Save Player Data</button>
+          <label style="margin-left:8px;"><input type="checkbox" id="adm-ver" /> Verified</label><br/>
+          <input id="adm-grant-id" type="number" style="width:180px;" placeholder="Grant Item ID (Optional)" />
+          <input id="adm-revoke-id" type="number" style="width:180px;" placeholder="Revoke Item ID (Optional)" /><br/>
+          <button type="button" id="btn-user" style="margin-top:8px;">Save Player Data</button>
         </div>
       </div>
 
-      <!-- TAB 5: AUDIT & SECURITY LOGS -->
-      <div id="p-logs" class="admin-panel" style="display:none;">
-        <div class="card">
-          <h3>Immutable Staff Audit & Security Alert Logs</h3>
+      <!-- 6. IMMUTABLE STAFF AUDIT & SECURITY LOGS -->
+      <div class="card">
+        <h3>6. Immutable Staff Audit & Security Alert Logs</h3>
+        <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
@@ -164,23 +146,6 @@
   <script src="/nav.js"></script>
   <script>
     (function() {
-      // Attach tab switching immediately
-      var tabBtns = document.querySelectorAll('.tab-btn');
-      for (var i = 0; i < tabBtns.length; i++) {
-        tabBtns[i].addEventListener('click', function() {
-          var target = this.getAttribute('data-tab');
-          var panels = document.querySelectorAll('.admin-panel');
-          for (var j = 0; j < panels.length; j++) {
-            panels[j].style.display = 'none';
-          }
-          for (var k = 0; k < tabBtns.length; k++) {
-            tabBtns[k].classList.remove('active');
-          }
-          document.getElementById('p-' + target).style.display = 'block';
-          this.classList.add('active');
-        });
-      }
-
       function selectTarget(username) {
         document.getElementById('mod-target').value = username;
         document.getElementById('cmd-target').value = username;
@@ -200,32 +165,35 @@
           sList.innerHTML = data.servers.map(function(s) {
             var players = Array.isArray(s.active_players) ? s.active_players : [];
             var pills = players.length
-? players.map(function(p) { return '' + p + ''; }).join('')
-: '0 players currently connected';
-return '' +
-'Server ID: ' + s.job_id + ' | ' +
-'Build: ' + (s.build_version || '2018') + ' | ' +
-'Players: ' + s.player_count + '/' + s.max_players + ' | ' +
-'Uptime: ' + Math.floor((s.uptime_seconds || 0) / 60) + 'm' +
-'' + pills + '' +
-'';
-}).join('');
-var pillEls = sList.querySelectorAll('.player-pill');
-for (var x = 0; x < pillEls.length; x++) {
-pillEls[x].addEventListener('click', function() {
-selectTarget(this.getAttribute('data-player'));
-});
-}
-}
-var tbody = document.getElementById('audit-tbody');
-tbody.innerHTML = (data.auditLogs || []).map(function(l) {
-return '' +
-'' + new Date(l.created_at).toLocaleString() + '' +
-'' + l.actor_username + '' +
-'' + l.actor_role + '' +
-'' + l.action + '' +
-'' + l.target_label + '' +
-'' + l.details + '' +
+              ? players.map(function(p) { return '<span class="player-pill" data-player="' + p + '">' + p + '</span>'; }).join('')
+              : '<span style="font-size:12px; color:#666;">0 players currently connected</span>';
+
+            return '<div class="server-box">' +
+              '<strong>Server ID:</strong> ' + s.job_id + ' | ' +
+              '<strong>Build:</strong> ' + (s.build_version || '2018') + ' | ' +
+              '<strong>Players:</strong> ' + s.player_count + '/' + s.max_players + ' | ' +
+              '<strong>Uptime:</strong> ' + Math.floor((s.uptime_seconds || 0) / 60) + 'm<br/>' +
+              '<div style="margin-top:8px;">' + pills + '</div>' +
+            '</div>';
+          }).join('');
+
+          var pillEls = sList.querySelectorAll('.player-pill');
+          for (var x = 0; x < pillEls.length; x++) {
+            pillEls[x].addEventListener('click', function() {
+              selectTarget(this.getAttribute('data-player'));
+            });
+          }
+        }
+
+        var tbody = document.getElementById('audit-tbody');
+        tbody.innerHTML = (data.auditLogs || []).map(function(l) {
+          return '<tr class="' + (l.is_alert ? 'alert-row' : '') + '">' +
+            '<td>' + new Date(l.created_at).toLocaleString() + '</td>' +
+            '<td>' + l.actor_username + '</td>' +
+            '<td>' + l.actor_role + '</td>' +
+            '<td>' + l.action + '</td>' +
+            '<td>' + l.target_label + '</td>' +
+            '<td>' + l.details + '</td>' +
 '';
 }).join('');
 }
