@@ -162,6 +162,53 @@ app.get('/api/me', auth, async (req, res) => {
   res.json({ user, followers: followers || 0, following: following || 0, inventory: inventory || [] });
 });
 
+// --- PUBLIC USER PROFILE BY ID (/api/users/:id) ---
+app.get('/api/users/:id', async (req, res) => {
+  const targetId = parseInt(req.params.id, 10);
+  if (isNaN(targetId)) return res.status(400).json({ error: 'Invalid user ID.' });
+
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('id, username, bio, is_verified, is_premium, premium_tier, staff_role, is_admin, is_banned, avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color, created_at')
+    .eq('id', targetId)
+    .single();
+
+  if (error || !user) return res.status(404).json({ error: 'Player #' + targetId + ' not found.' });
+
+  const { count: followers } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', targetId);
+  const { count: following } = await supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', targetId);
+  const { data: inventory } = await supabase.from('user_inventory').select('*, assets(*)').eq('user_id', targetId);
+  const { data: creations } = await supabase.from('assets').select('*').eq('creator_id', targetId).order('id', { ascending: false });
+
+  // Check if logged-in viewer follows this profile
+  let isFollowing = false;
+  const token = req.cookies.monoblox_session;
+  if (token) {
+    try {
+      const viewer = jwt.verify(token, process.env.JWT_SECRET);
+      const { data: fRow } = await supabase.from('follows').select('follower_id').eq('follower_id', viewer.id).eq('following_id', targetId).single();
+      isFollowing = Boolean(fRow);
+    } catch (e) {}
+  }
+
+  res.json({
+    user: user,
+    followers: followers || 0,
+    following: following || 0,
+    inventory: inventory || [],
+    creations: creations || [],
+    isFollowing: isFollowing
+  });
+});
+
+// Update Own Profile Bio / Status
+app.post('/api/profile/bio', auth, async (req, res) => {
+  const bio = String(req.body.bio || '').slice(0, 300);
+  const { error } = await supabase.from('users').update({ bio: bio }).eq('id', req.user.id);
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ success: true, bio: bio });
+});
+
 app.post('/api/daily-monos', auth, async (req, res) => {
   const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
   const last = user.last_stipend ? new Date(user.last_stipend).getTime() : 0;
@@ -184,54 +231,47 @@ app.get('/api/users', async (req, res) => {
 
 app.post('/api/follow/:targetId', auth, async (req, res) => {
   const targetId = parseInt(req.params.targetId, 10);
+  if (targetId === req.user.id) return res.status(400).json({ error: 'You cannot follow yourself.' });
   const { error } = await supabase.from('follows').insert([{ follower_id: req.user.id, following_id: targetId }]);
-  if (error) return res.status(400).json({ error: 'Already following or invalid Monobloxian.' });
-  res.json({ success: true });
+if (error) return res.status(400).json({ error: 'Already following or invalid player.' });
+res.json({ success: true });
 });
-
 app.delete('/api/follow/:targetId', auth, async (req, res) => {
-  const targetId = parseInt(req.params.targetId, 10);
-  await supabase.from('follows').delete().eq('follower_id', req.user.id).eq('following_id', targetId);
-  res.json({ success: true });
+const targetId = parseInt(req.params.targetId, 10);
+await supabase.from('follows').delete().eq('follower_id', req.user.id).eq('following_id', targetId);
+res.json({ success: true });
 });
-
 // --- AVATAR & OUTFITS ---
 app.post('/api/avatar/settings', auth, async (req, res) => {
-  const { avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color } = req.body;
-  const updates = {};
-  if (avatar_type === 'R6' || avatar_type === 'R15') updates.avatar_type = avatar_type;
-  if (head_color) updates.head_color = head_color;
-  if (torso_color) updates.torso_color = torso_color;
-  if (left_arm_color) updates.left_arm_color = left_arm_color;
-  if (right_arm_color) updates.right_arm_color = right_arm_color;
-  if (left_leg_color) updates.left_leg_color = left_leg_color;
-  if (right_leg_color) updates.right_leg_color = right_leg_color;
-
-  const { data, error } = await supabase.from('users').update(updates).eq('id', req.user.id).select().single();
-  if (error) return res.status(400).json({ error: error.message });
-  res.json({ user: data });
+const { avatar_type, head_color, torso_color, left_arm_color, right_arm_color, left_leg_color, right_leg_color } = req.body;
+const updates = {};
+if (avatar_type === 'R6' || avatar_type === 'R15') updates.avatar_type = avatar_type;
+if (head_color) updates.head_color = head_color;
+if (torso_color) updates.torso_color = torso_color;
+if (left_arm_color) updates.left_arm_color = left_arm_color;
+if (right_arm_color) updates.right_arm_color = right_arm_color;
+if (left_leg_color) updates.left_leg_color = left_leg_color;
+if (right_leg_color) updates.right_leg_color = right_leg_color;
+const { data, error } = await supabase.from('users').update(updates).eq('id', req.user.id).select().single();
+if (error) return res.status(400).json({ error: error.message });
+res.json({ user: data });
 });
-
 app.post('/api/avatar/equip/:assetId', auth, async (req, res) => {
-  const assetId = parseInt(req.params.assetId, 10);
-  const { equip } = req.body;
-  const { error } = await supabase.from('user_inventory').update({ is_equipped: Boolean(equip) }).eq('user_id', req.user.id).eq('asset_id', assetId);
-  if (error) return res.status(400).json({ error: error.message });
-  res.json({ success: true });
+const assetId = parseInt(req.params.assetId, 10);
+const { equip } = req.body;
+const { error } = await supabase.from('user_inventory').update({ is_equipped: Boolean(equip) }).eq('user_id', req.user.id).eq('asset_id', assetId);
+if (error) return res.status(400).json({ error: error.message });
+res.json({ success: true });
 });
-
 app.get('/api/outfits', auth, async (req, res) => {
-  const { data } = await supabase.from('user_outfits').select('*').eq('user_id', req.user.id).order('id', { ascending: false });
-  res.json({ outfits: data || [] });
+const { data } = await supabase.from('user_outfits').select('*').eq('user_id', req.user.id).order('id', { ascending: false });
+res.json({ outfits: data || [] });
 });
-
 app.post('/api/outfits', auth, async (req, res) => {
-  const { name } = req.body;
-  if (!name || !name.trim()) return res.status(400).json({ error: 'Outfit name required.' });
-
-  const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
-  const { data: eq } = await supabase.from('user_inventory').select('asset_id').eq('user_id', req.user.id).eq('is_equipped', true);
-
+const { name } = req.body;
+if (!name || !name.trim()) return res.status(400).json({ error: 'Outfit name required.' });
+const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+const { data: eq } = await supabase.from('user_inventory').select('asset_id').eq('user_id', req.user.id).eq('is_equipped', true);
 const { data, error } = await supabase.from('user_outfits').insert([{
 user_id: req.user.id,
 name: name.trim(),
@@ -269,7 +309,7 @@ app.delete('/api/outfits/:id', auth, async (req, res) => {
 await supabase.from('user_outfits').delete().eq('id', req.params.id).eq('user_id', req.user.id);
 res.json({ success: true });
 });
-// --- GAMES & CATALOG (Fixed clean queries) ---
+// --- GAMES & CATALOG ---
 app.get('/api/games', async (req, res) => {
 const { data, error } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
 if (error) return res.status(500).json({ error: error.message });
