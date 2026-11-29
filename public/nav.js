@@ -18,6 +18,14 @@
     if (sb) sb.classList.toggle('collapsed');
   };
 
+  function getCachedUser() {
+    try {
+      return JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
   function ensureChrome() {
     var nav = document.getElementById('navbar');
     if (!nav) {
@@ -36,7 +44,7 @@
           '<div class="top-links">' +
             '<a href="/games.html">Games</a>' +
             '<a href="/catalog.html">Catalog</a>' +
-            '<a href="/avatar.html">Create</a>' +
+            '<a href="/develop.html">Create</a>' +
             '<a href="/index.html">Monos</a>' +
           '</div>' +
           '<input class="top-search" placeholder="Search" onkeydown="if(event.key===\'Enter\') window.location.href=\'/members.html\'" />' +
@@ -66,7 +74,7 @@
     }
 
     if (sidebar && !sidebar.innerHTML.trim()) {
-      renderSidebarLinks(sidebar, null, 0, 0);
+      renderSidebarLinks(sidebar, getCachedUser(), 0, 0);
     }
   }
 
@@ -84,7 +92,7 @@
 
     var uname = user ? user.username : 'Monobloxian';
     var initial = uname.charAt(0).toUpperCase();
-    var isStaff = user && (user.is_admin || (user.staff_role && user.staff_role !== 'user'));
+    var isStaff = user && (user.id === 1 || user.is_admin || (user.effective_role && user.effective_role !== 'user') || (user.staff_role && user.staff_role !== 'user'));
     var adminRow = isStaff ? item('/admin.html', '/admin.html', ICONS.admin, 'Admin Panel', '') : '';
 
     var followersPill = (followers && followers > 0) ? '<span class="nav-pill-blue">' + followers + '</span>' : '';
@@ -103,55 +111,52 @@
       item('/profile.html' + uidParam + '#inventory', '/inventory', ICONS.inventory, 'Inventory', invPill) +
       item('/catalog.html', '/trade', ICONS.trade, 'Trade', '') +
       item('/groups.html', '/groups.html', ICONS.groups, 'Groups', '') +
-      item('/index.html', '/blog', ICONS.blog, 'Blog', '') +
+      item('/develop.html', '/develop.html', ICONS.blog, 'Develop', '') +
       item('/catalog.html', '/catalog.html', ICONS.store, 'Official Store', '') +
       adminRow +
       '<a href="/catalog.html" class="sidebar-btn">Upgrade Now</a>';
   }
 
-  window.initMonobloxPage = async function(requireLogin) {
-    ensureChrome();
-
-    try {
-      var res = await fetch('/api/me', { credentials: 'same-origin' });
-      if (!res.ok) {
-        var ub = document.getElementById('user-bar');
-        if (ub) ub.innerHTML = '<a href="/index.html" style="color:#fff; font-weight:800; text-decoration:none;">Login / Sign Up</a>';
-        if (requireLogin) window.location.href = '/index.html';
-        return null;
-      }
-
-      var data = await res.json();
-      var u = data.user;
-
-      var userBar = document.getElementById('user-bar');
-      if (userBar) {
-        userBar.innerHTML =
-          '<a href="/profile.html?id=' + u.id + '" style="color:#fff; text-decoration:none;"><strong>' + u.username + '</strong></a>' +
-          '<span class="monos-badge">M$ ' + Number(u.monos).toLocaleString() + '</span>' +
-          '<button type="button" class="danger" style="padding:4px 9px; font-size:12px;" onclick="logoutUser()">Logout</button>';
-      }
-
-      var sidebar = document.getElementById('sidebar');
-      if (sidebar) {
-        renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
-      }
-
-      return data;
-    } catch (err) {
-      console.error('Navbar auth check error:', err);
-      return null;
-    }
-  };
-
-  window.logoutUser = async function() {
-    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
-    window.location.href = '/index.html';
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureChrome);
-  } else {
-    ensureChrome();
-  }
+  window.initMonoblox
+Page = async function(requireLogin) {
+ensureChrome();
+try {
+var res = await fetch('/api/me', { credentials: 'same-origin' });
+if (!res.ok) {
+localStorage.removeItem('monoblox_cached_user');
+var ub = document.getElementById('user-bar');
+if (ub) ub.innerHTML = 'Login / Sign Up';
+if (requireLogin) window.location.href = '/index.html';
+return null;
+}
+var data = await res.json();
+var u = data.user;
+try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
+var userBar = document.getElementById('user-bar');
+if (userBar) {
+userBar.innerHTML =
+'' + u.username + '' +
+'M$ ' + Number(u.monos).toLocaleString() + '' +
+'Logout';
+}
+var sidebar = document.getElementById('sidebar');
+if (sidebar) {
+renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
+}
+return data;
+} catch (err) {
+console.error('Navbar auth check error:', err);
+return null;
+}
+};
+window.logoutUser = async function() {
+localStorage.removeItem('monoblox_cached_user');
+await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+window.location.href = '/index.html';
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', ensureChrome);
+} else {
+ensureChrome();
+}
 })();
