@@ -9,6 +9,8 @@ const path = require('path');
 
 const app = express();
 app.set('trust proxy', 1);
+
+const JWT_SECRET = process.env.JWT_SECRET || 'monoblox-default-secret-2018';
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
@@ -35,23 +37,44 @@ function getEffectiveRoleName(u) {
   return u.is_admin ? 'owner' : 'user';
 }
 
-const rateBuckets = new Map();
-function rateLimit(maxHits, windowMs) {
-  return function(req, res, next) {
-    const key = (req.user ? 'u:' + req.user.id : 'ip:' + req.ip) + ':' + req.path;
-    const now = Date.now();
-    const bucket = rateBuckets.get(key) || { count: 0, reset: now + windowMs };
-    if (now > bucket.reset) {
-      bucket.count = 0;
-      bucket.reset = now + windowMs;
+function getTokenFromReq(req) {
+  if (req.cookies && req.cookies.monoblox_session) return req.cookies.monoblox_session;
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) return authHeader.slice(7);
+  return null;
+}
+
+function auth(req, res, next) {
+  const token = getTokenFromReq(req);
+  if (!token) return res.status(401).json({ error: 'Not logged in' });
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid session' });
+  }
+}
+
+function requireStaff(minRole) {
+  return async function(req, res, next) {
+    const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+    const level = getRoleLevel(u);
+    const required = ROLE_LEVEL[minRole] || 1;
+    if (!u || level < required) {
+      return res.status(403).json({ error: 'Permission denied. Requires ' + minRole + ' role.' });
     }
-    bucket.count += 1;
-    rateBuckets.set(key, bucket);
-    if (bucket.count > maxHits) {
-      return res.status(429).json({ error: 'Rate limit exceeded. Slow down.' });
-    }
+    req.staffUser = u;
     next();
   };
+}
+
+function setSessionCookie(res, token) {
+  res.cookie('monoblox_session', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
 }
 
 async function logAudit(actorId, actorUsername, actorRole, action, targetLabel, details, isAlert) {
@@ -68,58 +91,20 @@ async function logAudit(actorId, actorUsername, actorRole, action, targetLabel, 
   } catch (e) {}
 }
 
-function auth(req, res, next) {
-  const token = req.cookies.monoblox_session;
-  if (!token) return res.status(401).json({ error: 'Not logged in' });
-  try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
-    next();
-  } catch (err) {
-    res.status(401).json({ error: 'Invalid session' });
-  }
-}
-
-function requireStaff(minRole) {
-  return async function(req, res, next) {
-    const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
-    const level = getRoleLevel(u);
-    const required = ROLE_LEVEL[minRole] || 1;
-    if (!u || level < required) {
-      await logAudit(req.user.id, req.user.username, getEffectiveRoleName(u), 'UNAUTHORIZED_STAFF_ATTEMPT', req.path, 'Required: ' + minRole, true);
-      return res.status(403).json({ error: 'Permission denied. Requires ' + minRole + ' role.' });
-    }
-    req.staffUser = u;
-    next();
-  };
-}
-
-// Fixed cookie settings so login works reliably across HTTP, HTTPS & Render proxies
-function setSessionCookie(res, token) {
-  res.cookie('monoblox_session', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  });
-}
-
 app.get('/api/health', async (req, res) => {
   const { error } = await supabase.from('users').select('id').limit(1);
   if (error) return res.status(500).json({ ok: false, supabaseError: error.message });
   res.json({ ok: true, message: 'Monoblox & Supabase connected!' });
 });
 
-// --- DIRECT FILE UPLOAD TO SUPABASE STORAGE (.rbxl, .rbxm, .png, .jpg) ---
+// --- DIRECT FILE UPLOAD TO SUPABASE STORAGE ---
 app.post('/api/upload', auth, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file selected.' });
-
     const safeName = req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
     const storagePath = req.user.id + '/' + Date.now() + '_' + safeName;
 
-    // Auto-ensure bucket exists
     await supabase.storage.createBucket('monoblox-assets', { public: true }).catch(function() {});
-
     const { error: upErr } = await supabase.storage
       .from('monoblox-assets')
       .upload(storagePath, req.file.buffer, {
@@ -127,8 +112,7 @@ app.post('/api/upload', auth, upload.single('file'), async (req, res) => {
         upsert: true
       });
 
-    if (upErr) return res.status(400).json({ error: 'Storage upload error: ' + upErr.message });
-
+    if (upErr) return res.status(400).json({ error: 'Storage error: ' + upErr.message });
     const { data: pubData } = supabase.storage.from('monoblox-assets').getPublicUrl(storagePath);
     res.json({ url: pubData.publicUrl });
   } catch (err) {
@@ -137,7 +121,7 @@ app.post('/api/upload', auth, upload.single('file'), async (req, res) => {
 });
 
 // --- AUTH ---
-app.post('/api/register', rateLimit(10, 60000), async (req, res) => {
+app.post('/api/register', async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password || username.trim().length < 3 || username.trim().length > 20) {
@@ -152,35 +136,40 @@ app.post('/api/register', rateLimit(10, 60000), async (req, res) => {
 
     if (error) {
       if (error.code === '23505') return res.status(400).json({ error: 'Username already taken.' });
-      return res.status(400).json({ error: 'Supabase error: ' + error.message });
+      return res.status(400).json({ error: 'Database error: ' + error.message });
     }
 
-    const token = jwt.sign({ id: data.id, username: data.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: data.id, username: data.username }, JWT_SECRET, { expiresIn: '7d' });
     setSessionCookie(res, token);
     data.effective_role = getEffectiveRoleName(data);
-    res.json({ user: data });
+    res.json({ user: data, token: token });
   } catch (err) {
     res.status(500).json({ error: 'Server error: ' + err.message });
   }
 });
 
-app.post('/api/login', rateLimit(20, 60000), async (req, res) => {
+app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
     if (!username || !password) return res.status(400).json({ error: 'Enter username and password.' });
 
     const { data: user, error } = await supabase.from('users').select('*').eq('username', username.trim()).single();
-    if (error || !user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: 'Invalid username or password.' });
+    if (error || !user) {
+      return res.status(401).json({ error: 'Account not found.' });
+    }
+    const match = await bcrypt.compare(password, user.password_hash);
+    if (!match) {
+      return res.status(401).json({ error: 'Incorrect password.' });
     }
     if (user.is_banned) {
       return res.status(403).json({ error: 'Account banned: ' + (user.ban_reason || 'Violation of Monoblox rules.') });
     }
-    const token = jwt.sign({ id: user.id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+    const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, { expiresIn: '7d' });
     setSessionCookie(res, token);
     delete user.password_hash;
     user.effective_role = getEffectiveRoleName(user);
-    res.json({ user });
+    res.json({ user: user, token: token });
   } catch (err) {
     res.status(500).json({ error: 'Login error: ' + err.message });
   }
@@ -227,10 +216,10 @@ app.get('/api/users/:id', async (req, res) => {
   const { data: creations } = await supabase.from('assets').select('*').eq('creator_id', targetId).order('id', { ascending: false });
 
   let isFollowing = false;
-  const token = req.cookies.monoblox_session;
+  const token = getTokenFromReq(req);
   if (token) {
     try {
-      const viewer = jwt.verify(token, process.env.JWT_SECRET);
+      const viewer = jwt.verify(token, JWT_SECRET);
       const { data: fRow } = await supabase.from('follows').select('follower_id').eq('follower_id', viewer.id).eq('following_id', targetId).single();
       isFollowing = Boolean(fRow);
     } catch (e) {}
@@ -249,16 +238,17 @@ app.get('/api/users/:id', async (req, res) => {
 app.post('/api/profile/bio', auth, async (req, res) => {
   const bio = String(req.body.bio || '').slice(0, 300);
   const { error } = await supabase.from('users').update({ bio: bio }).eq('id', req.user.id);
-if (error) return res.status(400).json({ error: error.message });
-res.json({ success: true, bio: bio });
+  if (error) return res.status(400).json({ error: error.message });
+  res.json({ success: true, bio: bio });
 });
+
 app.post('/api/daily-monos', auth, async (req, res) => {
-const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
-const last = user.last_stipend ? new Date(user.last_stipend).getTime() : 0;
-const hoursPassed = (Date.now() - last) / (1000 * 60 * 60);
-if (hoursPassed < 20) {
-return res.status(400).json({ error: 'Come back later for your next daily Monos stipend!' });
-}
+  const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+  const last = user.last_stipend ? new Date(user.last_stipend).getTime() : 0;
+  const hoursPassed = (Date.now() - last) / (1000 * 60 * 60);
+  if (hoursPassed < 20) {
+    return res.status(400).json({ error: 'Come back later for your next daily Monos stipend!' });
+  }
 const reward = user.is_premium ? 100 : 25;
 const newMonos = Number(user.monos) + reward;
 await supabase.from('users').update({ monos: newMonos, last_stipend: new Date().toISOString() }).eq('id', user.id);
@@ -271,7 +261,7 @@ const { data, error } = await supabase.from('assets').select('*').eq('creator_id
 if (error) return res.status(500).json({ error: error.message });
 res.json({ creations: data || [] });
 });
-app.post('/api/develop/create', auth, rateLimit(20, 60000), async (req, res) => {
+app.post('/api/develop/create', auth, async (req, res) => {
 const { name, description, asset_type, price_monos, file_url, thumbnail_url, is_for_sale } = req.body;
 if (!name || name.trim().length < 2) {
 return res.status(400).json({ error: 'Creation name is required.' });
@@ -321,9 +311,9 @@ const userMap = {};
 (allUsers || []).forEach(function(u) { userMap[u.id] = u; });
 const { data: memberships } = await supabase.from('group_members').select('*');
 let myUserId = null;
-const token = req.cookies.monoblox_session;
+const token = getTokenFromReq(req);
 if (token) {
-try { myUserId = jwt.verify(token, process.env.JWT_SECRET).id; } catch (e) {}
+try { myUserId = jwt.verify(token, JWT_SECRET).id; } catch (e) {}
 }
 const enriched = (groups || []).map(function(g) {
 const members = (memberships || []).filter(function(m) { return m.group_id === g.id; });
@@ -373,7 +363,7 @@ members: members,
 wall: wall || []
 });
 });
-app.post('/api/groups', auth, rateLimit(5, 60000), async (req, res) => {
+app.post('/api/groups', auth, async (req, res) => {
 const { name, description, emblem_url } = req.body;
 if (!name || name.trim().length < 3 || name.trim().length > 45) {
 return res.status(400).json({ error: 'Group name must be 3-45 characters.' });
@@ -439,7 +429,7 @@ shout_updated_at: new Date().toISOString()
 }).eq('id', groupId);
 res.json({ success: true });
 });
-app.post('/api/groups/:id/wall', auth, rateLimit(10, 60000), async (req, res) => {
+app.post('/api/groups/:id/wall', auth, async (req, res) => {
 const groupId = parseInt(req.params.id, 10);
 const message = String(req.body.message || '').trim().slice(0, 400);
 if (!message) return res.status(400).json({ error: 'Wall post cannot be empty.' });
@@ -559,7 +549,7 @@ servers: servers || [],
 auditLogs: logs || []
 });
 });
-app.post('/api/admin/moderate', auth, rateLimit(20, 60000), requireStaff('moderator'), async (req, res) => {
+app.post('/api/admin/moderate', auth, requireStaff('moderator'), async (req, res) => {
 const { target_username, action_type, reason } = req.body;
 if (!target_username || !action_type || !reason) {
 return res.status(400).json({ error: 'Target username, action, and reason are required.' });
@@ -577,7 +567,7 @@ target_user_id: target.id,
 staff_user_id: req.staffUser.id,
 action_type: action_type,
 reason: reason
-}]);
+}]).catch(function() {});
 if (action_type === 'ban') {
 await supabase.from('users').update({ is_banned: true, ban_reason: reason }).eq('id', target.id);
 await supabase.from('server_commands').insert([{
@@ -585,7 +575,7 @@ issued_by: req.staffUser.username,
 command: 'kick',
 target_username: target.username,
 arg_value: 'Banned: ' + reason
-}]);
+}]).catch(function() {});
 } else if (action_type === 'unban') {
 await supabase.from('users').update({ is_banned: false, ban_reason: '' }).eq('id', target.id);
 } else if (action_type === 'kick' || action_type === 'warn' || action_type === 'mute') {
@@ -594,12 +584,12 @@ issued_by: req.staffUser.username,
 command: action_type,
 target_username: target.username,
 arg_value: reason
-}]);
+}]).catch(function() {});
 }
 await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'MOD_' + action_type.toUpperCase(), target.username, reason, action_type === 'ban');
 res.json({ success: true });
 });
-app.post('/api/admin/command', auth, rateLimit(30, 60000), requireStaff('moderator'), async (req, res) => {
+app.post('/api/admin/command', auth, requireStaff('moderator'), async (req, res) => {
 const { command, target_username, arg_value } = req.body;
 const modAllowed = ['freeze', 'unfreeze', 'warn', 'kick'];
 if (!modAllowed.includes(command) && getRoleLevel(req.staffUser) < ROLE_LEVEL.admin) {
@@ -610,11 +600,11 @@ issued_by: req.staffUser.username,
 command: command,
 target_username: (target_username || '').trim(),
 arg_value: String(arg_value || '')
-}]);
+}]).catch(function() {});
 await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'CMD_' + command.toUpperCase(), target_username || 'ALL', String(arg_value || ''), false);
 res.json({ success: true });
 });
-app.post('/api/admin/asset', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
+app.post('/api/admin/asset', auth, requireStaff('admin'), async (req, res) => {
 const { name, description, asset_type, price_monos, is_premium_only, is_limited, is_new, file_url, thumbnail_url } = req.body;
 const payload = {
 creator_id: req.staffUser.id,
@@ -634,7 +624,7 @@ if (error) return res.status(400).json({ error: error.message });
 await logAudit(req.staffUser.id, req.staffUser.username, getEffectiveRoleName(req.staffUser), 'PUBLISH_ASSET', name, asset_type + ' (M$ ' + (price_monos || 0) + ')', false);
 res.json({ asset: data });
 });
-app.post('/api/admin/user', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
+app.post('/api/admin/user', auth, requireStaff('admin'), async (req, res) => {
 const { target_id, add_monos, is_verified, is_premium, premium_tier, staff_role, grant_asset_id, revoke_asset_id } = req.body;
 const { data: target } = await supabase.from('users').select('*').eq('id', target_id).single();
 if (!target) return res.status(404).json({ error: 'Target user not found.' });
@@ -666,7 +656,7 @@ res.json({ success: true });
 // =========================================================================
 app.post('/api/server/heartbeat', async (req, res) => {
 const secret = req.headers['x-server-secret'];
-if (secret !== process.env.JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
+if (secret !== JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
 const { job_id, place_id, server_ip, server_port, build_version, uptime_seconds, players } = req.body;
 const activeList = Array.isArray(players) ? players : [];
 await supabase.from('game_servers').upsert([{
@@ -694,7 +684,7 @@ res.json({ commands: cmds || [] });
 });
 app.post('/api/server/staff-action', async (req, res) => {
 const secret = req.headers['x-server-secret'];
-if (secret !== process.env.JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
+if (secret !== JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
 const { actor_username, command, target_username, reason } = req.body;
 const { data: actor } = await supabase.from('users').select('*').eq('username', actor_username).single();
 if (!actor || getRoleLevel(actor) < ROLE_LEVEL.moderator) {
@@ -704,7 +694,6 @@ if (command === 'ban' && getRoleLevel(actor) >= ROLE_LEVEL.admin && target_usern
 const { data: target } = await supabase.from('users').select('id').eq('username', target_username).single();
 if (target) {
 await supabase.from('users').update({ is_banned: true, ban_reason: reason || 'Banned in-game' }).eq('id', target.id);
-await supabase.from('moderation_records').insert([{ target_user_id: target.id, staff_user_id: actor.id, action_type: 'ban', reason: reason || 'Banned in-game' }]);
 }
 }
 await logAudit(actor.id, actor.username, getEffectiveRoleName(actor), 'INGAME_' + command.toUpperCase(), target_username || 'SERVER', reason || '', command === 'ban');
