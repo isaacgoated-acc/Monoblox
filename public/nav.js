@@ -3,7 +3,6 @@
     menu: '<svg class="nav-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
     home: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
     profile: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
-    messages: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>',
     friends: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 1.8 5 5"/></svg>',
     avatar: '<svg class="nav-svg" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M8 10h8l1 5h-2v5H9v-5H7l1-5z"/><ellipse cx="12" cy="20.5" rx="7" ry="1.8"/></svg>',
     inventory: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><rect x="9" y="11" width="6" height="4" rx="1"/></svg>',
@@ -73,8 +72,10 @@
 
   function renderSidebarLinks(sidebar, user, followers, invCount) {
     var path = window.location.pathname;
-    function item(href, iconSvg, label, badgeHtml) {
-      var activeClass = path.endsWith(href) ? ' active' : '';
+    var uidParam = user ? ('?id=' + user.id) : '';
+
+    function item(href, matchPath, iconSvg, label, badgeHtml) {
+      var activeClass = path.endsWith(matchPath) ? ' active' : '';
       return '<a href="' + href + '" class="nav-item' + activeClass + '">' +
         '<span class="nav-item-left">' + iconSvg + '<span>' + label + '</span></span>' +
         (badgeHtml || '') +
@@ -84,26 +85,26 @@
     var uname = user ? user.username : 'Monobloxian';
     var initial = uname.charAt(0).toUpperCase();
     var isStaff = user && (user.is_admin || (user.staff_role && user.staff_role !== 'user'));
-    var adminRow = isStaff ? item('/admin.html', ICONS.admin, 'Admin Panel', '') : '';
+    var adminRow = isStaff ? item('/admin.html', '/admin.html', ICONS.admin, 'Admin Panel', '') : '';
 
     var followersPill = (followers && followers > 0) ? '<span class="nav-pill-blue">' + followers + '</span>' : '';
     var invPill = (invCount && invCount > 0) ? '<span class="nav-pill-dark">' + invCount + '</span>' : '';
 
     sidebar.style.display = 'block';
     sidebar.innerHTML =
-      '<a href="/profile.html" class="sidebar-profile-row">' +
+      '<a href="/profile.html' + uidParam + '" class="sidebar-profile-row">' +
         '<div class="sidebar-mini-pic">' + initial + '</div>' +
         '<div class="sidebar-username">' + uname + '</div>' +
       '</a>' +
-      item('/index.html', ICONS.home, 'Home', '') +
-      item('/profile.html', ICONS.profile, 'Profile', '') +
-      item('/members.html', ICONS.friends, 'Followers', followersPill) +
-      item('/avatar.html', ICONS.avatar, 'Avatar', '') +
-      item('/profile.html#inventory', ICONS.inventory, 'Inventory', invPill) +
-      item('/catalog.html', ICONS.trade, 'Trade', '') +
-      item('/members.html', ICONS.groups, 'Communities', '') +
-      item('/index.html', ICONS.blog, 'Blog', '') +
-      item('/catalog.html', ICONS.store, 'Official Store', '') +
+      item('/index.html', '/index.html', ICONS.home, 'Home', '') +
+      item('/profile.html' + uidParam, '/profile.html', ICONS.profile, 'Profile', '') +
+      item('/members.html', '/members.html', ICONS.friends, 'Friends', followersPill) +
+      item('/avatar.html', '/avatar.html', ICONS.avatar, 'Avatar', '') +
+      item('/profile.html' + uidParam + '#inventory', '/inventory', ICONS.inventory, 'Inventory', invPill) +
+      item('/catalog.html', '/trade', ICONS.trade, 'Trade', '') +
+      item('/groups.html', '/groups.html', ICONS.groups, 'Groups', '') +
+      item('/index.html', '/blog', ICONS.blog, 'Blog', '') +
+      item('/catalog.html', '/catalog.html', ICONS.store, 'Official Store', '') +
       adminRow +
       '<a href="/catalog.html" class="sidebar-btn">Upgrade Now</a>';
   }
@@ -126,7 +127,7 @@
       var userBar = document.getElementById('user-bar');
       if (userBar) {
         userBar.innerHTML =
-          '<span><strong>' + u.username + '</strong></span>' +
+          '<a href="/profile.html?id=' + u.id + '" style="color:#fff; text-decoration:none;"><strong>' + u.username + '</strong></a>' +
           '<span class="monos-badge">M$ ' + Number(u.monos).toLocaleString() + '</span>' +
           '<button type="button" class="danger" style="padding:4px 9px; font-size:12px;" onclick="logoutUser()">Logout</button>';
       }
