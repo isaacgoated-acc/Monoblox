@@ -343,7 +343,11 @@
         });
 
         if (!filtered.length) {
-          grid.innerHTML = '<p style="color:#666; font-size:13px;">No catalog items found yet. Create items in Develop or Admin Panel!</p>';
+          grid.innerHTML =
+            '<div style="grid-column:1/-1;padding:16px;background:#f8f9fa;border:1px solid #ddd;border-radius:4px;">' +
+              '<strong>No catalog items found (0 items returned from database).</strong><br/>' +
+              '<span style="font-size:13px;color:#555;">Go to <a href="/develop.html" style="color:#0074bd;font-weight:700;">Develop</a> to upload a Hat, Shirt, Pants, or Gear, or check your Supabase <code>assets</code> table!</span>' +
+            '</div>';
           return;
         }
 
@@ -354,15 +358,14 @@
 
           var newRibbon = a.is_new ? '<div class="ribbon-new">NEW</div>' : '';
           var limitedTag = a.is_limited ? '<div class="tag-limited">LIMITED</div>' : '';
-          var premTag = a.is_premium_only ? '<img src="/images/Premium.png" alt="Premium" title="Premium Only" class="tag-prem-icon" />' : '';
-          var priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
-
-          return '<div class="c-card">' +
-            '<div class="c-thumb-wrap">' +
-              thumbHtml +
-              newRibbon +
-              limitedTag +
-              premTag +
+var premTag = a.is_premium_only ? '' : '';
+var priceLabel = Number(a.price_monos) === 0 ? 'FREE' : ('M$ ' + Number(a.price_monos).toLocaleString());
+return '' +
+'' +
+thumbHtml +
+newRibbon +
+limitedTag +
+premTag +
 '' +
 '' + a.name + '' +
 '' + (a.asset_type || 'Accessory') + '' +
@@ -379,7 +382,7 @@ buyItem(this.getAttribute('data-id'));
 }
 }
 async function buyItem(id) {
-var res = await fetch('/api/catalog/buy/' + id, { method: 'POST', credentials: 'same-origin' });
+var res = await fetch('/api/catalog/buy/' + id, { method: 'POST' });
 var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Purchased! New balance: M$ ' + data.monos + ' Monos');
@@ -389,9 +392,16 @@ async function loadCatalogItems() {
 var grid = document.getElementById('catalog-grid');
 try {
 var res = await fetch('/api/catalog');
-var data = await res.json();
+var text = await res.text();
+var data;
+try {
+data = JSON.parse(text);
+} catch (parseErr) {
+grid.innerHTML = 'API returned non-JSON (HTTP ' + res.status + '): ' + text.slice(0, 120) + '';
+return;
+}
 if (!res.ok) {
-grid.innerHTML = 'Catalog error: ' + (data.error || 'Failed to load') + '';
+grid.innerHTML = 'Catalog error (HTTP ' + res.status + '): ' + (data.error || 'Failed to load') + '';
 return;
 }
 allAssets = data.assets || [];
@@ -412,14 +422,11 @@ setCategory(this.getAttribute('data-cat'), this);
 });
 }
 document.getElementById('btn-get-monos').addEventListener('click', async function() {
-var res = await fetch('/api/daily-monos', { method: 'POST', credentials: 'same-origin' });
+var res = await fetch('/api/daily-monos', { method: 'POST' });
 var data = await res.json();
 if (!res.ok) return alert(data.error);
 alert('Claimed ' + data.reward + ' Monos!');
 location.reload();
 });
 loadCatalogItems();
-if (window.initMonobloxPage) {
-window.initMonobloxPage(false);
-}
 })();
