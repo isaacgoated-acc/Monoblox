@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monoblox - Groups</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .groups-shell {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    /* Left Group List Column (Like Image 1 & 3) */
+    .groups-left {
+      width: 190px;
+      flex-shrink: 0;
+    }
+
+    .btn-create-group {
+      width: 100%;
+      background: linear-gradient(180deg, #00b85c, #009448);
+      color: #fff;
+      font-size: 16px;
+      padding: 10px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .group-list-box {
+      background: #fff;
+      border: 1px solid #d4d4d4;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .group-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+color: #191919;
+}
+.group-list-item:hover, .group-list-item.active {
+background: #eef7ff;
+color: #0074bd;
+}
+.group-mini-emblem {
+width: 34px;
+height: 34px;
+border-radius: 3px;
+background: #0074bd;
+color: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 900;
+font-size: 14px;
+overflow: hidden;
+flex-shrink: 0;
+}
+.group-mini-emblem img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+/* Center Group Main Box */
+.groups-center {
+flex: 1;
+background: #fff;
+border: 1px solid #d4d4d4;
+border-radius: 3px;
+padding: 18px 22px;
+}
+.group-search-row {
+display: flex;
+gap: 6px;
+margin-bottom: 18px;
+padding-bottom: 12px;
+border-bottom: 1px solid #e3e3e3;
+}
+.group-search-row input {
+flex: 1;
+margin: 0;
+}
+.group-top-info {
+display: flex;
+gap: 20px;
+align-items: flex-start;
+margin-bottom: 16px;
+}
+.group-emblem-lg {
+width: 120px;
+height: 120px;
+border: 1px solid #ccc;
+border-radius: 4px;
+background: linear-gradient(135deg, #0074bd, #00a2ff);
+color: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 42px;
+font-weight: 900;
+overflow: hidden;
+flex-shrink: 0;
+}
+.group-emblem-lg img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+/* Classic Yellow Group Shout Box (Like Image 1 & 6) */
+.shout-box {
+background: #fff8dc;
+border: 1px solid #e6c245;
+padding: 12px 14px;
+border-radius: 3px;
+margin: 14px 0;
+font-size: 13px;
+color: #333;
+}
+.shout-meta {
+font-size: 11px;
+color: #0074bd;
+margin-top: 6px;
+font-weight: 700;
+}
+/* Group Sub-Tabs */
+.g-tabs {
+display: flex;
+border-bottom: 1px solid #ccc;
+margin: 18px 0 14px;
+}
+.g-tab {
+padding: 8px 18px;
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+border: 1px solid transparent;
+border-bottom: none;
+background: #f5f5f5;
+margin-right: 4px;
+}
+.g-tab.active {
+background: #fff;
+border-color: #ccc;
+color: #0074bd;
+}
+.wall-post {
+border-bottom: 1px solid #eee;
+padding: 10px 0;
+font-size: 13px;
+}
+.wall-post strong a {
+color: #0074bd;
+text-decoration: none;
+}
+
+
+
+
+
+Create a New Group (Costs M$ 100 Monos)
+Build your clan, studio, or community on Monoblox!
+Create Group (100 Monos)
+Cancel
+Create
+
+Loading groups...
+
+Search
+No groups created yet! Click the green Create button on the left to start the very first group for 100 Monos.
+var allGroups = [];
+var currentGroupId = null;
+var currentMembership = null;
+function renderGroupSidebar() {
+var q = document.getElementById('group-search').value.toLowerCase().trim();
+var list = document.getElementById('groups-sidebar-list');
+var filtered = allGroups.filter(function(g) {
+return !q || g.name.toLowerCase().includes(q);
+});
+if (!filtered.length) {
+list.innerHTML = 'No groups found.';
+return;
+}
+list.innerHTML = filtered.map(function(g) {
+var active = (g.id === currentGroupId) ? ' active' : '';
+var emb = g.emblem_url
+? ''
+: g.name.charAt(0).toUpperCase();
+return '' +
+'' + emb + '' +
+'' + g.name + '' +
+'';
+}).join('');
+}
+async function selectGroup(groupId) {
+currentGroupId = groupId;
+renderGroupSidebar();
+var summary = allGroups.find(function(x) { return x.id === groupId; });
+currentMembership = summary;
+var res = await fetch('/api/groups/' + groupId);
+if (!res.ok) return;
+var data = await res.json();
+var g = data.group;
+var embHtml = g.emblem_url
+? ''
+: g.name.charAt(0).toUpperCase();
+var actionBtn = '';
+if (summary && summary.is_member) {
+if (summary.my_rank_level < 255) {
+actionBtn = 'Leave Group';
+} else {
+actionBtn = '★ Group Owner';
+}
+} else {
+actionBtn = 'Join Group';
+}
+var shoutEditor = (summary && summary.my_rank_level >= 100)
+? ' Group Shout'
+: '';
+var membersHtml = (data.members || []).map(function(m) {
+var ver = m.is_verified ? '' : '';
+return '' +
+'' + m.username.charAt(0).toUpperCase() + '' +
+'' + m.username + ver + '' +
+'' + m.rank_name + '' +
+'';
+}).join('');
+var wallHtml = (data.wall || []).length ? data.wall.map(function(w) {
+return '' +
+'' + w.username + ' ' +
+'• ' + new Date(w.created_at).toLocaleString() + '' +
+'' + w.message + '' +
+'';
+}).join('') : 'No wall posts yet.';
+document.getElementById('group-detail-view').innerHTML =
+'' +
+'' + embHtml + '' +
+'' +
+'' + g.name + '' +
+'' +
+'Owned By: ' + data.owner_username + ' • ' +
+'Members: ' + data.members.length + ' • ' +
+'My Rank: ' + (summary ? summary.my_rank : 'Guest') + '' +
+'' +
+'' + (g.description || 'Welcome to our Monoblox group!') + '' +
+actionBtn +
+'' +
+'' +
+'' +
+'' + (g.shout_text || 'No active group shout.') + '' +
+'— ' + (g.shout_author || data.owner_username) + '' +
+shoutEditor +
+'' +
+'' +
+'Members (' + data.members.length + ')' +
+'Wall (' + data.wall.length + ')' +
+'' +
+'' + membersHtml + '' +
+'' +
+'' +
+'' +
+'Post' +
+'' +
+wallHtml +
+'';
+}
+function switchGroupTab(tab) {
+document.getElementById('gview-members').style.display = (tab === 'members') ? 'flex' : 'none';
+document.getElementById('gview-wall').style.display = (tab === 'wall') ? 'block' : 'none';
+document.getElementById('gtab-members').className = 'g-tab' + (tab === 'members' ? ' active' : '');
+document.getElementById('gtab-wall').className = 'g-tab' + (tab === 'wall' ? ' active' : '');
+}
+async function submitCreateGroup() {
+var res = await fetch('/api/groups', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+name: document.getElementById('cg-name').value,
+emblem_url: document.getElementById('cg-emblem').value,
+description: document.getElementById('cg-desc').value
+})
+});
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+alert('Group created for 100 Monos!');
+location.reload();
+}
+async function joinGroup(id) {
+var res = await fetch('/api/groups/' + id + '/join', { method: 'POST' });
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+location.reload();
+}
+async function leaveGroup(id) {
+var res = await fetch('/api/groups/' + id + '/leave', { method: 'POST' });
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+location.reload();
+}
+async function postShout(id) {
+var res = await fetch('/api/groups/' + id + '/shout', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ shout_text: document.getElementById('shout-input').value })
+});
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+selectGroup(id);
+}
+async function postWall(id) {
+var res = await fetch('/api/groups/' + id + '/wall', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ message: document.getElementById('wall-input').value })
+});
+var data = await res.json();
+if (!res.ok) return alert(data.error);
+selectGroup(id);
+}
+initMonobloxPage(true).then(async function(me) {
+if (!me) return;
+var res = await fetch('/api/groups');
+var data = await res.json();
+allGroups = data.groups || [];
+if (allGroups.length) {
+selectGroup(allGroups.id);
+} else {
+renderGroupSidebar();
+}
+});
