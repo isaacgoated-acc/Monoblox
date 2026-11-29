@@ -1,4 +1,21 @@
 (function() {
+  // Automatically attach saved session token to every /api/ fetch request
+  var origFetch = window.fetch;
+  window.fetch = function(url, options) {
+    options = options || {};
+    options.credentials = 'same-origin';
+    var token = localStorage.getItem('monoblox_token');
+    if (token && typeof url === 'string' && url.indexOf('/api/') === 0) {
+      options.headers = options.headers || {};
+      if (options.headers instanceof Headers) {
+        options.headers.set('Authorization', 'Bearer ' + token);
+      } else {
+        options.headers['Authorization'] = 'Bearer ' + token;
+      }
+    }
+    return origFetch.call(this, url, options);
+  };
+
   var ICONS = {
     menu: '<svg class="nav-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
     home: '<svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
@@ -49,7 +66,7 @@
           '</div>' +
           '<input class="top-search" placeholder="Search" onkeydown="if(event.key===\'Enter\') window.location.href=\'/members.html\'" />' +
         '</div>' +
-        '<div id="user-bar" class="nav-right">Loading...</div>';
+        '<div id="user-bar" class="nav-right">Guest</div>';
     }
 
     var isHome = window.location.pathname === '/' || window.location.pathname.endsWith('/index.html');
@@ -117,46 +134,54 @@
       '<a href="/catalog.html" class="sidebar-btn">Upgrade Now</a>';
   }
 
-  window.initMonoblox
-Page = async function(requireLogin) {
-ensureChrome();
-try {
-var res = await fetch('/api/me', { credentials: 'same-origin' });
-if (!res.ok) {
-localStorage.removeItem('monoblox_cached_user');
-var ub = document.getElementById('user-bar');
-if (ub) ub.innerHTML = 'Login / Sign Up';
-if (requireLogin) window.location.href = '/index.html';
-return null;
-}
-var data = await res.json();
-var u = data.user;
-try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
-var userBar = document.getElementById('user-bar');
-if (userBar) {
-userBar.innerHTML =
-'' + u.username + '' +
-'M$ ' + Number(u.monos).toLocaleString() + '' +
-'Logout';
-}
-var sidebar = document.getElementById('sidebar');
-if (sidebar) {
-renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
-}
-return data;
-} catch (err) {
-console.error('Navbar auth check error:', err);
-return null;
-}
-};
-window.logoutUser = async function() {
-localStorage.removeItem('monoblox_cached_user');
-await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
-window.location.href = '/index.html';
-};
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', ensureChrome);
-} else {
-ensureChrome();
-}
+  window.initMonobloxPage = async function(requireLogin) {
+    ensureChrome();
+
+    try {
+      var res = await fetch('/api/me');
+      if (!res.ok) {
+        localStorage.removeItem('monoblox_cached_user');
+        localStorage.removeItem('monoblox_token');
+        var ub = document.getElementById('user-bar');
+        if (ub) ub.innerHTML = '<a href="/index.html" style="color:#fff; font-weight:800; text-decoration:none;">Login / Sign Up</a>';
+        if (requireLogin) window.location.href = '/index.html';
+        return null;
+      }
+
+      var data = await res.json();
+      var u = data.user;
+      try { localStorage.setItem('monoblox_cached_user', JSON.stringify(u)); } catch (e) {}
+
+      var userBar = document.getElementById('user-bar');
+      if (userBar) {
+        userBar.innerHTML =
+          '<a href="/profile.html?id=' + u.id + '" style="color:#fff; text-decoration:none;"><strong>' + u.username + '</strong></a>' +
+          '<span class="monos-badge">M\$ ' + Number(u.monos).toLocaleString() + '</span>' +
+          '<button type="button" class="danger" style="padding:4px 9px; font-size:12px;" onclick="logoutUser()">Logout</button>';
+      }
+
+      var sidebar = document.getElementById('sidebar');
+      if (sidebar) {
+        renderSidebarLinks(sidebar, u, data.followers, (data.inventory || []).length);
+      }
+
+      return data;
+    } catch (err) {
+      console.error('Navbar auth check error:', err);
+      return null;
+    }
+  };
+
+  window.logoutUser = async function() {
+    localStorage.removeItem('monoblox_cached_user');
+    localStorage.removeItem('monoblox_token');
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/index.html';
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureChrome);
+  } else {
+    ensureChrome();
+  }
 })();
