@@ -162,7 +162,7 @@ app.get('/api/me', auth, async (req, res) => {
   res.json({ user, followers: followers || 0, following: following || 0, inventory: inventory || [] });
 });
 
-// --- PUBLIC USER PROFILE BY ID (/api/users/:id) ---
+// --- PUBLIC USER PROFILE BY ID ---
 app.get('/api/users/:id', async (req, res) => {
   const targetId = parseInt(req.params.id, 10);
   if (isNaN(targetId)) return res.status(400).json({ error: 'Invalid user ID.' });
@@ -180,7 +180,6 @@ app.get('/api/users/:id', async (req, res) => {
   const { data: inventory } = await supabase.from('user_inventory').select('*, assets(*)').eq('user_id', targetId);
   const { data: creations } = await supabase.from('assets').select('*').eq('creator_id', targetId).order('id', { ascending: false });
 
-  // Check if logged-in viewer follows this profile
   let isFollowing = false;
   const token = req.cookies.monoblox_session;
   if (token) {
@@ -201,7 +200,6 @@ app.get('/api/users/:id', async (req, res) => {
   });
 });
 
-// Update Own Profile Bio / Status
 app.post('/api/profile/bio', auth, async (req, res) => {
   const bio = String(req.body.bio || '').slice(0, 300);
   const { error } = await supabase.from('users').update({ bio: bio }).eq('id', req.user.id);
@@ -233,12 +231,159 @@ app.post('/api/follow/:targetId', auth, async (req, res) => {
   const targetId = parseInt(req.params.targetId, 10);
   if (targetId === req.user.id) return res.status(400).json({ error: 'You cannot follow yourself.' });
   const { error } = await supabase.from('follows').insert([{ follower_id: req.user.id, following_id: targetId }]);
-if (error) return res.status(400).json({ error: 'Already following or invalid player.' });
-res.json({ success: true });
+  if (error) return res.status(400).json({ error: 'Already following or invalid player.' });
+  res.json({ success: true });
 });
+
 app.delete('/api/follow/:targetId', auth, async (req, res) => {
 const targetId = parseInt(req.params.targetId, 10);
 await supabase.from('follows').delete().eq('follower_id', req.user.id).eq('following_id', targetId);
+res.json({ success: true });
+});
+// =========================================================================
+// GROUPS SYSTEM (100 Monos to Create, Join/Leave, Shout, Wall & Members)
+// =========================================================================
+app.get('/api/groups', async (req, res) => {
+const { data: groups, error } = await supabase.from('groups').select('*').order('id', { ascending: true });
+if (error) return res.status(500).json({ error: error.message });
+const { data: allUsers } = await supabase.from('users').select('id, username, is_verified, is_premium');
+const userMap = {};
+(allUsers || []).forEach(function(u) { userMap[u.id] = u; });
+const { data: memberships } = await supabase.from('group_members').select('*');
+let myUserId = null;
+const token = req.cookies.monoblox_session;
+if (token) {
+try { myUserId = jwt.verify(token, process.env.JWT_SECRET).id; } catch (e) {}
+}
+const enriched = (groups || []).map(function(g) {
+const members = (memberships || []).filter(function(m) { return m.group_id === g.id; });
+const myMem = myUserId ? members.find(function(m) { return m.user_id === myUserId; }) : null;
+return {
+id: g.id,
+owner_id: g.owner_id,
+owner_username: userMap[g.owner_id] ? userMap[g.owner_id].username : ('User #' + g.owner_id),
+name: g.name,
+description: g.description,
+emblem_url: g.emblem_url,
+shout_text: g.shout_text,
+shout_author: g.shout_author,
+shout_updated_at: g.shout_updated_at,
+member_count: members.length,
+is_member: Boolean(myMem),
+my_rank: myMem ? myMem.rank_name : 'Guest',
+my_rank_level: myMem ? myMem.rank_level : 0
+};
+});
+res.json({ groups: enriched });
+});
+app.get('/api/groups/:id', async (req, res) => {
+const groupId = parseInt(req.params.id, 10);
+const { data: group, error } = await supabase.from('groups').select('*').eq('id', groupId).single();
+if (error || !group) return res.status(404).json({ error: 'Group not found.' });
+const { data: allUsers } = await supabase.from('users').select('id, username, is_verified, is_premium');
+const userMap = {};
+(allUsers || []).forEach(function(u) { userMap[u.id] = u; });
+const { data: rawMembers } = await supabase.from('group_members').select('*').eq('group_id', groupId).order('rank_level', { ascending: false });
+const members = (rawMembers || []).map(function(m) {
+const u = userMap[m.user_id] || { id: m.user_id, username: 'User #' + m.user_id };
+return {
+user_id: m.user_id,
+username: u.username,
+is_verified: Boolean(u.is_verified),
+is_premium: Boolean(u.is_premium),
+rank_name: m.rank_name,
+rank_level: m.rank_level
+};
+});
+const { data: wall } = await supabase.from('group_wall').select('*').eq('group_id', groupId).order('id', { ascending: false }).limit(30);
+res.json({
+group: group,
+owner_username: userMap[group.owner_id] ? userMap[group.owner_id].username : ('User #' + group.owner_id),
+members: members,
+wall: wall || []
+});
+});
+// Create Group (Costs 100 Monos!)
+app.post('/api/groups', auth, rateLimit(5, 60000), async (req, res) => {
+const { name, description, emblem_url } = req.body;
+if (!name || name.trim().length < 3 || name.trim().length > 45) {
+return res.status(400).json({ error: 'Group name must be 3-45 characters.' });
+}
+const { data: user } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+if (!user || Number(user.monos) < 100) {
+return res.status(400).json({ error: 'You need 100 Monos to create a Group!' });
+}
+const { data: group, error } = await supabase.from('groups').insert([{
+owner_id: user.id,
+name: name.trim(),
+description: (description || '').trim(),
+emblem_url: (emblem_url || '').trim(),
+shout_text: 'Welcome to ' + name.trim() + '!',
+shout_author: user.username
+}]).select().single();
+if (error) {
+if (error.code === '23505') return res.status(400).json({ error: 'A group with that name already exists.' });
+return res.status(400).json({ error: error.message });
+}
+// Deduct 100 Monos and record transaction
+const newBalance = Number(user.monos) - 100;
+await supabase.from('users').update({ monos: newBalance }).eq('id', user.id);
+await supabase.from('monos_transactions').insert([{ sender_id: user.id, amount: 100, reason: 'Created Group: ' + group.name }]);
+// Add creator as Owner (rank 255)
+await supabase.from('group_members').insert([{
+group_id: group.id,
+user_id: user.id,
+rank_name: 'Owner',
+rank_level: 255
+}]);
+res.json({ group: group, monos: newBalance });
+});
+app.post('/api/groups/:id/join', auth, async (req, res) => {
+const groupId = parseInt(req.params.id, 10);
+const { error } = await supabase.from('group_members').insert([{
+group_id: groupId,
+user_id: req.user.id,
+rank_name: 'Member',
+rank_level: 1
+}]);
+if (error) return res.status(400).json({ error: 'Already in this group.' });
+res.json({ success: true });
+});
+app.post('/api/groups/:id/leave', auth, async (req, res) => {
+const groupId = parseInt(req.params.id, 10);
+const { data: group } = await supabase.from('groups').select('owner_id').eq('id', groupId).single();
+if (group && group.owner_id === req.user.id) {
+return res.status(400).json({ error: 'Group owners cannot leave their own group.' });
+}
+await supabase.from('group_members').delete().eq('group_id', groupId).eq('user_id', req.user.id);
+res.json({ success: true });
+});
+app.post('/api/groups/:id/shout', auth, async (req, res) => {
+const groupId = parseInt(req.params.id, 10);
+const shout = String(req.body.shout_text || '').slice(0, 255);
+const { data: mem } = await supabase.from('group_members').select('rank_level').eq('group_id', groupId).eq('user_id', req.user.id).single();
+if (!mem || mem.rank_level < 100) {
+return res.status(403).json({ error: 'Only Group Owners or Officers can post shouts.' });
+}
+await supabase.from('groups').update({
+shout_text: shout,
+shout_author: req.user.username,
+shout_updated_at: new Date().toISOString()
+}).eq('id', groupId);
+res.json({ success: true });
+});
+app.post('/api/groups/:id/wall', auth, rateLimit(10, 60000), async (req, res) => {
+const groupId = parseInt(req.params.id, 10);
+const message = String(req.body.message || '').trim().slice(0, 400);
+if (!message) return res.status(400).json({ error: 'Wall post cannot be empty.' });
+const { data: mem } = await supabase.from('group_members').select('user_id').eq('group_id', groupId).eq('user_id', req.user.id).single();
+if (!mem) return res.status(403).json({ error: 'Join the group first to post on the wall!' });
+await supabase.from('group_wall').insert([{
+group_id: groupId,
+user_id: req.user.id,
+username: req.user.username,
+message: message
+}]);
 res.json({ success: true });
 });
 // --- AVATAR & OUTFITS ---
