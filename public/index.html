@@ -1,130 +1,186 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-Monoblox - Home
-Powering Imagination
-Play classic 2018 worlds, customize your R6 or R15 Monobloxian, and collect Monos every day!
-Sign Up & Start Building
+  <meta charset="UTF-8" />
+  <title>Monoblox - Home</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="navbar" class="navbar"></div>
 
+  <!-- Logged-Out Landing Page -->
+  <div id="logged-out-view" class="main-content">
+    <div class="hero-banner">
+      <div style="max-width:520px;">
+        <img src="/images/Monoblox.png" alt="Monoblox" style="height:74px; margin-bottom:14px;" />
+        <h1 style="font-size:34px; margin-bottom:10px;">Powering Imagination</h1>
+        <p style="font-size:16px; line-height:1.5;">
+          Play classic 2018 worlds, customize your R6 or R15 Monobloxian, and collect <strong>Monos</strong> every day!
+        </p>
+      </div>
 
-Sign Up (100 Free Monos)
-Login
-WHAT IS MONOBLOX?
-Monoblox is the best place to imagine with friends—create adventures, play 2018 games, dress up your character, and follow creators.
-M
+      <div class="signup-box">
+        <h3 style="text-align:center; margin-bottom:10px;">Sign Up & Start Building</h3>
+        <input id="username" placeholder="Username (3-20 chars)" />
+        <input id="password" type="password" placeholder="Password" />
+        <button type="button" style="width:100%; margin-top:8px; padding:10px;" onclick="doAuth('register')">Sign Up (100 Free Monos)</button>
+        <button type="button" class="secondary" style="width:100%; margin-top:6px; padding:10px;" onclick="doAuth('login')">Login</button>
+        <p id="msg" style="color:red; font-size:12px; margin-top:8px; text-align:center; font-weight:bold;"></p>
+      </div>
+    </div>
 
+    <div class="card" style="text-align:center;">
+      <h3>WHAT IS MONOBLOX?</h3>
+      <p style="color:#555; max-width:650px; margin:10px auto; font-size:14px; line-height:1.5;">
+        Monoblox is the best place to imagine with friends—create adventures, play 2018 games, dress up your character, and follow creators.
+      </p>
+    </div>
+  </div>
 
-Hello!
-0 Followers • 0 Following
-★ Claim Daily Monos
+  <!-- Logged-In Dashboard -->
+  <div id="logged-in-view" class="layout" style="display:none;">
+    <div id="sidebar" class="sidebar"></div>
 
-Friends
-See All
+    <div class="main-content">
+      <div class="hello-banner">
+        <a id="hello-avatar-link" href="/profile.html" style="text-decoration:none;">
+          <div id="avatar-initial" class="avatar-circle">M</div>
+        </a>
+        <div>
+          <h2 id="welcome-title" style="font-size:28px;">Hello!</h2>
+          <p id="follow-stats" style="color:#555; font-size:14px; margin:4px 0 10px;">0 Followers • 0 Following</p>
+          <button type="button" class="secondary" style="padding:6px 14px; font-size:12px;" onclick="claimDaily()">★ Claim Daily Monos</button>
+        </div>
+      </div>
 
-Loading Friends...
-Continue Playing
-See All
+      <div class="section-header">
+        <h3 id="members-header">Friends</h3>
+        <a href="/members.html" class="see-all">See All</a>
+      </div>
+      <div id="people-strip" class="people-strip">Loading Friends...</div>
 
-Loading games...
-Featured Catalog
-See All
+      <div class="section-header">
+        <h3>Continue Playing</h3>
+        <a href="/games.html" class="see-all">See All</a>
+      </div>
+      <div id="home-games" class="card-grid">Loading games...</div>
 
-Loading catalog...
+      <div class="section-header">
+        <h3>Featured Catalog</h3>
+        <a href="/catalog.html" class="see-all">See All</a>
+      </div>
+      <div id="home-catalog" class="card-grid">Loading catalog...</div>
+    </div>
+  </div>
 
-async function doAuth(type) {
-const msg = document.getElementById('msg');
-msg.innerText = 'Connecting...';
-try {
-const res = await fetch('/api/' + type, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-username: document.getElementById('username').value,
-password: document.getElementById('password').value
-})
-});
-const data = await res.json();
-if (!res.ok) {
-msg.innerText = data.error || 'Error creating account.';
-return;
-}
-if (data.token) {
-localStorage.setItem('monoblox_token', data.token);
-}
-if (data.user) {
-localStorage.setItem('monoblox_cached_user', JSON.stringify(data.user));
-}
-location.reload();
-} catch (err) {
-msg.innerText = 'Network error: ' + err.message;
-}
-}
-async function claimDaily() {
-const res = await fetch('/api/daily-monos', { method: 'POST' });
-const data = await res.json();
-if (!res.ok) return alert(data.error);
-alert('Claimed ' + data.reward + ' Monos!');
-location.reload();
-}
-function playGame() {
-window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
-}
-initMonobloxPage(false).then(async function(data) {
-if (!data) return;
-document.getElementById('logged-out-view').style.display = 'none';
-document.getElementById('logged-in-view').style.display = 'flex';
-const u = data.user;
-const ver = u.is_verified ? '' : '';
-const prem = u.is_premium ? '' : '';
-document.getElementById('hello-avatar-link').href = '/profile.html?id=' + u.id;
-document.getElementById('avatar-initial').innerText = u.username.charAt(0).toUpperCase();
-document.getElementById('welcome-title').innerHTML = 'Hello, ' + u.username + '!' + ver + prem;
-document.getElementById('follow-stats').innerText = data.followers + ' Followers • ' + data.following + ' Following';
-try {
-const usersRes = await fetch('/api/users');
-const usersData = await usersRes.json();
-const users = usersData.users || [];
-document.getElementById('members-header').innerText = 'Friends (' + users.length + ')';
-document.getElementById('people-strip').innerHTML = users.map(function(p) {
-const pVer = p.is_verified ? '' : '';
-return '' +
-'' + p.username.charAt(0).toUpperCase() + '' +
-'' + p.username + pVer + '';
-}).join('');
-} catch (e) {}
-try {
-const gamesRes = await fetch('/api/games');
-const gamesData = await gamesRes.json();
-const games = gamesData.games || [];
-document.getElementById('home-games').innerHTML = games.length ? games.map(function(g) {
-const thumb = g.thumbnail_url
-? ''
-: '' + g.name + '';
-return '' +
-thumb +
-'' +
-'' + g.name + '' +
-'2018 Classic Place' +
-'' +
-'▶ Play' +
-'';
-}).join('') : 'No games published yet.';
-} catch (e) {}
-try {
-const catRes = await fetch('/api/catalog');
-const catData = await catRes.json();
-const assets = catData.assets || [];
-document.getElementById('home-catalog').innerHTML = assets.length ? assets.slice(0, 6).map(function(a) {
-const thumb = a.thumbnail_url
-? ''
-: '' + a.asset_type + '';
-return '' +
-thumb +
-'' +
-'' + a.name + '' +
-'M$ ' + a.price_monos + '' +
-'View' +
-'';
-}).join('') : 'No catalog items yet.';
-} catch (e) {}
-});
+  <script src="/nav.js"></script>
+  <script>
+    async function doAuth(type) {
+      const msg = document.getElementById('msg');
+      msg.innerText = 'Connecting...';
+      try {
+        const res = await fetch('/api/' + type, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.innerText = data.error || 'Error creating account.';
+          return;
+        }
+        if (data.token) {
+          localStorage.setItem('monoblox_token', data.token);
+        }
+        if (data.user) {
+          localStorage.setItem('monoblox_cached_user', JSON.stringify(data.user));
+        }
+        location.reload();
+      } catch (err) {
+        msg.innerText = 'Network error: ' + err.message;
+      }
+    }
+
+    async function claimDaily() {
+      const res = await fetch('/api/daily-monos', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      alert('Claimed ' + data.reward + ' Monos!');
+      location.reload();
+    }
+
+    function playGame() {
+      window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
+    }
+
+    initMonobloxPage(false).then(async function(data) {
+      if (!data) return;
+      document.getElementById('logged-out-view').style.display = 'none';
+      document.getElementById('logged-in-view').style.display = 'flex';
+
+      const u = data.user;
+      const ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" title="Verified" class="icon-badge-lg" />' : '';
+      const prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" title="' + (u.premium_tier || 'Premium') + '" class="icon-badge-lg" />' : '';
+      document.getElementById('hello-avatar-link').href = '/profile.html?id=' + u.id;
+      document.getElementById('avatar-initial').innerText = u.username.charAt(0).toUpperCase();
+      document.getElementById('welcome-title').innerHTML = 'Hello, ' + u.username + '!' + ver + prem;
+      document.getElementById('follow-stats').innerText = data.followers + ' Followers • ' + data.following + ' Following';
+
+      try {
+        const usersRes = await fetch('/api/users');
+        const usersData = await usersRes.json();
+        const users = usersData.users || [];
+        document.getElementById('members-header').innerText = 'Friends (' + users.length + ')';
+        document.getElementById('people-strip').innerHTML = users.map(function(p) {
+          const pVer = p.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-sm" style="height:12px;" />' : '';
+          return '<div class="person-chip" onclick="window.location.href=\'/profile.html?id=' + p.id + '\'">' +
+            '<div class="mini-avatar">' + p.username.charAt(0).toUpperCase() + '</div>' +
+            '<span>' + p.username + pVer + '</span></div>';
+        }).join('');
+      } catch (e) {}
+
+      try {
+        const gamesRes = await fetch('/api/games');
+        const gamesData = await gamesRes.json();
+        const games = gamesData.games || [];
+        document.getElementById('home-games').innerHTML = games.length ? games.map(function(g) {
+          const thumb = g.thumbnail_url
+            ? '<div class="tile-thumb" style="padding:0; background:#000;"><img src="' + g.thumbnail_url + '" alt="' + g.name + '" style="width:100%; height:100%; object-fit:cover;" /></div>'
+            : '<div class="tile-thumb">' + g.name + '</div>';
+
+          return '<div class="tile-card">' +
+            thumb +
+            '<div class="tile-body">' +
+              '<div class="tile-title">' + g.name + '</div>' +
+              '<div class="tile-sub">2018 Classic Place</div>' +
+              '<div class="rating-bar"><div class="rating-fill"></div></div>' +
+              '<button type="button" style="width:100%;" onclick="playGame()">▶ Play</button>' +
+            '</div></div>';
+        }).join('') : '<p>No games published yet.</p>';
+      } catch (e) {}
+
+      try {
+        const catRes = await fetch('/api/catalog');
+        const catData = await catRes.json();
+        const assets = catData.assets || [];
+        document.getElementById('home-catalog').innerHTML = assets.length ? assets.slice(0, 6).map(function(a) {
+          const thumb = a.thumbnail_url
+            ? '<div class="tile-thumb" style="padding:0; background:#fff; border-bottom:1px solid #eee;"><img src="' + a.thumbnail_url + '" alt="' + a.name + '" style="width:100%; height:100%; object-fit:contain;" /></div>'
+            : '<div class="tile-thumb" style="background:linear-gradient(135deg,#393b3d,#656668);">' + a.asset_type + '</div>';
+
+          return '<div class="tile-card">' +
+            thumb +
+            '<div class="tile-body">' +
+              '<div class="tile-title">' + a.name + '</div>' +
+              '<div class="price">M$ ' + a.price_monos + '</div>' +
+              '<button type="button" class="secondary" style="width:100%;" onclick="window.location.href=\'/catalog.html\'">View</button>' +
+            '</div></div>';
+        }).join('') : '<p>No catalog items yet.</p>';
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
