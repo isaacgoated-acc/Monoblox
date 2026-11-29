@@ -11,7 +11,6 @@
     .item-top-grid { display: grid; grid-template-columns: 340px 1fr; gap: 32px; align-items: start; }
     @media (max-width: 760px) { .item-top-grid { grid-template-columns: 1fr; } }
 
-    /* Left Preview Box (Ref) */
     .preview-col { display: flex; flex-direction: column; }
     .item-preview-box { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #191b1d; border: 1px solid #393b3d; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 22px; font-weight: 900; color: #bdbebe; }
     .item-preview-box img { width: 100%; height: 100%; object-fit: contain; }
@@ -24,7 +23,6 @@
     .share-btn-2022 { background: transparent; border: none; color: #bdbebe; font-size: 16px; cursor: pointer; padding: 2px 6px; }
     .share-btn-2022:hover { color: #fff; }
 
-    /* Right Details Column (Ref) */
     .item-title-2022 { font-size: 32px; font-weight: 800; margin: 0 0 6px; color: #fff; line-height: 1.15; }
     .item-creator-row { font-size: 14px; color: #bdbebe; margin-bottom: 16px; display: flex; align-items: center; gap: 4px; }
     .item-creator-row a { color: #bdbebe; text-decoration: underline; font-weight: 600; }
@@ -32,7 +30,6 @@
     .inline-badge-icon { width: 16px; height: 16px; vertical-align: middle; }
     .item-hr { border: none; border-top: 1px solid #393b3d; margin: 14px 0 18px; }
 
-    /* Price + Buy Row (Ref) */
     .price-action-row { display: grid; grid-template-columns: 110px 1fr 200px; align-items: center; gap: 12px; margin-bottom: 18px; }
     @media (max-width: 560px) { .price-action-row { grid-template-columns: 80px 1fr; } .price-action-row .buy-wrap { grid-column: 1 / -1; } }
     .meta-label { font-size: 14px; color: #bdbebe; font-weight: 600; }
@@ -41,11 +38,9 @@
     .btn-buy-ref:hover { background: #009960; }
     .btn-buy-ref.owned { background: #393b3d; color: #bdbebe; cursor: default; }
 
-    /* Metadata Table (Ref) */
     .item-fields-grid { display: grid; grid-template-columns: 110px 1fr; row-gap: 14px; column-gap: 12px; font-size: 14px; margin-top: 8px; }
     .field-val { color: #fff; line-height: 1.5; white-space: pre-wrap; }
 
-    /* Recommended Section */
     .sec-head-2022 { font-size: 19px; font-weight: 800; margin: 38px 0 12px; display: flex; justify-content: space-between; align-items: center; }
     .sec-head-2022 a { color: #fff; font-size: 13px; text-decoration: none; }
     .rel-grid-2022 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
@@ -158,7 +153,6 @@
           '</div>' +
         '</div>';
 
-      // Try On toggle
       var tryBtn = document.getElementById('try-on-btn');
       var tryingOn = false;
       tryBtn.addEventListener('click', function() {
@@ -170,7 +164,6 @@
         msg.innerText = tryingOn ? ('Previewing "' + item.name + '" on your avatar.') : '';
       });
 
-      // 3D toggle
       var btn3d = document.getElementById('view-3d-btn');
       var is3d = false;
       btn3d.addEventListener('click', function() {
@@ -184,7 +177,6 @@
         }
       });
 
-      // Favorite toggle
       var favBtn = document.getElementById('fav-btn');
       var faved = false;
       favBtn.addEventListener('click', function() {
@@ -194,7 +186,6 @@
         document.getElementById('fav-count').innerText = faved ? '1' : '0';
       });
 
-      // Share link copy
       document.getElementById('share-btn').addEventListener('click', function() {
         if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
         var msg = document.getElementById('buy-msg');
@@ -202,7 +193,6 @@
         msg.innerText = 'Item link copied to clipboard!';
       });
 
-      // Buy action
       var buyBtn = document.getElementById('buy-btn');
       if (buyBtn) {
         buyBtn.addEventListener('click', async function() {
@@ -223,8 +213,14 @@
               buyBtn.innerText = 'Buy';
               return;
             }
+            if (typeof data.monos === 'number') {
+              currentUser.monos = data.monos;
+              try { localStorage.setItem('monoblox_cached_user', JSON.stringify(currentUser)); } catch (e) {}
+              var badge = document.querySelector('.monos-badge');
+              if (badge) badge.textContent = 'M$ ' + Number(data.monos).toLocaleString();
+            }
             msg.style.color = '#00b06f';
-            msg.innerText = 'Purchased! You can equip this item on your Avatar page.';
+            msg.innerText = 'Purchased! New balance: M$ ' + Number(currentUser.monos || 0).toLocaleString();
             buyBtn.className = 'btn-buy-ref owned';
             buyBtn.innerText = 'Owned';
             if (window.initMonobloxPage) window.initMonobloxPage(false);
