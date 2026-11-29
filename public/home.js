@@ -16,23 +16,21 @@ var authMode = 'register';
     for (var d = 1; d <= 31; d++) {
       daysHtml += '<option>' + d + '</option>';
     }
-    bdaySelects.innerHTML = daysHtml;
+    bdaySelects[1].innerHTML = daysHtml;
 
     var yearsHtml = '<option>Year</option>';
     for (var y = 2020; y >= 1925; y--) {
       yearsHtml += '<option>' + y + '</option>';
     }
-    bdaySelects.innerHTML = yearsHtml;
+    bdaySelects[2].innerHTML = yearsHtml;
   }
 
-  // Instant auto-login view before /api/me finishes responding
-  var savedToken = localStorage.getItem('monoblox_token');
   var cachedUser = null;
   try {
     cachedUser = JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null');
   } catch (e) {}
 
-  if (savedToken && cachedUser && cachedUser.username) {
+  if (cachedUser && cachedUser.username) {
     document.getElementById('navbar').style.display = 'flex';
     document.getElementById('logged-out-view').style.display = 'none';
     document.getElementById('logged-in-view').style.display = 'flex';
@@ -71,6 +69,7 @@ async function submitAuth() {
     var res = await fetch('/api/' + authMode, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({
         username: document.getElementById('username').value,
         password: document.getElementById('password').value
@@ -90,7 +89,7 @@ async function submitAuth() {
 }
 
 async function claimDaily() {
-  var res = await fetch('/api/daily-monos', { method: 'POST' });
+  var res = await fetch('/api/daily-monos', { method: 'POST', credentials: 'include' });
   var data = await res.json();
   if (!res.ok) return alert(data.error);
   alert('Claimed ' + data.reward + ' Monos!');
@@ -101,8 +100,24 @@ function playGame() {
   window.location.href = 'monoblox-player://1+launchmode:play+placelauncherurl:' + window.location.origin + '/game/PlaceLauncher.ashx';
 }
 
-initMonobloxPage(false).then(async function(data) {
-  if (!data) {
+async function loadHomeDashboard() {
+  var data = null;
+  try {
+    var meRes = await fetch('/api/me', { credentials: 'include' });
+    if (meRes.ok) {
+      data = await meRes.json();
+      if (data.user) {
+        localStorage.setItem('monoblox_cached_user', JSON.stringify(data.user));
+      }
+    }
+  } catch (e) {}
+
+  var u = data && data.user ? data.user : null;
+  if (!u) {
+    try { u = JSON.parse(localStorage.getItem('monoblox_cached_user') || 'null'); } catch (e) {}
+  }
+
+  if (!u || !u.username) {
     document.getElementById('navbar').style.display = 'none';
     document.getElementById('logged-out-view').style.display = 'flex';
     document.getElementById('logged-in-view').style.display = 'none';
@@ -113,7 +128,6 @@ initMonobloxPage(false).then(async function(data) {
   document.getElementById('logged-out-view').style.display = 'none';
   document.getElementById('logged-in-view').style.display = 'flex';
 
-  var u = data.user;
   var ver = u.is_verified ? '<img src="/images/Verified.png" alt="Verified" class="icon-badge-lg" />' : '';
   var prem = u.is_premium ? '<img src="/images/Premium.png" alt="Premium" class="icon-badge-lg" />' : '';
   document.getElementById('welcome-title').innerHTML = 'Home — ' + u.username + ver + prem;
@@ -163,4 +177,6 @@ initMonobloxPage(false).then(async function(data) {
       '</div>';
     }).join('') : '<p style="color:#bdbebe;font-size:13px;">No Avatar Shop items yet.</p>';
   } catch (e) {}
-});
+}
+
+loadHomeDashboard();
