@@ -2,279 +2,236 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Monoblox - Develop</title>
-  <link rel="stylesheet" href="/style.css" />
-  <style>
-    .dev-shell {
-      background: #fff;
-      border-radius: 3px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-      padding: 18px 22px;
-    }
+  <title>Monoblox - Develop<title>
+.dev-shell {
+background: #fff;
+border-radius: 3px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+padding: 18px 22px;
+}
+.dev-top-tabs {
+display: flex;
+border-bottom: 1px solid #ccc;
+margin-bottom: 16px;
+}
+.dev-top-tab {
+padding: 9px 18px;
+font-size: 14px;
+font-weight: 700;
+background: #f2f2f2;
+border: 1px solid #ccc;
+border-bottom: none;
+margin-right: 4px;
+cursor: pointer;
+color: #393b3d;
+}
+.dev-top-tab.active {
+background: #ffffff;
+color: #191919;
+font-weight: 800;
+}
+.dev-body {
+display: flex;
+gap: 22px;
+align-items: flex-start;
+}
+.dev-left {
+width: 165px;
+flex-shrink: 0;
+border-right: 1px solid #e3e3e3;
+padding-right: 10px;
+}
+.dev-cat {
+padding: 9px 10px;
+font-size: 13px;
+font-weight: 700;
+color: #393b3d;
+cursor: pointer;
+border-radius: 3px;
+margin-bottom: 2px;
+}
+.dev-cat:hover {
+background: #f5f5f5;
+}
+.dev-cat.active {
+background: #efefef;
+color: #191919;
+font-weight: 800;
+}
+.dev-right {
+flex: 1;
+}
+.btn-dev-green {
+background: linear-gradient(180deg, #00b85c, #009448);
+color: #fff;
+font-size: 15px;
+padding: 9px 18px;
+border-radius: 3px;
+margin-bottom: 14px;
+}
+.create-form-box {
+background: #f8f9fa;
+border: 1px solid #dcdcdc;
+padding: 16px;
+border-radius: 4px;
+margin-bottom: 18px;
+}
+.file-pick-row {
+margin: 8px 0;
+padding: 8px 10px;
+background: #fff;
+border: 1px dashed #bbb;
+border-radius: 3px;
+font-size: 13px;
+}
+.dev-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 0;
+border-bottom: 1px solid #eee;
+}
+.dev-row-left {
+display: flex;
+align-items: center;
+gap: 14px;
+}
+.dev-row-thumb {
+width: 68px;
+height: 68px;
+border: 1px solid #ccc;
+background: linear-gradient(135deg, #0074bd, #00a2ff);
+color: #fff;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 900;
+font-size: 12px;
+overflow: hidden;
+flex-shrink: 0;
+}
+.dev-row-thumb img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
 
-    /* Top Develop Tabs (My Creations | Group Creations | Library | Developer Exchange) */
-    .dev-top-tabs {
-      display: flex;
-      border-bottom: 1px solid #ccc;
-      margin-bottom: 16px;
-    }
 
-    .dev-top-tab {
-      padding: 9px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      background: #f2f2f2;
-      border: 1px solid #ccc;
-      border-bottom: none;
-      margin-right: 4px;
-      cursor: pointer;
-      color: #393b3d;
-    }
 
-    .dev-top-tab.active {
-      background: #ffffff;
-      color: #191919;
-      font-weight: 800;
-    }
 
-    .dev-body {
-      display: flex;
-      gap: 22px;
-      align-items: flex-start;
-    }
 
-    /* Left Develop Category Sidebar (Like Image 1 & 2) */
-    .dev-left {
-      width: 165px;
-      flex-shrink: 0;
-      border-right: 1px solid #e3e3e3;
-      padding-right: 10px;
-    }
+My Creations
+Group Creations
+Library
+Developer Exchange
+Games
+Places
+Models
+Decals
+Shirts
+Pants
+Audio
+Create New Game
+Create a New Game
+Choose your .rbxl / .rbxm / .png file from your device and it will upload straight to Supabase Storage!
+Game / Place (.rbxl)
+Shirt
+Pants
+Decal
+Audio
+Model (.rbxm)
 
-    .dev-cat {
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #393b3d;
-      cursor: pointer;
-      border-radius: 3px;
-      margin-bottom: 2px;
-    }
+1. Place / Asset File (.rbxl, .rbxm, .png, .mp3):
 
-    .dev-cat:hover {
-      background: #f5f5f5;
-    }
+2. Thumbnail Icon Image (.png, .jpg) (Optional):
 
-    .dev-cat.active {
-      background: #efefef;
-      color: #191919;
-      font-weight: 800;
-    }
+Upload to Supabase & Publish
 
-    .dev-right {
-      flex: 1;
-    }
+Games
+Loading your creations...
 
-    .btn-dev-green {
-      background: linear-gradient(180deg, #00b85c, #009448);
-      color: #fff;
-      font-size: 15px;
-      padding: 9px 18px;
-      border-radius: 3px;
-      margin-bottom: 14px;
-    }
-
-    .create-form-box {
-      background: #f8f9fa;
-      border: 1px solid #dcdcdc;
-      padding: 16px;
-      border-radius: 4px;
-      margin-bottom: 18px;
-    }
-
-    .create-form-box input, .create-form-box select {
-      margin: 4px 0;
-    }
-
-    /* Creation List Row (Like Image 2) */
-    .dev-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid #eee;
-    }
-
-    .dev-row-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .dev-row-thumb {
-      width: 68px;
-      height: 68px;
-      border: 1px solid #ccc;
-      background: linear-gradient(135deg, #0074bd, #00a2ff);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .dev-row-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  </style>
-</head>
-<body>
-  <div id="navbar" class="navbar"></div>
-  <div class="layout">
-    <div id="sidebar" class="sidebar"></div>
-
-    <div class="main-content">
-      <div class="dev-shell">
-        <div class="dev-top-tabs">
-          <div class="dev-top-tab active" onclick="switchDevTop('mine', this)">My Creations</div>
-          <div class="dev-top-tab" onclick="switchDevTop('groups', this)">Group Creations</div>
-          <div class="dev-top-tab" onclick="window.location.href='/catalog.html'">Library</div>
-          <div class="dev-top-tab" onclick="switchDevTop('devex', this)">Developer Exchange</div>
-        </div>
-
-        <div id="dev-main-view" class="dev-body">
-          <div class="dev-left">
-            <div class="dev-cat active" data-type="Place">Games</div>
-            <div class="dev-cat" data-type="Place">Places</div>
-            <div class="dev-cat" data-type="Model">Models</div>
-            <div class="dev-cat" data-type="Decal">Decals</div>
-            <div class="dev-cat" data-type="Shirt">Shirts</div>
-            <div class="dev-cat" data-type="Pants">Pants</div>
-            <div class="dev-cat" data-type="Audio">Audio</div>
-          </div>
-
-          <div class="dev-right">
-            <button type="button" id="btn-create-new" class="btn-dev-green">Create New Game</button>
-
-            <div class="create-form-box">
-              <h3 id="form-heading" style="margin-bottom:8px;">Create a New Game</h3>
-              <p style="font-size:12px; color:#666; margin-bottom:10px;">
-                Upload your <code>.rbxl</code> place file or <code>.png/.rbxm</code> asset to Supabase Storage and paste its URL below!
-              </p>
-              <input id="dev-name" style="width:280px;" placeholder="Game or Asset Name" />
-              <select id="dev-type">
-                <option value="Place">Game / Place (.rbxl)</option>
-                <option value="Shirt">Shirt</option>
-                <option value="Pants">Pants</option>
-                <option value="Decal">Decal</option>
-                <option value="Audio">Audio</option>
-                <option value="Model">Model (.rbxm)</option>
-              </select>
-              <input id="dev-price" type="number" style="width:140px;" placeholder="Price (Monos)" value="0" /><br/>
-              <input id="dev-thumb" style="width:310px;" placeholder="Thumbnail Image URL (PNG/JPG)" />
-              <input id="dev-file" style="width:310px;" placeholder="Place / Asset File URL (.rbxl/.rbxm)" /><br/>
-              <input id="dev-desc" style="width:626px;" placeholder="Description..." /><br/>
-              <button type="button" id="btn-submit-dev" style="margin-top:8px;">Upload & Publish</button>
-            </div>
-
-            <h3 id="list-heading" style="margin-bottom:8px;">Games</h3>
-            <div id="dev-list">Loading your creations...</div>
-          </div>
-        </div>
-
-        <div id="dev-devex-view" style="display:none; padding:16px 0;">
-          <h3>Developer Exchange (DevEx)</h3>
-          <p style="color:#555; font-size:14px; margin-top:8px;">
-            Create popular games and clothing on Monoblox to earn <strong>Monos</strong> from players!
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="/nav.js"></script>
-  <script>
-    (function() {
-      var myCreations = [];
-      var selectedType = 'Place';
-
-      window.switchDevTop = function(mode, el) {
-        var tabs = document.querySelectorAll('.dev-top-tab');
-        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
-        if (el) el.classList.add('active');
-
-        if (mode === 'groups') {
-          window.location.href = '/groups.html';
-          return;
-        }
-        document.getElementById('dev-main-view').style.display = (mode === 'mine') ? 'flex' : 'none';
-        document.getElementById('dev-devex-view').style.display = (mode === 'devex') ? 'block' : 'none';
-      };
-
-      function selectDevCategory(type, label, el) {
-        selectedType = type;
-        document.getElementById('dev-type').value = type;
-        document.getElementById('btn-create-new').innerText = 'Create New ' + label.replace(/s$/, '');
-        document.getElementById('form-heading').innerText = 'Create a New ' + label.replace(/s$/, '');
-        document.getElementById('list-heading').innerText = label;
-
-        var cats = document.querySelectorAll('.dev-cat');
-        for (var i = 0; i < cats.length; i++) cats[i].classList.remove('active');
-        if (el) el.classList.add('active');
-        renderDevList();
-      }
-
-      function renderDevList() {
-        var container = document.getElementById('dev-list');
-        var items = myCreations.filter(function(c) { return c.asset_type === selectedType; });
-        if (!items.length) {
-          container.innerHTML = '<p style="color:#666; font-size:13px; padding:12px 0;">You have not created any ' + selectedType + 's yet.</p>';
-          return;
-        }
-
-        container.innerHTML = items.map(function(item) {
-          var thumb = item.thumbnail_url
-            ? '<img src="' + item.thumbnail_url + '" />'
-            : item.asset_type;
-
-          var actionBtn = (item.asset_type === 'Place')
-            ? '<button type="button" onclick="window.location.href=\'monoblox-player://1+launchmode:play+placelauncherurl:\'+window.location.origin+\'/game/PlaceLauncher.ashx\'">▶ Play</button>'
-            : '<button type="button" class="secondary" onclick="window.location.href=\'/catalog.html\'">View in Catalog</button>';
-
-          return '<div class="dev-row">' +
-            '<div class="dev-row-left">' +
-              '<div class="dev-row-thumb">' + thumb + '</div>' +
-              '<div>' +
-                '<div style="font-size:15px; font-weight:800; color:#0074bd;">' + item.name + '</div>' +
-                '<div style="font-size:12px; color:#757575;">ID #' + item.id + ' • Created ' + new Date(item.created_at).toLocaleDateString() + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div>' + actionBtn + '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      async function loadMyCreations() {
-        var res = await fetch('/api/develop/mine', { credentials: 'same-origin' });
-        if (!res.ok) return;
-        var data = await res.json();
-        myCreations = data.creations || [];
-        renderDevList();
-      }
-
-      var catEls = document.querySelectorAll('.dev-cat');
-      for (var i = 0; i < catEls.length; i++) {
-        catEls[i].addEventListener('click', function() {
-          selectDevCategory(this.getAttribute('data-type'), this.innerText, this);
-        });
-      }
-
-      document.getElementById('btn-submit-dev').addEventListener('click', async function() {
+Developer Exchange (DevEx)
+Create popular games and clothing on Monoblox to earn Monos from players!
+(function() {
+var myCreations = [];
+var selectedType = 'Place';
+window.switchDevTop = function(mode, el) {
+var tabs = document.querySelectorAll('.dev-top-tab');
+for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+if (el) el.classList.add('active');
+document.getElementById('dev-main-view').style.display = (mode === 'mine') ? 'flex' : 'none';
+document.getElementById('dev-devex-view').style.display = (mode === 'devex') ? 'block' : 'none';
+};
+function selectDevCategory(type, label, el) {
+selectedType = type;
+document.getElementById('dev-type').value = type;
+document.getElementById('btn-create-new').innerText = 'Create New ' + label.replace(/s$/, '');
+document.getElementById('form-heading').innerText = 'Create a New ' + label.replace(/s$/, '');
+document.getElementById('list-heading').innerText = label;
+var cats = document.querySelectorAll('.dev-cat');
+for (var i = 0; i < cats.length; i++) cats[i].classList.remove('active');
+if (el) el.classList.add('active');
+renderDevList();
+}
+function renderDevList() {
+var container = document.getElementById('dev-list');
+var items = myCreations.filter(function(c) { return c.asset_type === selectedType; });
+if (!items.length) {
+container.innerHTML = 'You have not created any ' + selectedType + 's yet.';
+return;
+}
+container.innerHTML = items.map(function(item) {
+var thumb = item.thumbnail_url
+? ''
+: item.asset_type;
+var actionBtn = (item.asset_type === 'Place')
+? '▶ Play'
+: 'View in Catalog';
+return '' +
+'' +
+'' + thumb + '' +
+'' +
+'' + item.name + '' +
+'ID #' + item.id + ' • Created ' + new Date(item.created_at).toLocaleDateString() + '' +
+'' +
+'' +
+'' + actionBtn + '' +
+'';
+}).join('');
+}
+async function uploadFileToSupabase(fileInput) {
+if (!fileInput || !fileInput.files || !fileInput.files.length) return '';
+var fd = new FormData();
+fd.append('file', fileInput.files);
+var res = await fetch('/api/upload', {
+method: 'POST',
+credentials: 'same-origin',
+body: fd
+});
+var data = await res.json();
+if (!res.ok) throw new Error(data.error || 'File upload failed');
+return data.url;
+}
+async function loadMyCreations() {
+var res = await fetch('/api/develop/mine', { credentials: 'same-origin' });
+if (!res.ok) return;
+var data = await res.json();
+myCreations = data.creations || [];
+renderDevList();
+}
+var catEls = document.querySelectorAll('.dev-cat');
+for (var i = 0; i < catEls.length; i++) {
+catEls[i].addEventListener('click', function() {
+selectDevCategory(this.getAttribute('data-type'), this.innerText, this);
+});
+}
+document.getElementById('btn-submit-dev').addEventListener('click', async function() {
+var status = document.getElementById('upload-status');
+try {
+status.innerText = 'Uploading files to Supabase Storage...';
+var fileUrl = await uploadFileToSupabase(document.getElementById('dev-file-input'));
+var thumbUrl = await uploadFileToSupabase(document.getElementById('dev-thumb-input'));
+status.innerText = 'Saving creation...';
 var res = await fetch('/api/develop/create', {
 method: 'POST',
 headers: { 'Content-Type': 'application/json' },
@@ -283,15 +240,23 @@ body: JSON.stringify({
 name: document.getElementById('dev-name').value,
 asset_type: document.getElementById('dev-type').value,
 price_monos: document.getElementById('dev-price').value,
-thumbnail_url: document.getElementById('dev-thumb').value,
-file_url: document.getElementById('dev-file').value,
+file_url: fileUrl,
+thumbnail_url: thumbUrl,
 description: document.getElementById('dev-desc').value
 })
 });
 var data = await res.json();
-if (!res.ok) return alert(data.error);
-alert('Created and published!');
+if (!res.ok) {
+status.innerText = '';
+return alert(data.error);
+}
+status.innerText = 'Published!';
+alert('Uploaded to Supabase and published!');
 loadMyCreations();
+} catch (err) {
+status.innerText = '';
+alert(err.message);
+}
 });
 if (window.initMonobloxPage) {
 window.initMonobloxPage(true).then(function(me) {
