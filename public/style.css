@@ -20,7 +20,7 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   background: #0074bd;
   color: #fff;
   height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -33,7 +33,23 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
+}
+
+.hamburger-btn {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+}
+
+.hamburger-btn:hover {
+  background: rgba(255,255,255,0.15);
 }
 
 .brand {
@@ -43,14 +59,14 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
 }
 
 .brand img {
-  height: 32px;
+  height: 30px;
   width: auto;
   display: block;
 }
 
 .top-links {
   display: flex;
-  gap: 22px;
+  gap: 20px;
 }
 
 .top-links a {
@@ -69,7 +85,7 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   border: none;
   border-radius: 3px;
   padding: 5px 12px;
-  width: 260px;
+  width: 250px;
   font-size: 13px;
   color: #191919;
 }
@@ -90,42 +106,118 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   color: #fff;
 }
 
-/* White Left Sidebar */
+/* White Left Sidebar Matching Reference Photos */
 .layout {
   display: flex;
   min-height: calc(100vh - 44px);
 }
 
 .sidebar {
-  width: 180px;
+  width: 196px;
   background: #ffffff;
   border-right: 1px solid #d4d4d4;
-  padding: 14px 12px;
+  padding: 12px 10px;
   flex-shrink: 0;
+  transition: width 0.15s ease, padding 0.15s ease;
 }
 
-.sidebar-user {
-  font-weight: 800;
-  font-size: 15px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+.sidebar.collapsed {
+  display: none !important;
+}
+
+.sidebar-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 12px;
+  margin-bottom: 8px;
   border-bottom: 1px solid #e3e3e3;
+  text-decoration: none;
   color: #191919;
 }
 
-.sidebar a {
-  display: block;
+.sidebar-mini-pic {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e1e4e8;
+  border: 1px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #393b3d;
+  flex-shrink: 0;
+}
+
+.sidebar-username {
+  font-weight: 800;
+  font-size: 14px;
+  color: #191919;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar a.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   color: #393b3d;
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
-  padding: 8px 6px;
-  border-radius: 3px;
+  padding: 8px 8px;
+  border-radius: 4px;
+  margin-bottom: 2px;
 }
 
-.sidebar a:hover {
+.sidebar a.nav-item:hover {
+  background: #f2f4f5;
+  color: #191919;
+}
+
+.sidebar a.nav-item.active {
   background: #f2f4f5;
   color: #0074bd;
+  font-weight: 800;
+}
+
+.nav-item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.nav-svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Pill Counter Badges (Like "1" and "336" in Reference Photos) */
+.nav-pill-dark {
+  background: #191919;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 12px;
+}
+
+.nav-pill-blue {
+  background: #00a2ff;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
 }
 
 .sidebar-btn {
@@ -134,10 +226,16 @@ h1, h2, h3, h4, button, .monos-badge, .top-links a {
   background: #00a2ff;
   color: #ffffff !important;
   text-align: center;
+  text-decoration: none;
   margin-top: 12px;
-  padding: 9px !important;
+  padding: 9px;
   border-radius: 3px;
-  font-weight: 800 !important;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sidebar-btn:hover {
+  background: #008ee0;
 }
 
 .main-content {
