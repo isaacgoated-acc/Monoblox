@@ -15,7 +15,6 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/images', express.static(path.join(__dirname, 'images')));
 
-// Role Hierarchy: user (0) < moderator (1) < admin (2) < owner (3)
 const ROLE_LEVEL = { user: 0, moderator: 1, admin: 2, owner: 3 };
 
 function getRoleLevel(u) {
@@ -24,7 +23,6 @@ function getRoleLevel(u) {
   return u.is_admin ? 2 : 0;
 }
 
-// Simple In-Memory Rate Limiter for Staff & Auth Endpoints
 const rateBuckets = new Map();
 function rateLimit(maxHits, windowMs) {
   return function(req, res, next) {
@@ -72,7 +70,6 @@ function auth(req, res, next) {
   }
 }
 
-// Server-Side Role Middleware (Never trust client UI alone)
 function requireStaff(minRole) {
   return async function(req, res, next) {
     const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
@@ -232,8 +229,9 @@ app.post('/api/outfits', auth, async (req, res) => {
   const { name } = req.body;
   if (!name || !name.trim()) return res.status(400).json({ error: 'Outfit name required.' });
 
-const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
-const { data: eq } = await supabase.from('user_inventory').select('asset_id').eq('user_id', req.user.id).eq('is_equipped', true);
+  const { data: u } = await supabase.from('users').select('*').eq('id', req.user.id).single();
+  const { data: eq } = await supabase.from('user_inventory').select('asset_id').eq('user_id', req.user.id).eq('is_equipped', true);
+
 const { data, error } = await supabase.from('user_outfits').insert([{
 user_id: req.user.id,
 name: name.trim(),
@@ -271,13 +269,15 @@ app.delete('/api/outfits/:id', auth, async (req, res) => {
 await supabase.from('user_outfits').delete().eq('id', req.params.id).eq('user_id', req.user.id);
 res.json({ success: true });
 });
-// --- GAMES & CATALOG ---
+// --- GAMES & CATALOG (Fixed clean queries) ---
 app.get('/api/games', async (req, res) => {
-const { data } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
+const { data, error } = await supabase.from('assets').select('*').eq('asset_type', 'Place').order('id', { ascending: true });
+if (error) return res.status(500).json({ error: error.message });
 res.json({ games: data || [] });
 });
 app.get('/api/catalog', async (req, res) => {
-const { data } = await supabase.from('assets').select('*, users:creator_id(username)').eq('is_for_sale', true).neq('asset_type', 'Place').order('id', { ascending: false });
+const { data, error } = await supabase.from('assets').select('*').eq('is_for_sale', true).neq('asset_type', 'Place').order('id', { ascending: false });
+if (error) return res.status(500).json({ error: error.message });
 res.json({ assets: data || [] });
 });
 app.post('/api/catalog/buy/:assetId', auth, async (req, res) => {
@@ -295,21 +295,19 @@ await supabase.from('monos_transactions').insert([{ sender_id: user.id, receiver
 res.json({ success: true, monos: newBalance });
 });
 // =========================================================================
-// STAFF & ADMIN API (Role-Based, Rate-Limited & Audited)
+// STAFF & ADMIN API
 // =========================================================================
-// 1. Live Server Telemetry & Audit Logs (Moderator+)
 app.get('/api/admin/overview', auth, requireStaff('moderator'), async (req, res) => {
 const { data: servers } = await supabase.from('game_servers').select('').order('id', { ascending: true });
 const { data: logs } = await supabase.from('audit_logs').select('').order('id', { ascending: false }).limit(60);
 const { data: modLogs } = await supabase.from('moderation_records').select('*').order('id', { ascending: false }).limit(40);
 res.json({
-staffRole: req.staffUser.staff_role,
+staffRole: req.staffUser.staff_role || (req.staffUser.is_admin ? 'owner' : 'moderator'),
 servers: servers || [],
 auditLogs: logs || [],
 modLogs: modLogs || []
 });
 });
-// 2. Moderation Actions: warn, mute, kick, ban, unban (Moderator+; permanent ban requires Admin+)
 app.post('/api/admin/moderate', auth, rateLimit(20, 60000), requireStaff('moderator'), async (req, res) => {
 const { target_username, action_type, reason } = req.body;
 if (!target_username || !action_type || !reason) {
@@ -317,7 +315,6 @@ return res.status(400).json({ error: 'Target username, action, and reason are re
 }
 const { data: target } = await supabase.from('users').select('*').eq('username', target_username.trim()).single();
 if (!target) return res.status(404).json({ error: 'Player not found.' });
-// Prevent moderating higher or equal rank staff
 if (getRoleLevel(target) >= getRoleLevel(req.staffUser) && target.id !== req.staffUser.id) {
 await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'BLOCKED_STAFF_TARGET', target.username, 'Tried to ' + action_type + ' higher/equal staff', true);
 return res.status(403).json({ error: 'Cannot moderate staff of equal or higher rank.' });
@@ -333,7 +330,6 @@ reason: reason
 }]);
 if (action_type === 'ban') {
 await supabase.from('users').update({ is_banned: true, ban_reason: reason }).eq('id', target.id);
-// Also queue an immediate in-game kick
 await supabase.from('server_commands').insert([{
 issued_by: req.staffUser.username,
 command: 'kick',
@@ -353,7 +349,6 @@ arg_value: reason
 await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'MOD_' + action_type.toUpperCase(), target.username, reason, action_type === 'ban');
 res.json({ success: true });
 });
-// 3. Live In-Game Utility & Movement Commands (Moderator+ for spectate/freeze, Admin+ for server/gameplay tools)
 app.post('/api/admin/command', auth, rateLimit(30, 60000), requireStaff('moderator'), async (req, res) => {
 const { command, target_username, arg_value } = req.body;
 const modAllowed = ['freeze', 'unfreeze', 'warn', 'kick'];
@@ -369,27 +364,26 @@ arg_value: String(arg_value || '')
 await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'CMD_' + command.toUpperCase(), target_username || 'ALL', String(arg_value || ''), false);
 res.json({ success: true });
 });
-// 4. Publish Catalog Item or Place (Admin+)
 app.post('/api/admin/asset', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
 const { name, description, asset_type, price_monos, is_premium_only, is_limited, is_new, file_url, thumbnail_url } = req.body;
-const { data, error } = await supabase.from('assets').insert([{
+const payload = {
 creator_id: req.staffUser.id,
-name,
+name: name,
 description: description || '',
 asset_type: asset_type || 'Hat',
 price_monos: parseInt(price_monos || '0', 10),
 is_for_sale: asset_type !== 'Place',
 is_premium_only: Boolean(is_premium_only),
-is_limited: Boolean(is_limited),
-is_new: is_new !== undefined ? Boolean(is_new) : true,
 file_url: file_url || null,
 thumbnail_url: thumbnail_url || null
-}]).select().single();
+};
+if (is_limited !== undefined) payload.is_limited = Boolean(is_limited);
+if (is_new !== undefined) payload.is_new = Boolean(is_new);
+const { data, error } = await supabase.from('assets').insert([payload]).select().single();
 if (error) return res.status(400).json({ error: error.message });
 await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'PUBLISH_ASSET', name, asset_type + ' (M$ ' + (price_monos || 0) + ')', false);
 res.json({ asset: data });
 });
-// 5. Scoped Player Data & Inventory Controls (Admin+; changing staff_role requires Owner)
 app.post('/api/admin/user', auth, rateLimit(15, 60000), requireStaff('admin'), async (req, res) => {
 const { target_id, add_monos, is_verified, is_premium, premium_tier, staff_role, grant_asset_id, revoke_asset_id } = req.body;
 const { data: target } = await supabase.from('users').select('*').eq('id', target_id).single();
@@ -414,10 +408,11 @@ await supabase.from('user_inventory').upsert([{ user_id: target.id, asset_id: pa
 if (revoke_asset_id) {
 await supabase.from('user_inventory').delete().eq('user_id', target.id).eq('asset_id', parseInt(revoke_asset_id, 10));
 }
-await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'UPDATE_PLAYER_DATA', target.username, 'Monos delta: ' + (add_monos || 0) + ', Role: ' + (updates.staff_role || target.staff_role), true);
+await logAudit(req.staffUser.id, req.staffUser.username, req.staffUser.staff_role, 'UPDATE_PLAYER_DATA', target.username, 'Monos delta: ' + (add_monos || 0), true);
 res.json({ success: true });
-});// =========================================================================
-// 2018 RCCSERVICE BRIDGE ENDPOINTS (Heartbeat, Command Poll & Ban Check)
+});
+// =========================================================================
+// 2018 RCCSERVICE BRIDGE ENDPOINTS
 // =========================================================================
 app.post('/api/server/heartbeat', async (req, res) => {
 const secret = req.headers['x-server-secret'];
@@ -435,7 +430,6 @@ uptime_seconds: uptime_seconds || 0,
 active_players: activeList,
 updated_at: new Date().toISOString()
 }], { onConflict: 'job_id' });
-// Fetch unexecuted commands for this server and mark them executed
 const { data: cmds } = await supabase
 .from('server_commands')
 .select('*')
@@ -448,7 +442,6 @@ await supabase.from('server_commands').update({ executed: true }).in('id', ids);
 }
 res.json({ commands: cmds || [] });
 });
-// Direct In-Game Staff Command Logger & Ban Sync from RCCService Lua
 app.post('/api/server/staff-action', async (req, res) => {
 const secret = req.headers['x-server-secret'];
 if (secret !== process.env.JWT_SECRET) return res.status(403).json({ error: 'Forbidden' });
